@@ -74,15 +74,16 @@ class Line:
     facts: frozenset[tuple] = frozenset() # what the first reading made of it
 
     @cached_property
-    def marks(self) -> frozenset[tuple]:
-        """What the sentence is recognised by: words, numbers, its medicine."""
+    def marks(self) -> tuple[tuple, ...]:
+        """What the sentence is recognised by: words, numbers, its medicine.
+        In a fixed order, so that sums of weights never depend on hashing."""
         marks = {("word", word) for word in self.words}
         marks |= {("amount", a.value, a.unit) for a in self.amounts}
         marks |= {(kind, name) for name in self.drugs for kind in ("drug", "about")}
         marks |= {("fact", key) for key in self.facts}
         if self.about and not self.drugs:
             marks.add(("about", self.about))      # "do not exceed 6 tablets"
-        return frozenset(marks)
+        return tuple(sorted(marks, key=repr))
 
 
 # ---------------------------------------------------------------------------
@@ -281,7 +282,9 @@ _UNDER = (r"under|below|(?:less|fewer|lower)\s+than|falls?\s+below|at\s+most|up\
 _SIDE_RE = re.compile(rf"(?:\b(?P<over>{_OVER})|\b(?P<under>{_UNDER}))\s+$", re.I)
 _NOT_RE = re.compile(r"\b(?:do\s+not|does\s+not|don'?t|doesn'?t|will\s+not|won'?t|cannot|can'?t"
                      r"|should\s+not|must\s+not|not|no|never|avoid|abstain\s+from|stay\s+away\s+from"
-                     r"|refrain\s+from|without|unable\s+to|prevents?|(?:keeps?|stops?)\s+you\s+from)\b",
+                     r"|refrain\s+from|without|unable\s+to|prevents?|(?:keeps?|stops?)\s+you\s+from"
+                     r"|(?:stay|steer|keep)\s+(?:well\s+)?(?:clear|out)\s+of|give\s+up|leave(?=[^.;]*\balone\b)"
+                     r"|keep(?=[^.;]*\baway\s+from\b))\b",
                      re.I)
 _CLAUSE = re.compile(r"[,;:.()]|\b(?:until|unless|if|when|while|because|but|then|even)\b", re.I)
 
@@ -466,10 +469,6 @@ class Place:
         return out
 
 
-# How much each kind of mark says about which sentence this is.
-_WEIGHT = {"word": 1, "amount": 1, "drug": 1, "about": 1, "fact": 1}
-
-
 class Finder:
     """Finds, for a sentence of one text, its place in the other."""
 
@@ -478,41 +477,51 @@ class Finder:
         self.around = {line.text: frozenset().union(*(own[j].free for j in line.near))
                        for line in own}
         self.found: dict[str, Place] = {}
-        self.places = []
-        for line in other:
-            group = [line] + [other[j] for j in line.near]
+        self.places: list[Place] = []
+        self.having: dict[tuple, list[int]] = {}      # which places have a mark
+        for i, line in enumerate(other):
+            group = (line, *(other[j] for j in line.near))
+            marks = frozenset(mark for g in group for mark in g.marks)
             self.places.append(Place(
                 line, frozenset().union(*(g.words for g in group)),
                 tuple(a for g in group for a in g.amounts),
                 frozenset().union(*(g.drugs for g in group)),
                 frozenset(which for g in group for which, _ in g.clinics),
-                frozenset().union(*(g.marks for g in group)), tuple(group)))
+                marks, group))
+            for mark in marks:
+                self.having.setdefault(mark, []).append(i)
 
     def find(self, line: Line) -> Place:
         """The place that shares the most of what this sentence is recognised
         by. The rarer a word is in its own text, the more it says."""
-        if line.text in self.found:
-            return self.found[line.text]
-        weight = {mark: _WEIGHT[mark[0]] / max(self.count[mark], 1) for mark in line.marks}
+        if line.text not in self.found:
+            self.found[line.text] = self._find(line)
+        return self.found[line.text]
+
+    def _find(self, line: Line) -> Place:
+        weight = {mark: 1 / max(self.count[mark], 1) for mark in line.marks}
         # A fact both readings know is a bonus. One the first reading missed
         # over there is no reason to doubt the line.
         enough = ENOUGH * sum(w for mark, w in weight.items() if mark[0] != "fact")
-        best, rank = Place(), (0.0, 0)
-        for place in self.places:
-            whole = sum(weight[mark] for mark in weight.keys() & place.marks)
-            if not weight or whole < enough:
+        shared: dict[int, float] = {}
+        for mark, w in weight.items():
+            for i in self.having.get(mark, ()):
+                shared[i] = shared.get(i, 0.0) + w
+        best, rank = Place(), None
+        for i in sorted(shared):
+            place = self.places[i]
+            if shared[i] < enough - 1e-9:
                 continue
-            both = weight.keys() & place.line.marks
-            same_not = bool(line.nots) == bool(place.line.nots)
-            if len(both) == 1 and min(both)[0] == "word" and len(place.line.marks) > 3:
+            both = [mark for mark in line.marks if mark in place.line.marks]
+            if len(both) == 1 and both[0][0] == "word" and len(place.line.marks) > 3:
                 continue      # "Use your legs" is not any line with a leg in it
             if not line.nots and line.words and line.words <= place.line.under:
                 continue      # "then remove it" is not "do not remove it"
             context = len(self.around[line.text] & place.words) / (len(place.words) or 1)
-            here = (whole + sum(weight[mark] for mark in both) + context
-                    + same_not / 2 + (line.about == place.line.about) / 2,
+            here = (round(shared[i] + sum(weight[mark] for mark in both) + context
+                          + (bool(line.nots) == bool(place.line.nots)) / 2
+                          + (line.about == place.line.about) / 2, 9),
                     -len(place.marks))
-            if best.line is None or here > rank:
+            if rank is None or here > rank:
                 best, rank = place, here
-        self.found[line.text] = best
         return best

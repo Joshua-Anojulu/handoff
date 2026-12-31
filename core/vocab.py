@@ -419,7 +419,8 @@ ACTIONS = {
     # clinic", not "contact sports".
     "call": ("call", "calling", "contact the", "contact your", "contact us",
              "contact a", "telephone", "reach out", "let us know", "notify",
-             "tell your", "tell us", "report", "get in touch", "ring"),
+             "tell your", "tell us", "report", "get in touch", "ring",
+             "phone us", "phone the", "phone your"),
 }
 ACTION_SEVERITY = {"emergency": 3, "call urgently": 2, "call": 1, "": 0}
 

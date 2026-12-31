@@ -27,6 +27,9 @@ from .vocab import (ACTION_SEVERITY, ACTIONS, ACTIVITIES, BRAND_TO_GENERIC,
                     DRUGS, FOLLOWUP_ROLES, ROLE_SUBSUMES, SYMPTOM_SUBSUMES, SYMPTOMS,
                     alias_pattern, matching_keys)
 
+# Many functions here are cached. They depend on nothing but one sentence, and
+# the same sentences come back in every version of a note.
+
 # ---------------------------------------------------------------------------
 # numbers
 
@@ -126,6 +129,8 @@ _PRN_RE = re.compile(
     # Not "scheduled, not PRN", which says the opposite.
     r"(?<!\bnot\s)(?:\bas\s+needed\b|\bif\s+needed\b|\bwhen\s+needed\b|\bp\.?r\.?n\.?\b"
     r"|\bif\s+you\s+need\s+(?:it|them)\b|\bonly\s+if\b|\bas\s+required\b)"
+    # "You may take it, every 8 hours at most" leaves it to the person.
+    r"|\byou\s+(?:may|can)\s+take\b"
     # "Take 17 g once a day if you are constipated" is "as needed" too, but
     # "even if you are not eating" is the opposite.
     r"|(?<!\beven\s)\bif\s+you\s+(?:are|have|feel|still\s+have|get)\b", re.I)
@@ -185,6 +190,7 @@ _CARRIES_ON = re.compile(r"(?:and\s+)?(?:then|after\s+that)\b", re.I)
 _THEN_STOP = re.compile(r"^\s*(?:stop|discontinue|nothing|no\s+more)\b", re.I)
 
 
+@lru_cache(maxsize=8192)
 def extract_second_phase(text: str) -> tuple[float | None, str, int | None, str]:
     """The "then ..." half of a phased regimen.
 
@@ -207,6 +213,7 @@ def extract_second_phase(text: str) -> tuple[float | None, str, int | None, str]
     return dose, frequency, days, note
 
 
+@lru_cache(maxsize=8192)
 def extract_duration(text: str) -> tuple[int | None, str]:
     """Return (days, note). Exactly one of the two is set when a duration is found."""
     if _UNTIL_FINISHED.search(text):
@@ -251,6 +258,7 @@ _WITHIN_RE = re.compile(
     re.I)
 
 
+@lru_cache(maxsize=8192)
 def extract_window(text: str) -> int | None:
     """Days until an appointment. A range takes its lower bound: the earlier
     date is the one that constrains the person."""
@@ -274,7 +282,8 @@ def extract_window(text: str) -> int | None:
 _BULLET = re.compile(r"^\s*(?:[-*•·]|\d+[.)])\s+")
 
 
-def segments_with_lines(text: str) -> list[tuple[int, str]]:
+@lru_cache(maxsize=256)
+def segments_with_lines(text: str) -> tuple[tuple[int, str], ...]:
     """Split into the units that carry one instruction each, keeping the line.
 
     Lines first, because discharge notes are bulleted, then sentences within a
@@ -286,7 +295,7 @@ def segments_with_lines(text: str) -> list[tuple[int, str]]:
     q8h PRN. Do not exceed 3000 mg per day."), so the carry can be restricted to
     the line rather than reaching back to whatever drug came last.
     """
-    out: list[tuple[int, str]] = []
+    out = []
     for index, line in enumerate(text.splitlines()):
         line = _BULLET.sub("", line).strip()
         if not line:
@@ -298,7 +307,7 @@ def segments_with_lines(text: str) -> list[tuple[int, str]]:
             piece = piece.strip()
             if piece:
                 out.append((index, piece))
-    return out
+    return tuple(out)
 
 
 def segments(text: str) -> list[str]:
@@ -312,12 +321,15 @@ _NEGATION = re.compile(
     # "Wait 2 weeks before driving" is a restriction and the words between
     # "wait" and "before" are the duration, so the pattern has to span them.
     r"|wait\b[^.;]{0,30}?\bbefore\b|wait\s+(?:to|until)"
-    r"|skip|not\s+at\s+all|nothing\s+by|nothing\s+to\s+eat)\b", re.I)
+    r"|skip|not\s+at\s+all|nothing\s+by|nothing\s+to\s+eat"
+    r"|(?:stay|steer|keep)\s+(?:well\s+)?(?:clear|out)\s+of|give\s+up"
+    r"|keep\s+[^.;]{1,40}?\s+away\s+from|leave\s+[^.;]{1,30}?\s+alone)\b", re.I)
 _BARE_NO = re.compile(r"(?:^|[:;,]\s*)no\s+(?!longer)", re.I)
 _LIMIT = re.compile(r"\b(?:limit|restrict|keep\s+(?:it\s+)?(?:to|under|below)"
                     r"|not?\s+more\s+than|no\s+(?:heavier|greater)\s+than|up\s+to)\b", re.I)
 
 
+@lru_cache(maxsize=8192)
 def is_negated(segment: str) -> bool:
     return bool(_NEGATION.search(segment) or _BARE_NO.search(segment))
 
@@ -347,6 +359,7 @@ _ROUTES = {
 }
 
 
+@lru_cache(maxsize=8192)
 def _route(text: str) -> str:
     for canonical, patterns in _ROUTES.items():
         for pattern in patterns:
@@ -360,6 +373,7 @@ _DOSE_RE = re.compile(
     rf"|({NUM})\s*({UNIT_RE})", re.I)
 
 
+@lru_cache(maxsize=8192)
 def _dose(text: str) -> tuple[float | None, float | None, str]:
     for match in _DOSE_RE.finditer(text):
         if match.group(3):
@@ -382,7 +396,7 @@ def canonical_drug(name: str) -> str:
     return BRAND_TO_GENERIC.get(key, key)
 
 
-@lru_cache(maxsize=8192)       # the same sentences come back in every rewrite
+@lru_cache(maxsize=8192)
 def _drug_windows(segment: str) -> tuple[tuple[str, str], ...]:
     """Each drug in the segment with the slice of text that belongs to it.
 
@@ -419,13 +433,14 @@ _MED_CUE = re.compile(
 # its own sentence after the drug line, so it needs the carry below.
 _MAX_PER_DAY = re.compile(
     rf"(?:do\s+not\s+exceed|(?:do\s+not|don'?t|never)\s+(?:take|use|have)\s+more\s+than"
-    rf"|not?\s+more\s+than|at\s+most|maximum\s+(?:of\s+)?"
+    rf"|(?:not?|never)\s+more\s+than|never\s+(?:above|over)|at\s+most|maximum\s+(?:of\s+)?"
     rf"|max\s+(?:of\s+)?|up\s+to\s+a\s+maximum\s+of|limit\s+(?:yourself\s+)?to)"
     rf"\s*({NUM})\s*({UNIT_RE})?"
     rf"(?:[^.;]{{0,30}}?(?:in\s+(?:a|one|24|twenty[\s-]four)\s*(?:hour|hours|hrs|day)"
     rf"|per\s+day|a\s+day|each\s+day|daily|in\s+one\s+day))", re.I)
 
 
+@lru_cache(maxsize=8192)
 def _max_per_day(segment: str) -> str:
     match = _MAX_PER_DAY.search(segment)
     if not match:
@@ -468,6 +483,7 @@ _HOLD_RANK = {"omit if the meal is skipped": 3, "take even if not eating": 3,
               "do not double a missed dose": 2}
 
 
+@lru_cache(maxsize=8192)
 def _hold_rule(segment: str) -> str:
     best, rank = "", -1
     for pattern, label in _HOLD_RULES:
@@ -484,39 +500,26 @@ def extract_medications(text: str) -> list[Medication]:
     out: dict[str, Medication] = {}
     recent, recent_line = "", -1
     for line_no, segment in segments_with_lines(text):
-        ceiling = _max_per_day(segment)
-        if is_negated(segment) or not _drug_windows(segment):
-            # A ceiling sentence is negated ("do not exceed") and names no drug,
-            # so it attaches to the drug instructed on the same line. Restricted
-            # to the line, not simply to the most recent drug: with the looser
-            # rule, deleting a drug's sentence handed its ceiling to whichever
-            # drug happened to come before it.
-            if (ceiling and recent in out and line_no == recent_line
-                    and not out[recent].max_per_day):
-                out[recent] = replace(out[recent], max_per_day=ceiling)
-            # A hold rule is written the same way: its own sentence, on the
-            # drug's line, naming no drug. "Omit the dose if you skip the meal."
-            rule = _hold_rule(segment)
-            if (recent in out and line_no == recent_line
-                    and _better_hold(out[recent].hold_rule, rule)):
-                out[recent] = replace(out[recent], hold_rule=rule)
-            if (recent in out and line_no == recent_line and _UNTIL_FINISHED.search(segment)
-                    and not out[recent].duration_note):
-                # "Complete the full course."
-                out[recent] = replace(out[recent], duration_note="until finished")
-            # So is the second half of a plan: "Then stop." "After that, take
-            # it only if you need it."
-            if (recent in out and line_no == recent_line and _CARRIES_ON.match(segment)
-                    and out[recent].then_dose is None and not out[recent].then_frequency
-                    and not out[recent].then_duration_note):
-                dose, frequency, days, note = extract_second_phase(segment)
-                out[recent] = replace(out[recent], then_dose=dose, then_frequency=frequency,
-                                      then_duration_days=days, then_duration_note=note)
-            if is_negated(segment):
-                continue                  # otherwise handled as a restriction
+        ceiling, windows = _max_per_day(segment), _drug_windows(segment)
+        if not windows:
+            # A sentence that names no medicine belongs to the one before it on
+            # the same line. Not simply to the most recent one: with that looser
+            # rule, deleting a medicine's sentence handed its ceiling to
+            # whichever medicine happened to come before it.
+            if recent in out and line_no == recent_line:
+                out[recent] = _carry(out[recent], segment, ceiling)
+            continue
+        # A "not" makes it a restriction, unless the medicine stands outside of
+        # it with a dose of its own: "you may take oxycodone 5 mg, never more
+        # than 6 tablets in 24 hours".
+        negated = is_negated(segment)
         has_cue = bool(_MED_CUE.search(segment))
-        for name, window in _drug_windows(segment):
-            dose, dose_max, unit = _dose(window)
+        for name, window in windows:
+            dose, dose_max, unit = _dose(_NEGATION.split(window)[0] if negated else window)
+            if negated and (dose is None or _under_a_not(segment, name)):
+                if ceiling and name in out and not out[name].max_per_day:
+                    out[name] = replace(out[name], max_per_day=ceiling)
+                continue
             if dose is None and any(other.startswith(name + " ") for other in out):
                 # A bare "insulin" in a sentence about the insulin prescribed on
                 # the line above is the same drug, not a third one. Creating a
@@ -544,6 +547,29 @@ def extract_medications(text: str) -> list[Medication]:
             out[name] = candidate if existing is None else _merge_med(existing, candidate)
             recent, recent_line = name, line_no
     return list(out.values())
+
+
+def _carry(med: Medication, segment: str, ceiling: str) -> Medication:
+    """What a sentence of its own adds to the medicine before it."""
+    if ceiling and not med.max_per_day:
+        med = replace(med, max_per_day=ceiling)       # "Do not exceed 6 tablets a day."
+    rule = _hold_rule(segment)
+    if _better_hold(med.hold_rule, rule):
+        med = replace(med, hold_rule=rule)            # "Omit the dose if you skip the meal."
+    if _UNTIL_FINISHED.search(segment) and not med.duration_note:
+        med = replace(med, duration_note="until finished")   # "Complete the full course."
+    if _CARRIES_ON.match(segment) and not (
+            med.then_dose or med.then_frequency or med.then_duration_note):
+        dose, frequency, days, note = extract_second_phase(segment)      # "Then stop."
+        med = replace(med, then_dose=dose, then_frequency=frequency,
+                      then_duration_days=days, then_duration_note=note)
+    return med
+
+
+def _under_a_not(segment: str, drug: str) -> bool:
+    """Is this medicine what the sentence forbids?"""
+    ban = _NEGATION.search(segment) or _BARE_NO.search(segment)
+    return ban is None or drug in (name for name, _ in _drug_windows(segment[ban.start():]))
 
 
 def _merge_med(first: Medication, second: Medication) -> Medication:
@@ -852,6 +878,7 @@ _CONDITION_RULES: list[tuple[str, str]] = [
 ]
 
 
+@lru_cache(maxsize=8192)
 def _condition(segment: str) -> str:
     for pattern, template in _CONDITION_RULES:
         match = re.search(pattern, segment, re.I)
