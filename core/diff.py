@@ -44,6 +44,12 @@ class Discrepancy:
     def key(self) -> tuple:
         return (self.fact_kind, self.identity)
 
+    @property
+    def values(self) -> tuple[str, str]:
+        """What changed into what, as it may stand in the two texts."""
+        return tuple("" if value in (None, "") else _show(value).strip('"')
+                     for value in (self.was, self.now))
+
     def message(self) -> str:
         """What is wrong, for a person and for the model that has to mend it."""
         if self.fact_kind == "line":
@@ -106,6 +112,11 @@ _PLAIN_FIELD = {
 }
 
 
+# What a warning sign asks for, as a person would say it.
+_PLAIN_ACTION = {"emergency": "go to the emergency room or call 911",
+                 "call urgently": "call right away", "call": "call at some point"}
+
+
 def _sentence(text: str) -> str:
     return text[:1].upper() + text[1:]
 
@@ -115,7 +126,7 @@ def _show(value: object) -> str:
         return "unstated"
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    text = str(value)
+    text = _PLAIN_ACTION.get(str(value), str(value))
     return f'"{text}"' if text[:1].isalpha() and " " in text else text
 
 
@@ -184,9 +195,9 @@ def _severity_note(fact_kind: str, field_name: str, was: object, now: object) ->
     before = ACTION_SEVERITY.get(str(was), 0)
     after = ACTION_SEVERITY.get(str(now), 0)
     if after < before:
-        return "This tells the person to do less than the original did."
+        return "That is less than the original asks for."
     if after > before:
-        return "This escalates what the original asked for."
+        return "That is more than the original asks for."
     return ""
 
 

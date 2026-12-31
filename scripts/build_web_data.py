@@ -48,13 +48,13 @@ TITLES = {
 BUTTONS = {
     "a number": "Change a number",
     'a "not"': "Lose a \u201cnot\u201d",
-    "how urgent": "Make it less urgent",
+    "how urgent": "Less urgent",
     "which medicine": "Swap a medicine",
-    "how often": "Change how often",
-    "who to see": "Send to the wrong clinic",
+    "how often": "Less or more often",
+    "who to see": "Wrong clinic",
     "a whole sentence": "Drop a line",
 }
-EXTRA, MISSED = "Add a line", "Try one it misses"
+EXTRA, MISSED = "Add a line", "One it misses"
 INVENTED = "- Drink a glass of cranberry juice every morning.\n"
 EACH = 4                      # examples behind one button; clicking again shows the next
 
@@ -81,10 +81,16 @@ def example(original: str, rewrite: str, unbroken: dict, broken: str) -> dict:
     }
 
 
+def telling(slip) -> tuple:
+    """The slips a reader sees at once come first: a lost "do not", a lost line."""
+    return (not slip.before.startswith(("Do not", "No ")) if slip.kind == 'a "not"' else 0,
+            slip.kind in ("how often", "part of a sentence"))
+
+
 def examples(original: str, rewrite: str, unbroken: dict) -> dict[str, list[dict]]:
     known = [finding["message"] for finding in unbroken["findings"]]
     out: dict[str, list[dict]] = {name: [] for name in (*BUTTONS.values(), EXTRA, MISSED)}
-    for slip in slips(rewrite):
+    for slip in sorted(slips(rewrite), key=telling):
         row = example(original, rewrite, unbroken, slip.text)
         noticed = any(finding["message"] not in known for finding in row["findings"])
         name = BUTTONS.get(slip.kind) if noticed else MISSED

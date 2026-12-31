@@ -1,328 +1,481 @@
 <!DOCTYPE html>
+<html lang="en">
 <meta charset="utf-8">
-<title>Handoff: simplify the discharge note without losing the dose</title>
+<title>Handoff: hospital instructions in plain English, checked line by line</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Change a dose in the plain version and watch the checker find it.">
 <style>
   :root {
-    --ink: #16181d; --mute: #63676f; --line: #dcdee3; --bg: #fbfbfc;
-    --panel: #fff; --accent: #1b5e9c;
-    --omit: #8a5a00; --omit-bg: #fff7e6;
-    --corrupt: #9b1c1c; --corrupt-bg: #fdeced;
-    --fab: #6b21a8; --fab-bg: #f6effc;
-    --soft: #4b5563; --soft-bg: #f1f3f5;
-    --ok: #15713f; --ok-bg: #eaf6ee;
+    color-scheme: light;
+    --desk: #dfe8e6; --sheet: #ffffff; --rule: #c3d0cd;
+    --ink: #13262b; --soft: #526568;
+    --changed: #bf1d2f; --changed-wash: #fbdfe1;
+    --dropped: #8a5700; --dropped-wash: #ffecc2;
+    --added: #5f37a0; --added-wash: #e9dffa;
+    --fine: #17654a; --fine-wash: #d6ede2;
+    --typed: "Courier Prime", "Courier New", Courier, ui-monospace, monospace;
+    --plain: "Seravek", "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  header {
-    padding: 18px 22px 14px; border-bottom: 1px solid var(--line);
-    background: var(--panel);
-  }
-  h1 { margin: 0 0 3px; font-size: 18px; letter-spacing: -.01em; }
-  h1 small { font-weight: 400; color: var(--mute); margin-left: 8px; font-size: 14px; }
-  .sub { color: var(--mute); font-size: 13.5px; max-width: 92ch; }
+  body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.5 var(--plain); }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  header { padding: 26px 32px 14px; display: flex; flex-wrap: wrap; gap: 12px 40px; align-items: flex-end; justify-content: space-between; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; font-weight: 700; }
+  header p { margin: 6px 0 0; max-width: 62ch; font-size: 18px; }
+
   .bar {
-    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    padding: 11px 22px; border-bottom: 1px solid var(--line);
-    background: var(--panel); position: sticky; top: 0; z-index: 5;
+    position: sticky; top: 0; z-index: 3; padding: 10px 32px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--desk); border-bottom: 1px solid var(--rule);
   }
-  .bar label { font-size: 13px; color: var(--mute); }
-  select {
-    font: inherit; font-size: 13.5px; padding: 5px 8px;
-    border: 1px solid var(--line); border-radius: 6px; background: #fff;
-    color: var(--ink); max-width: 46vw;
+  .say { color: var(--soft); margin-right: 4px; }
+  select, button {
+    font: inherit; font-size: 15px; color: var(--ink); background: var(--sheet);
+    border: 1px solid var(--soft); border-radius: 3px; padding: 5px 10px; cursor: pointer;
   }
-  .scores { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }
-  .score { font-size: 12.5px; color: var(--mute); white-space: nowrap; }
-  .score b { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
-  .arrow { color: var(--mute); }
-  .good { color: var(--ok); }
-  .bad { color: var(--corrupt); }
+  select { max-width: 100%; }
+  button:hover { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  button.back { border-color: transparent; background: none; text-decoration: underline; }
+  button.back[hidden] { display: none; }
 
   main {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px;
-    background: var(--line); align-items: stretch;
+    position: relative; padding: 22px 32px 40px; align-items: start;
+    display: grid; grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr); gap: 0 44px;
   }
-  section { background: var(--panel); padding: 14px 16px 22px; min-width: 0; }
-  h2 {
-    margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
-    letter-spacing: .07em; color: var(--mute); font-weight: 600;
+  .sheet { background: var(--sheet); padding: 20px 24px 34px; border: 1px solid var(--rule); min-width: 0; }
+  h2 { margin: 0; font-size: 19px; font-weight: 700; }
+  .reads { margin: 0 0 14px; color: var(--soft); font-size: 14px; }
+  pre, textarea {
+    margin: 0; padding: 0; border: 0; width: 100%; display: block;
+    white-space: pre-wrap; overflow-wrap: break-word; background: none; color: inherit;
   }
-  pre.note {
-    margin: 0; white-space: pre-wrap; word-wrap: break-word;
-    font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  #original { font: 14.5px/1.55 var(--typed); }
+  .editor { position: relative; }
+  #backdrop, #rewrite { font: 16px/1.5 var(--plain); letter-spacing: 0; }
+  #rewrite {
+    position: absolute; inset: 0; height: 100%; resize: none; overflow: hidden;
+    color: transparent; caret-color: var(--ink);
   }
-  mark {
-    background: #fff3bf; border-radius: 2px; padding: 0 1px;
-    box-shadow: inset 0 -2px 0 #ffe066;
+  #rewrite:focus-visible { outline: 2px solid var(--soft); outline-offset: 8px; }
+  #rewrite::selection { background: #9cc7f0; color: var(--ink); }
+
+  mark { color: inherit; background: none; }
+  mark.corruption { background: var(--changed-wash); }
+  mark.omission { background: var(--dropped-wash); }
+  mark.fabrication { background: var(--added-wash); }
+  .hit { text-decoration: underline 3px var(--changed); text-underline-offset: 3px; background: #f5b9be; }
+  .gap { position: relative; }
+  .gap::after {
+    content: ""; position: absolute; left: -9px; top: .98em; width: 16px; height: 9px;
+    background: var(--dropped); clip-path: polygon(50% 0, 100% 100%, 76% 100%, 50% 38%, 24% 100%, 0 100%);
   }
 
-  .verdict {
-    padding: 9px 11px; border-radius: 7px; font-size: 13px; margin-bottom: 12px;
-    border: 1px solid;
+  .margin { position: relative; min-height: 100%; }
+  #verdict { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 700; }
+  #verdict small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.4; font-weight: 400; color: var(--soft); }
+  #verdict.fine { color: var(--fine); }
+  #verdict.wrong { color: var(--changed); }
+  #remarks { list-style: none; margin: 0; padding: 0; }
+  #remarks li {
+    position: absolute; left: 0; right: 0; padding: 9px 12px 10px; font-size: 15.5px; line-height: 1.38;
+    background: var(--sheet); border: 1.5px solid var(--changed); overflow-wrap: break-word;
   }
-  .verdict.clean { background: var(--ok-bg); border-color: #bfe3cd; color: var(--ok); }
-  .verdict.dirty { background: var(--corrupt-bg); border-color: #f3c7ca; color: var(--corrupt); }
+  #remarks b { display: block; font-size: 14px; color: var(--changed); }
+  #remarks .omission { border-color: var(--dropped); } #remarks .omission b { color: var(--dropped); }
+  #remarks .fabrication { border-color: var(--added); } #remarks .fabrication b { color: var(--added); }
+  #remarks .missed { border-color: var(--soft); border-style: dashed; } #remarks .missed b { color: var(--soft); }
+  #threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #threads path { fill: none; stroke-width: 2; }
+  #threads .missed { stroke-dasharray: 5 5; }
+  #status { margin: 0 0 14px; color: var(--soft); font-size: 14px; min-height: 1.5em; }
 
-  .item {
-    border: 1px solid var(--line); border-left-width: 3px; border-radius: 6px;
-    padding: 8px 10px; margin-bottom: 7px; font-size: 13px; background: #fff;
-  }
-  .item .tag {
-    font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
-    font-weight: 700; display: block; margin-bottom: 2px;
-  }
-  .item.omission { border-left-color: var(--omit); background: var(--omit-bg); }
-  .item.omission .tag { color: var(--omit); }
-  .item.corruption { border-left-color: var(--corrupt); background: var(--corrupt-bg); }
-  .item.corruption .tag { color: var(--corrupt); }
-  .item.fabrication { border-left-color: var(--fab); background: var(--fab-bg); }
-  .item.fabrication .tag { color: var(--fab); }
-  .item.softening { border-left-color: var(--soft); background: var(--soft-bg); }
-  .item.softening .tag { color: var(--soft); }
+  .below { padding: 0 32px 48px; }
+  details { background: var(--sheet); border: 1px solid var(--rule); padding: 12px 24px; }
+  summary { cursor: pointer; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--soft); font-weight: 400; padding-top: 16px; }
+  td:first-child, th:first-child { width: 22%; }
+  tr.differs td { background: var(--changed-wash); }
+  footer { margin-top: 26px; max-width: 74ch; color: var(--soft); font-size: 15px; }
+  footer p { margin: 0 0 8px; }
+  footer strong { color: var(--ink); }
 
-  table.facts { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  table.facts th {
-    text-align: left; font-size: 10.5px; text-transform: uppercase;
-    letter-spacing: .06em; color: var(--mute); font-weight: 600;
-    border-bottom: 1px solid var(--line); padding: 4px 6px 4px 0;
+  @media (max-width: 1080px) {
+    header, .bar, main, .below { padding-left: 16px; padding-right: 16px; }
+    .bar { position: static; }
+    main { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+    .margin { order: -2; min-height: 0; }
+    .plain { order: -1; }
+    #remarks li { position: static; margin-top: 8px; }
+    #threads { display: none; }
+    .sheet { padding: 16px 16px 24px; }
+    details { padding: 12px 16px; overflow-x: auto; }
   }
-  table.facts td {
-    padding: 4px 6px 4px 0; border-bottom: 1px solid #eef0f3;
-    vertical-align: top; font-variant-numeric: tabular-nums;
-  }
-  table.facts td.k { color: var(--mute); white-space: nowrap; }
-  table.facts tr.changed td { background: var(--corrupt-bg); }
-  table.facts tr.gone td { background: var(--omit-bg); }
-  table.facts tr.new td { background: var(--fab-bg); }
-  .kind-row td {
-    padding-top: 11px; font-size: 10.5px; text-transform: uppercase;
-    letter-spacing: .06em; color: var(--mute); font-weight: 600; border: 0;
-  }
-  .rounds { font-size: 12.5px; color: var(--mute); margin-bottom: 12px; }
-  .rounds code {
-    background: #f1f3f5; border-radius: 4px; padding: 1px 4px; font-size: 12px;
-  }
-  .legend { font-size: 12px; color: var(--mute); margin-top: 14px; line-height: 1.7; }
-  .legend span { display: inline-block; margin-right: 12px; }
-  .swatch {
-    display: inline-block; width: 9px; height: 9px; border-radius: 2px;
-    margin-right: 4px; vertical-align: baseline;
-  }
-  footer {
-    padding: 16px 22px 30px; color: var(--mute); font-size: 12.5px;
-    border-top: 1px solid var(--line); background: var(--panel);
-    max-width: 100ch;
-  }
-  footer b { color: var(--ink); }
-  @media (max-width: 1000px) {
-    main { grid-template-columns: 1fr; }
-    select { max-width: 100%; }
-  }
+  @media (max-width: 1080px) { h1 { font-size: 26px; } header p { font-size: 17px; } }
 </style>
 
 <header>
-  <h1>Handoff <small>simplify the discharge note without losing the dose</small></h1>
-  <p class="sub">
-    Plenty of tools will rewrite discharge instructions at a lower reading level.
-    This one re-reads its own rewrite with the same extractor it used on the
-    original, and reports every instruction the rewrite dropped, changed or
-    invented. The middle column is the point.
-  </p>
+  <div>
+    <h1>Handoff</h1>
+    <p>A hospital’s instructions, the same in plain English, and a checker that marks
+       what no longer matches.</p>
+  </div>
+  <div><label class="say" for="note">Patient</label> <select id="note"></select></div>
 </header>
 
 <div class="bar">
-  <label for="pick">Note</label>
-  <select id="pick"></select>
-  <div class="scores" id="scores"></div>
+  <span class="say">Make a slip:</span>
+  <span id="slips" role="group" aria-label="Make a slip in the plain version" style="display:contents"></span>
+  <button class="back" id="back" type="button" hidden>Put it right</button>
 </div>
 
-<main>
-  <section>
-    <h2>Original <span id="o-meta" style="text-transform:none;letter-spacing:0"></span></h2>
-    <pre class="note" id="original"></pre>
+<main id="desk">
+  <section class="sheet">
+    <h2>What the hospital wrote</h2>
+    <p class="reads" id="reads-original"></p>
+    <pre id="original"></pre>
   </section>
-  <section>
-    <h2>Verifier</h2>
-    <div id="verdict"></div>
-    <div class="rounds" id="rounds"></div>
-    <div id="findings"></div>
-    <h2 style="margin-top:18px">Facts, side by side</h2>
-    <table class="facts"><tbody id="facttable"></tbody></table>
-    <div class="legend">
-      <span><i class="swatch" style="background:#8a5a00"></i>omission: dropped</span>
-      <span><i class="swatch" style="background:#9b1c1c"></i>corruption: changed</span>
-      <span><i class="swatch" style="background:#6b21a8"></i>fabrication: invented</span>
-      <span><i class="swatch" style="background:#4b5563"></i>wording only, not counted</span>
+  <section class="margin">
+    <p id="verdict" aria-live="polite"></p>
+    <ul id="remarks"></ul>
+  </section>
+  <section class="sheet plain">
+    <h2>In plain English</h2>
+    <p class="reads" id="reads-rewrite"></p>
+    <div class="editor">
+      <pre id="backdrop" aria-hidden="true"></pre>
+      <textarea id="rewrite" spellcheck="false" autocomplete="off"
+                aria-label="The plain version. Change anything you like."></textarea>
     </div>
   </section>
-  <section>
-    <h2>Rewrite <span id="r-meta" style="text-transform:none;letter-spacing:0"></span></h2>
-    <pre class="note" id="rewrite"></pre>
-  </section>
+  <svg id="threads" aria-hidden="true"></svg>
 </main>
 
-<footer id="foot"></footer>
+<div class="below">
+  <details id="inside">
+    <summary>What the checker understood, field by field</summary>
+    <table><tbody id="facts"></tbody></table>
+  </details>
+  <footer>
+    <p><strong>A prototype, not medical advice.</strong> No clinician has checked it. Do not use it on a
+       real discharge note.</p>
+    <p>All fifteen patients are invented. The plain versions were written by Claude and are replayed here,
+       and the checker was improved on them. On texts in other words it still raises false alarms.
+       The <a href="https://github.com/Joshua-Anojulu/handoff">README</a> says how many.</p>
+  </footer>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
-let DATA = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const WORDS = {corruption: 'Changed', omission: 'Missing', fabrication: 'Not in the original', missed: 'Not noticed'};
 
-const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const show = v => (v === null || v === undefined || v === '') ? 'unstated' : String(v);
+let notes = [], note = null;
+// What is on the screen: the text on the right, what the checker says about it,
+// and the slip it came from, if it came from a button.
+let shown = {text: '', findings: [], facts: [], slip: null};
+let turn = {};                          // which example each button shows next
 
-// Highlight the rare clinical terms the text uses without explaining them.
-// Same list the readability module produced, so the page cannot disagree with
-// the measurement.
-function highlight(text, terms) {
-  let out = esc(text);
-  for (const term of [...terms].sort((a, b) => b.length - a.length)) {
-    const re = new RegExp('\\b(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\b', 'gi');
-    out = out.replace(re, '<mark>$1</mark>');
-  }
-  return out;
+// ---------------------------------------------------------------- the checker
+// The same Python files that eval.py measures, run in the browser by Pyodide.
+
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.5/full/';
+const MODULES = ['vocab', 'glossary', 'schema', 'lines', 'extract', 'diff', 'page'];
+let loading = null, ready = false;
+
+function checker() {
+  loading ??= (async () => {
+    const {loadPyodide} = await import(PYODIDE + 'pyodide.mjs');
+    const py = await loadPyodide({indexURL: PYODIDE});
+    const get = async path => {
+      const answer = await fetch('../' + path);
+      if (!answer.ok) throw new Error(path + ' is not there');
+      return answer.text();
+    };
+    py.FS.mkdirTree('/app/core'); py.FS.mkdirTree('/app/data');
+    py.FS.writeFile('/app/core/__init__.py', '');
+    await Promise.all(MODULES.map(async name =>
+      py.FS.writeFile(`/app/core/${name}.py`, await get(`core/${name}.py`))));
+    py.FS.writeFile('/app/data/drug_names.txt', await get('data/drug_names.txt'));
+    ready = true;
+    return py.runPython(`
+      import json, sys
+      sys.path.insert(0, '/app')
+      from core.page import check
+      lambda original, rewrite: json.dumps(check(original, rewrite))`);
+  })();
+  return loading;
 }
 
-function scoreRow(note) {
-  const d = note.diff, b = note.before, a = note.after;
-  const dir = (from, to, lowerIsBetter = true) => {
-    const better = lowerIsBetter ? to < from : to > from;
-    return `${from} <span class="arrow">&rarr;</span> <span class="${better ? 'good' : ''}">${to}</span>`;
-  };
-  return [
-    `<div class="score">facts <b>${d.original_count}</b></div>`,
-    `<div class="score">reading grade <b>${dir(b.grade, a.grade)}</b></div>`,
-    `<div class="score">unexplained terms <b>${dir(b.unexplained_terms.length, a.unexplained_terms.length)}</b></div>`,
-    `<div class="score">fidelity <b class="${d.fidelity === 1 ? 'good' : 'bad'}">${d.fidelity.toFixed(3)}</b></div>`,
-  ].join('');
-}
+// ------------------------------------------------------------------- drawing
 
-function findings(note) {
-  const d = note.diff;
-  const groups = [
-    ['corruption', d.corruptions], ['fabrication', d.fabrications],
-    ['omission', d.omissions], ['softening', d.softenings],
-  ];
-  let html = '';
-  for (const [kind, items] of groups) {
-    for (const item of items) {
-      html += `<div class="item ${kind}"><span class="tag">${kind}${
-        kind === 'softening' ? ' · wording, not counted' : ''}</span>${esc(item.message)}</div>`;
-    }
-  }
-  return html || '<div class="item softening"><span class="tag">nothing to report</span>'
-    + 'Every instruction in the original survives the rewrite unchanged.</div>';
-}
-
-// One row per field, original value against rewrite value, so a changed dose is
-// visible as a changed dose rather than as two unrelated facts.
-function factTable(note) {
-  const before = new Map(note.facts.map(f => [f.kind + '|' + f.identity.join('|'), f]));
-  const after = new Map(note.rewrite_facts.map(f => [f.kind + '|' + f.identity.join('|'), f]));
-  const labels = {
-    medication: ['dose', 'dose max', 'unit', 'route', 'frequency', 'days', 'duration',
-                 'daily ceiling', 'then dose', 'then frequency', 'then days', 'then duration',
-                 'hold rule'],
-    follow_up: ['within days'],
-    red_flag: ['action', 'threshold'],
-    restriction: ['days', 'duration', 'limit', 'condition'],
-  };
-  const order = ['medication', 'follow_up', 'red_flag', 'restriction'];
-  let html = '';
-  for (const kind of order) {
-    const keys = [...new Set([...before.keys(), ...after.keys()])]
-      .filter(k => k.startsWith(kind + '|')).sort();
-    if (!keys.length) continue;
-    html += `<tr class="kind-row"><td colspan="3">${kind.replace('_', ' ')}</td></tr>`;
-    html += '<tr><th>what</th><th>original</th><th>rewrite</th></tr>';
-    for (const key of keys) {
-      const a = before.get(key), b = after.get(key);
-      const name = key.split('|').slice(1).filter(p => p !== '1').join(' ');
-      const cls = !b ? 'gone' : !a ? 'new' : '';
-      html += `<tr class="${cls}"><td class="k"><b>${esc(name)}</b></td>`
-        + `<td>${a ? '' : 'absent'}</td><td>${b ? '' : 'absent'}</td></tr>`;
-      const fields = labels[kind] || [];
-      const len = Math.max(a ? a.value.length : 0, b ? b.value.length : 0);
-      for (let i = 0; i < len; i++) {
-        const av = a ? a.value[i] : null, bv = b ? b.value[i] : null;
-        if ((av === null || av === '') && (bv === null || bv === '')) continue;
-        const changed = a && b && String(av) !== String(bv);
-        html += `<tr class="${changed ? 'changed' : ''}">`
-          + `<td class="k">${esc(fields[i] || 'field ' + i)}</td>`
-          + `<td>${esc(show(av))}</td><td>${esc(show(bv))}</td></tr>`;
+// Wraps the sentences the findings point at. Sentences never overlap, and each
+// is marked once, with the most serious thing said about it.
+function marked(text, side, edit) {
+  const spans = [];
+  for (const kind of ['corruption', 'omission', 'fabrication'])
+    shown.findings.forEach((finding, index) => {
+      for (const sentence of finding.kind === kind ? finding[side] : []) {
+        const at = find(text, sentence, spans, edit);
+        if (at >= 0) spans.push({a: at, b: at + sentence.length, kind, index});
       }
+    });
+  spans.sort((x, y) => x.a - y.a);
+  let out = '', last = 0;
+  const plain = (a, b) => withEdit(text, a, b, edit);
+  for (const {a, b, kind, index} of spans) {
+    const inside = edit ? plain(a, b)
+      : withValue(text.slice(a, b), shown.findings[index].values[side === 'was' ? 0 : 1]);
+    out += plain(last, a) + `<mark class="${kind}" data-of="${index}">${inside}</mark>`;
+    last = b;
+  }
+  return out + plain(last, text.length);
+}
+
+function find(text, sentence, taken, edit) {
+  const free = at => at >= 0 && !taken.some(s => at < s.b && at + sentence.length > s.a);
+  const all = [];
+  for (let at = text.indexOf(sentence); at >= 0; at = text.indexOf(sentence, at + 1)) all.push(at);
+  const near = all.filter(free);
+  if (!edit || near.length < 2) return near[0] ?? -1;
+  return near.sort((x, y) => Math.abs(x - edit[0]) - Math.abs(y - edit[0]))[0];
+}
+
+// Underlines what the finding says it was, or is now, where those words stand.
+function withValue(sentence, value) {
+  const at = value ? sentence.search(new RegExp('(?<![\\w.])' + value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)', 'i')) : -1;
+  return at < 0 ? esc(sentence) : esc(sentence.slice(0, at)) + `<span class="hit">${esc(sentence.slice(at, at + value.length))}</span>`
+    + esc(sentence.slice(at + value.length));
+}
+
+// Underlines the very words that were changed, or puts a caret where they were.
+function withEdit(text, a, b, edit) {
+  if (!edit || edit[0] < a || edit[0] > b || edit[0] === b && b < text.length && edit[1] > b) return esc(text.slice(a, b));
+  const end = Math.min(edit[1], b);
+  const middle = edit[1] > edit[0] ? `<span class="hit">${esc(text.slice(edit[0], end))}</span>`
+                                   : '<span class="gap"></span>';
+  edit.done = true;
+  return esc(text.slice(a, edit[0])) + middle + esc(text.slice(end, b));
+}
+
+// Where the text on the right differs from the plain version as it was, widened
+// to whole words, so that "5" becoming "10" inside "500" reads "1000". Also
+// says which words those were before.
+function difference(from, to) {
+  if (from === to) return null;
+  let a = 0, z = 0;
+  const most = Math.min(from.length, to.length), word = /\w/;
+  while (a < most && from[a] === to[a]) a++;
+  while (z < most - a && from[from.length - 1 - z] === to[to.length - 1 - z]) z++;
+  if (to.length - z > a || word.test(from[a - 1]) && word.test(from[from.length - z])) {
+    while (a > 0 && word.test(to[a - 1]) && (word.test(to[a]) || word.test(from[a]))) a--;
+    while (z > 0 && word.test(to[to.length - z]) && (word.test(to[to.length - z - 1]) || word.test(from[from.length - z - 1]))) z--;
+  }
+  return Object.assign([a, to.length - z], {before: from.slice(a, from.length - z).trim(), after: to.slice(a, to.length - z).trim()});
+}
+
+function draw() {
+  const edit = difference(note.rewrite, shown.text);
+  $('original').innerHTML = marked(note.original, 'was', null);
+  // A slip from a button is one known change. What somebody types may be many,
+  // so there the findings say which words to underline.
+  $('backdrop').innerHTML = marked(shown.text, 'now', shown.slip ? edit : null) + '\n';
+  if ($('rewrite').value !== shown.text) $('rewrite').value = shown.text;
+
+  const n = shown.findings.reduce((sum, finding) => sum + finding.count, 0), verdict = $('verdict');
+  const missed = !n && shown.slip;
+  verdict.className = n ? 'wrong' : shown.wait ? '' : 'fine';
+  if (shown.wait) verdict.innerHTML = `${shown.wait[0]}<small>${shown.wait[1]}</small>`;
+  else if (n) verdict.innerHTML = `${n === 1 ? 'One thing does' : n + ' things do'} not match`
+    + `<small>out of ${note.instructions} instructions</small>`;
+  else if (missed) verdict.innerHTML = 'It says nothing is wrong'
+    + '<small>But there is a slip, marked on the right.</small>';
+  else verdict.innerHTML = 'Everything is still there'
+    + `<small>${note.instructions} instructions, and none of them lost or changed.`
+    + (shown.text === note.rewrite ? ' Make a slip with the buttons, or type in the right-hand sheet.' : '')
+    + '</small>';
+
+  const what = !edit ? '' : !edit.after ? `“${edit.before}” is gone` : !edit.before ? `“${edit.after}” is new`
+    : `“${edit.before}” became “${edit.after}”`;
+  const remarks = missed ? [{kind: 'missed', message: what + ', and the checker does not see it.'}] : shown.findings;
+  $('remarks').innerHTML = remarks.map((finding, i) =>
+    `<li class="${finding.kind}" data-of="${i}"><b>${WORDS[finding.kind]}</b>${esc(finding.message)}</li>`).join('');
+  $('back').hidden = shown.text === note.rewrite;
+  $('inside').hidden = Boolean(shown.wait);
+  drawFacts();
+  place();
+}
+
+// Puts each remark next to the lines it is about and draws the threads to them.
+// They end in the margins of the two sheets, never on the text.
+function place() {
+  const threads = $('threads'), desk = $('desk').getBoundingClientRect();
+  threads.innerHTML = '';
+  if (getComputedStyle(threads).display === 'none') return;
+  const column = document.querySelector('.margin').getBoundingClientRect();
+  const edges = [$('original').getBoundingClientRect().right + 8, $('backdrop').getBoundingClientRect().left - 9];
+  const middle = el => {
+    const line = el.getClientRects()[0];
+    return el.className === 'gap' ? line.bottom + 5 : line.top + line.height / 2;
+  };
+  const rows = [...$('remarks').children].map((li, order) => {
+    const at = sheet => [...document.querySelectorAll(`${sheet} mark[data-of="${li.dataset.of}"]`)].map(middle);
+    const left = at('#original'), right = at('#backdrop');
+    const slip = document.querySelector('#backdrop .gap, #backdrop .hit');
+    if (!right.length && order === 0 && slip) right.push(middle(slip));
+    const all = [...left, ...right];
+    return {li, left, right, wanted: all.length ? (Math.min(...all) + Math.max(...all)) / 2 - column.top - 24 : 0};
+  }).sort((x, y) => x.wanted - y.wanted);
+
+  let floor = $('verdict').getBoundingClientRect().bottom - column.top + 14;
+  for (const {li, left, right, wanted} of rows) {
+    floor = Math.max(floor, wanted);
+    li.style.top = floor + 'px';
+    const card = li.getBoundingClientRect(), color = getComputedStyle(li).borderTopColor;
+    floor += card.height + 10;
+    const thread = (x1, x2, y2) => {
+      const from = [x1 - desk.left, card.top - desk.top + 22], to = [x2 - desk.left, y2 - desk.top];
+      const bend = (to[0] - from[0]) * .55;
+      threads.insertAdjacentHTML('beforeend', `<path class="${li.className}" stroke="${color}" d="M${from}`
+        + ` C${from[0] + bend},${from[1]} ${to[0] - bend},${to[1]} ${to}"/>`
+        + [from, to].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${color}"/>`).join(''));
+    };
+    for (const y of left) thread(card.left, edges[0], y);
+    for (const y of right) thread(card.right, edges[1], y);
+  }
+  $('remarks').parentElement.style.minHeight = floor + 'px';
+}
+
+const FAMILIES = {medication: 'Medicines', follow_up: 'Appointments', red_flag: 'Warning signs', restriction: 'Bans'};
+const days = n => n && `for ${n} day${n === 1 ? '' : 's'}`;
+const ACTIONS = {emergency: 'emergency room or 911', 'call urgently': 'call right away', call: 'call'};
+const IN_WORDS = {
+  medication: ([dose, most, unit, way, often, lasts, until, limit, dose2, often2, lasts2, until2, rule]) => [
+    dose && `${dose}${most ? ' to ' + most : ''} ${unit}`, way, often, days(lasts), until, limit && `at most ${limit} a day`,
+    (dose2 || often2 || lasts2 || until2) && ['then', dose2, often2, days(lasts2), until2].filter(Boolean).join(' '), rule],
+  follow_up: ([wait]) => [wait ? `in ${wait} day${wait === 1 ? '' : 's'}` : 'no date'],
+  red_flag: ([action, limit]) => [ACTIONS[action], limit],
+  restriction: ([lasts, until, limit, condition]) => [days(lasts), until, limit, condition],
+};
+
+function drawFacts() {
+  const index = rows => new Map(rows.map(([kind, name, value]) => [kind + '|' + name, value]));
+  const before = index(note.read), after = index(shown.facts);
+  const say = (kind, value) => value ? IN_WORDS[kind](value).filter(Boolean).join(', ') || 'yes' : 'not there';
+  let out = '';
+  for (const kind of Object.keys(FAMILIES)) {
+    const keys = [...new Set([...before.keys(), ...after.keys()])].filter(k => k.startsWith(kind + '|')).sort();
+    if (keys.length) out += `<tr><th>${FAMILIES[kind]}</th><th>Hospital</th><th>Plain version</th></tr>`;
+    for (const key of keys) {
+      const a = say(kind, before.get(key)), b = say(kind, after.get(key));
+      out += `<tr class="${a === b ? '' : 'differs'}"><td>${esc(key.split('|')[1].replace(/ 1$/, '').replace('nsaids', 'NSAIDs'))}</td>`
+        + `<td>${esc(a)}</td><td>${esc(b)}</td></tr>`;
     }
   }
-  return html;
+  $('facts').innerHTML = out;
 }
 
-function roundsLine(note) {
-  if (note.rounds.length === 1 && note.converged) {
-    return 'Converged on the first pass, so no repair round was needed.';
+// ------------------------------------------------------------------- actions
+
+function reads(id, [grade, rare]) {
+  $(id).textContent = `Reads like school grade ${Math.round(grade)}, with ${rare} rare words it does not explain`;
+}
+
+function open(id) {
+  note = notes.find(n => n.id === id);
+  $('note').value = id;
+  turn = {};
+  reads('reads-original', note.reading[0]);
+  $('slips').innerHTML = Object.keys(note.slips).map(name =>
+    `<button type="button" aria-pressed="false">${esc(name)}</button>`).join('');
+  putRight();
+}
+
+function putRight() {
+  shown = {text: note.rewrite, findings: note.findings, facts: note.facts, slip: null};
+  press(null);
+  reads('reads-rewrite', note.reading[1]);
+  draw();
+}
+
+function press(button) {
+  for (const b of $('slips').children) b.setAttribute('aria-pressed', b === button);
+}
+
+function slip(button, scroll = true) {
+  const rows = note.slips[button.textContent], n = turn[button.textContent] ?? 0;
+  turn[button.textContent] = (n + 1) % rows.length;
+  const {at, new: words, findings, facts, gone} = rows[n];
+  const key = ([kind, name]) => kind + '|' + name, without = new Set([...facts, ...gone].map(key));
+  shown = {text: note.rewrite.slice(0, at[0]) + words + note.rewrite.slice(at[1]), findings,
+           facts: [...note.facts.filter(f => !without.has(key(f))), ...facts], slip: button.textContent};
+  press(button);
+  $('reads-rewrite').textContent = 'With one slip in it';
+  draw();
+  if (!scroll) return;
+  const narrow = getComputedStyle($('threads')).display === 'none';
+  const target = document.querySelector(narrow ? '#verdict' : '#backdrop .hit, #backdrop .gap, #backdrop mark, #original mark');
+  const r = target?.getBoundingClientRect();
+  if (r && (r.top < 90 || r.bottom > innerHeight - 40)) scrollTo({
+    top: scrollY + r.top - (narrow ? 16 : innerHeight * .4),
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+
+let latest = 0;
+async function typed() {
+  const text = $('rewrite').value, mine = ++latest, current = note;
+  press(null);
+  if (text === note.rewrite) return putRight();
+  const say = message => { $('reads-rewrite').textContent = message; };
+  // No verdict on a text that has not been checked.
+  const wait = (title, line) => {
+    shown = {text, findings: [], facts: [], slip: null, wait: [title, line]};
+    draw();
+  };
+  if (!ready) {
+    say('With your changes in it');
+    wait('Getting the checker', '6 MB, once. Then it runs in your browser, and nothing you type leaves it.');
   }
-  const parts = note.rounds.map(r =>
-    `<code>round ${r.round}: ${r.errors} error${r.errors === 1 ? '' : 's'}, `
-    + `grade ${r.grade}</code>`);
-  return 'Repair loop ' + parts.join(' &rarr; ')
-    + (note.converged ? '' : '. Capped without converging, so the note is '
-       + 'surfaced for human review rather than shipped.');
+  try {
+    const check = await checker();
+    if (mine !== latest || note !== current) return;
+    shown = {text, slip: null, ...JSON.parse(check(note.original, text))};
+    say('Checked in your browser as you type');
+    draw();
+  } catch (problem) {
+    loading = null;
+    if (mine === latest && note === current)
+      wait('Not checked', 'The checker could not be loaded. The buttons above still work without it.');
+    console.error(problem);
+  }
 }
 
-function render() {
-  const note = DATA.notes.find(n => n.id === $('pick').value) || DATA.notes[0];
-  $('scores').innerHTML = scoreRow(note);
-  $('original').innerHTML = highlight(note.original, note.before.unexplained_terms);
-  $('rewrite').innerHTML = highlight(note.rewrite, note.after.unexplained_terms);
-  $('o-meta').textContent = `grade ${note.before.grade}`;
-  $('r-meta').textContent = `grade ${note.after.grade}`;
-  const clean = note.diff.omissions.length + note.diff.corruptions.length
-    + note.diff.fabrications.length === 0;
-  $('verdict').className = '';
-  $('verdict').innerHTML = `<div class="verdict ${clean ? 'clean' : 'dirty'}">`
-    + (clean
-      ? `All ${note.diff.original_count} instructions survive. Fidelity 1.000.`
-      : `${note.diff.omissions.length} dropped, ${note.diff.corruptions.length} changed, `
-        + `${note.diff.fabrications.length} invented. Fidelity `
-        + `${note.diff.fidelity.toFixed(3)}.`)
-    + '</div>';
-  $('rounds').innerHTML = roundsLine(note);
-  $('findings').innerHTML = findings(note);
-  $('facttable').innerHTML = factTable(note);
-}
+$('note').onchange = () => open($('note').value);
+$('slips').onclick = event => { if (event.target.matches('button')) slip(event.target); };
+$('back').onclick = putRight;
+let pause;
+$('rewrite').oninput = () => {
+  shown = {...shown, text: $('rewrite').value};
+  $('backdrop').textContent = shown.text + '\n';      // keep the letters under the caret
+  clearTimeout(pause); pause = setTimeout(typed, 250);
+};
+addEventListener('resize', () => note && place());
+document.fonts?.ready.then(() => note && place());
 
-fetch('data.json').then(r => r.json()).then(data => {
-  DATA = data;
-  $('pick').innerHTML = data.notes.map(n =>
-    `<option value="${n.id}">${n.id}: ${n.diff.original_count} facts, `
-    + `fidelity ${n.diff.fidelity.toFixed(3)}</option>`).join('');
-  $('pick').onchange = render;
-  const s = data.summary;
-  $('foot').innerHTML =
-    `<p><b>Across all ${s.notes} notes:</b> ${s.facts} instructions, pooled fidelity `
-    + `${s.pooled_fidelity}, mean reading grade ${s.mean_grade_before ?? '?'} to `
-    + `${s.mean_grade_after ?? '?'}. ${s.omissions} dropped, ${s.corruptions} changed, `
-    + `${s.fabrications} invented. ${s.notes - s.clean_notes} note(s) needed review.</p>`
-    + `<p>Simplifier: <b>${data.simplifier}</b>. The offline substitution baseline `
-    + `cannot restructure a sentence, so it loses very little and only gets the `
-    + `corpus from grade 8.57 to 7.25. That high fidelity is the floor, not a `
-    + `result. Running <code>eval.py --simplifier claude</code> would give a `
-    + `model-backed number; it needs an API key and has not been run.</p>`
-    + `<p>The extractor is deterministic, so no language model grades a language `
-    + `model here, and every number on this page comes from the same code paths `
-    + `<code>eval.py</code> measures. Notes are synthetic; no patient data was used.</p>`
-    + `<p><b>Prototype, not a medical device.</b> Nothing here is medical advice `
-    + `and none of it has been clinically validated. Do not use it on a real `
-    + `discharge note or to decide anything about anyone's care.</p>`;
-  render();
-}).catch(e => {
-  $('foot').textContent = 'data.json could not be loaded. A browser blocks fetch '
-    + 'on file:// URLs, so this page has to be served: run '
-    + '"python -m http.server -d web 8000" from the repository root and open '
-    + 'http://localhost:8000/. If the file itself is missing, build it with '
-    + '"python scripts/build_web_data.py".';
-  console.error(e);
+fetch('data.json').then(answer => answer.json()).then(data => {
+  notes = data.notes;
+  $('note').innerHTML = notes.map(n => `<option value="${n.id}">${esc(n.title)}</option>`).join('');
+  open(notes[0].id);
+  slip($('slips').firstElementChild, false);  // open on something caught, not on a clean sheet
+}).catch(problem => {
+  $('verdict').innerHTML = 'The examples did not load<small>Browsers do not let a page opened from a folder read '
+    + 'its data. In the folder of the project, run <b>python3 -m http.server 8000</b> and open '
+    + '<b>http://localhost:8000/web/</b></small>';
+  console.error(problem);
 });
 </script>
+</html>

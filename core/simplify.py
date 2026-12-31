@@ -311,15 +311,15 @@ class ClaudeSimplifier:
 
     def __init__(self, model: str = DEFAULT_MODEL, max_tokens: int = 32000,
                  effort: str | None = None) -> None:
-        try:
-            import anthropic
-        except ImportError as exc:                      # pragma: no cover
-            raise RuntimeError(
-                "pip install anthropic to use the model-backed simplifier") from exc
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise RuntimeError(
                 "ANTHROPIC_API_KEY is not set. --simplifier glossary and "
                 "--simplifier recorded need no key.")
+        try:
+            import anthropic
+        except ImportError as exc:                      # pragma: no cover
+            raise RuntimeError("the rewriter needs one more package: "
+                               "pip install anthropic") from exc
         self._client = anthropic.Anthropic()
         self.model = model
         self.max_tokens = max_tokens
