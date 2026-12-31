@@ -4,6 +4,7 @@
 <title>Handoff: hospital instructions in plain English, checked line by line</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Change a dose in the plain version and watch the checker find it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 4h11v24H2zM19 4h11v24H19z' fill='%23fff' stroke='%2313262b' stroke-width='2'/%3E%3Cpath d='M8 11c8 0 8 10 16 10' fill='none' stroke='%23bf1d2f' stroke-width='4'/%3E%3C/svg%3E">
 <style>
   :root {
     color-scheme: light;
@@ -67,6 +68,7 @@
   mark.omission { background: var(--dropped-wash); }
   mark.fabrication { background: var(--added-wash); }
   .hit { text-decoration: underline 3px var(--changed); text-underline-offset: 3px; background: #f5b9be; }
+  .waiting .hit { background: none; text-decoration-color: var(--soft); }
   .gap { position: relative; }
   .gap::after {
     content: ""; position: absolute; left: -9px; top: .98em; width: 16px; height: 9px;
@@ -86,10 +88,11 @@
   #remarks b { display: block; font-size: 14px; color: var(--changed); }
   #remarks .omission { border-color: var(--dropped); } #remarks .omission b { color: var(--dropped); }
   #remarks .fabrication { border-color: var(--added); } #remarks .fabrication b { color: var(--added); }
-  #remarks .missed { border-color: var(--soft); border-style: dashed; } #remarks .missed b { color: var(--soft); }
+  #remarks :is(.missed, .loading, .failed) { border-color: var(--soft); border-style: dashed; }
+  #remarks :is(.missed, .loading, .failed) b { color: var(--soft); }
   #threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   #threads path { fill: none; stroke-width: 2; }
-  #threads .missed { stroke-dasharray: 5 5; }
+  #threads :is(.missed, .loading, .failed) { stroke-dasharray: 5 5; }
 
   .below { padding: 0 32px 48px; }
   details { background: var(--sheet); border: 1px solid var(--rule); padding: 12px 24px; }
@@ -107,9 +110,11 @@
     header, .bar, main, .below { padding-left: 16px; padding-right: 16px; }
     .bar { position: static; }
     main { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
-    .margin { order: -2; min-height: 0; }
+    .margin { display: contents; }
+    #verdict { order: -3; position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: 8px 16px; background: var(--desk); }
+    #remarks { order: -2; }
     .plain { order: -1; }
-    #remarks li { position: static; margin-top: 8px; }
+    #remarks li { position: static; margin-bottom: 8px; }
     #threads { display: none; }
     .sheet { padding: 16px 16px 24px; }
     details { padding: 12px 16px; overflow-x: auto; }
@@ -171,7 +176,8 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const WORDS = {corruption: 'Changed', omission: 'Missing', fabrication: 'Not in the original', missed: 'Not noticed'};
+const WORDS = {corruption: 'Changed', omission: 'Missing', fabrication: 'Not in the original', missed: 'Not noticed',
+  loading: 'Getting the checker', failed: 'Not checked'};
 
 let notes = [], note = null;
 // What is on the screen: the text on the right, what the checker says about it,
@@ -257,7 +263,6 @@ function withEdit(text, a, b, edit) {
   const end = Math.min(edit[1], b);
   const middle = edit[1] > edit[0] ? `<span class="hit">${esc(text.slice(edit[0], end))}</span>`
                                    : '<span class="gap"></span>';
-  edit.done = true;
   return esc(text.slice(a, edit[0])) + middle + esc(text.slice(end, b));
 }
 
@@ -286,25 +291,29 @@ function draw() {
   $('original').innerHTML = marked(note.original, 'was', null);
   // A slip from a button is one known change. What somebody types may be many,
   // so there the findings say which words to underline.
-  $('backdrop').innerHTML = marked(shown.text, 'now', shown.slip ? edit : null) + '\n';
+  $('backdrop').innerHTML = marked(shown.text, 'now', shown.slip || shown.wait ? edit : null) + '\n';
+  $('backdrop').className = shown.wait ? 'waiting' : '';
   if ($('rewrite').value !== shown.text) $('rewrite').value = shown.text;
 
   const n = shown.findings.reduce((sum, finding) => sum + finding.count, 0), verdict = $('verdict');
   const missed = !n && shown.slip;
   verdict.className = n ? 'wrong' : shown.wait ? '' : 'fine';
-  if (shown.wait) verdict.innerHTML = `${shown.wait[0]}<small>${shown.wait[1]}</small>`;
+  if (shown.wait) verdict.innerHTML = shown.wait.kind === 'loading'
+    ? 'Not checked yet<small>The checker is still loading.</small>'
+    : 'Not checked<small>The checker could not be loaded.</small>';
   else if (n) verdict.innerHTML = `${n === 1 ? 'One thing does' : n + ' things do'} not match`
     + `<small>out of ${note.instructions} instructions</small>`;
   else if (missed) verdict.innerHTML = 'It says nothing is wrong'
-    + '<small>But there is a slip, marked on the right.</small>';
+    + '<small>But there is a slip, marked in the plain version.</small>';
   else verdict.innerHTML = 'Everything is still there'
     + `<small>${note.instructions} instructions, and none of them lost or changed.`
-    + (shown.text === note.rewrite ? ' Make a slip with the buttons, or type in the right-hand sheet.' : '')
+    + (shown.text === note.rewrite ? ' Make a slip with the buttons, or type in the plain version.' : '')
     + '</small>';
 
   const what = !edit ? '' : !edit.after ? `“${edit.before}” is gone` : !edit.before ? `“${edit.after}” is new`
     : `“${edit.before}” became “${edit.after}”`;
-  const remarks = missed ? [{kind: 'missed', message: what + ', and the checker does not see it.'}] : shown.findings;
+  const remarks = shown.wait ? [shown.wait] : !missed ? shown.findings
+    : [{kind: 'missed', message: what + ', and the checker does not see it.'}];
   $('remarks').innerHTML = remarks.map((finding, i) =>
     `<li class="${finding.kind}" data-of="${i}"><b>${WORDS[finding.kind]}</b>${esc(finding.message)}</li>`).join('');
   $('back').hidden = shown.text === note.rewrite;
@@ -318,6 +327,7 @@ function draw() {
 function place() {
   const threads = $('threads'), desk = $('desk').getBoundingClientRect();
   threads.innerHTML = '';
+  $('remarks').parentElement.style.minHeight = '';
   if (getComputedStyle(threads).display === 'none') return;
   const column = document.querySelector('.margin').getBoundingClientRect();
   const edges = [$('original').getBoundingClientRect().right + 8, $('backdrop').getBoundingClientRect().left - 9];
@@ -355,10 +365,11 @@ function place() {
 
 const FAMILIES = {medication: 'Medicines', follow_up: 'Appointments', red_flag: 'Warning signs', restriction: 'Bans'};
 const days = n => n && `for ${n} day${n === 1 ? '' : 's'}`;
+const many = words => words.replace(/^(?!1 )[\d.]+(?: to [\d.]+)? (?:tablet|puff|unit|drop|spray)$/, '$&s');
 const ACTIONS = {emergency: 'emergency room or 911', 'call urgently': 'call right away', call: 'call'};
 const IN_WORDS = {
   medication: ([dose, most, unit, way, often, lasts, until, limit, dose2, often2, lasts2, until2, rule]) => [
-    dose && `${dose}${most ? ' to ' + most : ''} ${unit}`, way, often, days(lasts), until, limit && `at most ${limit} a day`,
+    dose && many(`${dose}${most ? ' to ' + most : ''} ${unit}`), way, often, days(lasts), until, limit && `at most ${many(limit)} a day`,
     (dose2 || often2 || lasts2 || until2) && ['then', dose2, often2, days(lasts2), until2].filter(Boolean).join(' '), rule],
   follow_up: ([wait]) => [wait ? `in ${wait} day${wait === 1 ? '' : 's'}` : 'no date'],
   red_flag: ([action, limit]) => [ACTIONS[action], limit],
@@ -421,10 +432,10 @@ function slip(button, scroll = true) {
   draw();
   if (!scroll) return;
   const narrow = getComputedStyle($('threads')).display === 'none';
-  const target = document.querySelector(narrow ? '#verdict' : '#backdrop .hit, #backdrop .gap, #backdrop mark, #original mark');
+  const target = document.querySelector(narrow ? '#remarks' : '#backdrop .hit, #backdrop .gap, #backdrop mark, #original mark');
   const r = target?.getBoundingClientRect();
   if (r && (r.top < 90 || r.bottom > innerHeight - 40)) scrollTo({
-    top: scrollY + r.top - (narrow ? 16 : innerHeight * .4),
+    top: scrollY + r.top - (narrow ? 80 : innerHeight * .4),
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 
@@ -435,13 +446,13 @@ async function typed() {
   if (text === note.rewrite) return putRight();
   const say = message => { $('reads-rewrite').textContent = message; };
   // No verdict on a text that has not been checked.
-  const wait = (title, line) => {
-    shown = {text, findings: [], facts: [], slip: null, wait: [title, line]};
+  const wait = (kind, message) => {
+    shown = {text, findings: [], facts: [], slip: null, wait: {kind, message}};
     draw();
   };
   if (!ready) {
     say('With your changes in it');
-    wait('Getting the checker', '6 MB, once. Then it runs in your browser, and nothing you type leaves it.');
+    wait('loading', '6 MB, once. Then it runs in your browser, and nothing you type leaves it.');
   }
   try {
     const check = await checker();
@@ -452,7 +463,7 @@ async function typed() {
   } catch (problem) {
     loading = null;
     if (mine === latest && note === current)
-      wait('Not checked', 'The checker could not be loaded. The buttons above still work without it.');
+      wait('failed', 'The checker could not be loaded. The buttons still work without it.');
     console.error(problem);
   }
 }
