@@ -277,21 +277,3 @@ def test_incomplete_response_is_never_scored(response):
     from core.simplify import IncompleteRewrite, rewrite_text
     with pytest.raises(IncompleteRewrite):
         rewrite_text(response)
-
-
-def test_claude_simplifier_sends_no_sampling_parameters(monkeypatch):
-    """API version 2026-10-21 rejects temperature, top_p and top_k."""
-    from core import simplify
-    sent = {}
-
-    class Messages:
-        def create(self, **kwargs):
-            sent.update(kwargs)
-            return _Response("end_turn", _Block("text", "ok"))
-
-    instance = object.__new__(simplify.ClaudeSimplifier)
-    instance._client = type("Client", (), {"messages": Messages()})()
-    instance.model, instance.max_tokens, instance.effort = "m", 100, "medium"
-    instance.simplify("Take one pill.")
-    assert not {"temperature", "top_p", "top_k"} & set(sent)
-    assert sent["output_config"] == {"effort": "medium"}

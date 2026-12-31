@@ -1,4 +1,4 @@
-"""Two simplifiers, and a note on why there are two.
+"""The rewriting half: what turns a note into plainer English.
 
 `GlossarySimplifier` runs offline, deterministically, with no API key. It is
 the baseline, and it is deliberately a weak one: it substitutes words and
@@ -6,11 +6,12 @@ expands abbreviations and cannot restructure a sentence. Its value is that
 anyone can reproduce every number in this project's README without credentials,
 and that it exercises the full generate-verify-repair loop.
 
-`ClaudeSimplifier` calls the Anthropic API and is what you would actually ship.
-It restructures prose, which is why it is better at readability and why it can
-lose a fact, which is the entire reason the verifier exists.
+`ClaudeSimplifier` calls the Anthropic API. It restructures prose, which is why
+it is better at readability and why it can lose a fact, which is the entire
+reason the checker exists. `RecordedSimplifier` replays rewrites from a folder,
+so that model output can be scored offline.
 
-Neither simplifier is allowed to see the extracted fact set when it writes its
+No simplifier is allowed to see the extracted fact set when it writes its
 first draft. If it did, the measurement would be circular: a rewrite generated
 from a list of facts cannot lose a fact on that list, and the fidelity score
 would be measuring the renderer rather than the rewrite. The fact set reaches a
@@ -21,11 +22,15 @@ from __future__ import annotations
 
 import os
 import re
+from pathlib import Path
 from typing import Protocol
 
 from .glossary import (ABBREVIATIONS, ABBREVIATIONS_UPPER, GLOSSES, PHRASES,
                        WORDS)
+from .text import note_id, strip_metadata
 from .vocab import DRUGS
+
+REWRITES = Path(__file__).resolve().parent.parent / "data" / "rewrites"
 
 
 class Simplifier(Protocol):
@@ -268,18 +273,16 @@ Style:
 Output the rewritten instructions only. No preamble, no commentary."""
 
 REPAIR_PROMPT = """\
-Your previous rewrite lost or changed information. A checker compared the \
-facts in the original against the facts in your rewrite and found these \
-problems:
+A checker compared your rewrite with the original and found these problems:
 
 {problems}
 
-Rewrite the instructions again from the original below. Keep everything your \
-previous attempt got right, fix every problem listed above, and introduce \
-nothing new."""
+Write the whole rewrite again. Fix every problem listed, keep everything else \
+as it is, and introduce nothing new. If the checker is wrong because it did \
+not know your words, say the same thing in words closer to the original."""
 
 
-DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-6"
 
 
 class IncompleteRewrite(RuntimeError):
@@ -289,25 +292,21 @@ class IncompleteRewrite(RuntimeError):
 class ClaudeSimplifier:
     """Anthropic API simplifier.
 
-    This class has never been run. It needs a key, nothing in the test suite
-    or the offline evaluation reaches it, and no number in the README comes
-    from it. Everything below is a decision, not a measurement.
+    Never run against the real API, and no number in the README comes from it.
+    The tests send its requests through the official SDK to a stand-in server
+    on the same machine, which is as far as testing goes without a key.
 
     The key is read from ANTHROPIC_API_KEY and never written to disk, logged,
     or included in any output file. Without a key this class raises on
-    construction, which is why every test and the whole offline evaluation path
-    uses GlossarySimplifier instead.
-
-    Two settings that look like tuning and are actually correctness:
+    construction.
 
     `max_tokens` is generous because current models think before answering and
-    the thinking counts against it. At the old cap of 4,096 the thinking could
-    spend the whole budget and return no text, and an empty rewrite scores as a
-    rewrite that omitted every fact. The loop would have reported a model that
-    loses everything, which is a number about the cap, not the model.
+    the thinking counts against it. With a tight cap the thinking could spend
+    the whole budget and return no text, and an empty rewrite scores as one
+    that dropped every instruction: a number about the cap, not the model. The
+    answer is streamed because the SDK refuses a budget this size otherwise.
 
-    No sampling parameters are sent. API version 2026-10-21 rejects
-    `temperature`, `top_p` and `top_k` with a 400.
+    No sampling parameters are sent. The API rejects them for these models.
     """
 
     def __init__(self, model: str = DEFAULT_MODEL, max_tokens: int = 32000,
@@ -319,33 +318,32 @@ class ClaudeSimplifier:
                 "pip install anthropic to use the model-backed simplifier") from exc
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise RuntimeError(
-                "ANTHROPIC_API_KEY is not set. Run the offline evaluation with "
-                "--simplifier glossary, or export the key to reproduce the "
-                "model-backed numbers.")
+                "ANTHROPIC_API_KEY is not set. --simplifier glossary and "
+                "--simplifier recorded need no key.")
         self._client = anthropic.Anthropic()
         self.model = model
         self.max_tokens = max_tokens
         self.effort = effort
         self.name = f"claude ({model}{', effort ' + effort if effort else ''})"
+        self._last: dict[str, str] = {}      # note -> its latest rewrite
 
     def simplify(self, text: str, target_grade: float = 6.0,
                  constraints: list[str] | None = None) -> str:
+        note = strip_metadata(text).strip()
+        messages = [{"role": "user", "content": "ORIGINAL INSTRUCTIONS:\n" + note}]
         if constraints:
+            # The model is told to keep what it got right, so it has to see it.
             problems = "\n".join(f"- {item}" for item in constraints)
-            user = (REPAIR_PROMPT.format(problems=problems)
-                    + "\n\nORIGINAL INSTRUCTIONS:\n" + text)
-        else:
-            user = "ORIGINAL INSTRUCTIONS:\n" + text
-        request = dict(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=SYSTEM_PROMPT.format(target_grade=target_grade),
-            messages=[{"role": "user", "content": user}],
-        )
+            messages += [{"role": "assistant", "content": self._last[text]},
+                         {"role": "user", "content": REPAIR_PROMPT.format(problems=problems)}]
+        request = dict(model=self.model, max_tokens=self.max_tokens,
+                       system=SYSTEM_PROMPT.format(target_grade=f"{target_grade:g}"),
+                       messages=messages)
         if self.effort:
             request["output_config"] = {"effort": self.effort}
-        response = self._client.messages.create(**request)
-        return rewrite_text(response)
+        with self._client.messages.stream(**request) as stream:
+            self._last[text] = rewrite_text(stream.get_final_message())
+        return self._last[text]
 
 
 def rewrite_text(response) -> str:
@@ -371,13 +369,12 @@ def rewrite_text(response) -> str:
 
 
 class RecordedSimplifier:
-    """Replays saved model output so the model-backed path is testable offline.
+    """Replays rewrites from a folder, so that real model output can be scored
+    again by anybody, offline and with the same result every time.
 
-    Nothing records fixtures yet, because ClaudeSimplifier has never been run,
-    so no caller in this repository uses this class. It is here for the run
-    that produces the first fixtures: `pytest` must keep working without a key
-    or a network, and the way to test the loop on genuinely model-written text
-    without either is to replay it.
+    `data/rewrites` holds fifteen. `eval.py --save-rewrites` writes a folder
+    like it from any run: `<note>.txt` is the first draft, `<note>.2.txt` the
+    second, and so on.
     """
 
     name = "recorded"
@@ -386,22 +383,25 @@ class RecordedSimplifier:
         self._rounds = rounds
         self._used: dict[str, int] = {}
 
+    @classmethod
+    def from_folder(cls, folder: Path) -> "RecordedSimplifier":
+        rounds: dict[str, list[str]] = {}
+        for path in sorted(folder.glob("*.txt"), key=lambda p: (len(p.name), p.name)):
+            text = path.read_text(encoding="utf-8")
+            rounds.setdefault(note_id(text) or path.stem, []).append(text)
+        if not rounds:
+            raise FileNotFoundError(f"no rewrites in {folder}")
+        return cls(rounds)
+
     def simplify(self, text: str, target_grade: float = 6.0,
                  constraints: list[str] | None = None) -> str:
-        key = _fixture_key(text)
+        key = note_id(text)
         attempts = self._rounds.get(key)
         if attempts is None:
-            raise KeyError(f"no recorded output for note {key}")
-        index = min(self._used.get(key, 0), len(attempts) - 1)
-        self._used[key] = index + 1
-        return attempts[index]
-
-
-def _fixture_key(text: str) -> str:
-    match = re.search(r"^#\s*note:\s*(\S+)", text, re.M)
-    if match:
-        return match.group(1)
-    return re.sub(r"\s+", " ", text.strip())[:60]
+            raise KeyError(f"no recorded rewrite of note {key!r}")
+        used = self._used.get(key, 0) if constraints else 0
+        self._used[key] = used + 1
+        return attempts[min(used, len(attempts) - 1)]
 
 
 class LossySimplifier:
@@ -439,5 +439,6 @@ class LossySimplifier:
         return candidates[0].text if candidates else rewrite
 
 
-SIMPLIFIERS = {"glossary": GlossarySimplifier, "claude": ClaudeSimplifier,
-               "lossy": LossySimplifier}
+SIMPLIFIERS = {"glossary": GlossarySimplifier, "lossy": LossySimplifier,
+               "recorded": lambda: RecordedSimplifier.from_folder(REWRITES),
+               "claude": ClaudeSimplifier}
