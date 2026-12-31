@@ -9,11 +9,7 @@ better while meaning less.
 Handoff rewrites a discharge note, then re-reads its own rewrite and lists
 every instruction the rewrite dropped, changed or invented.
 
-![Three columns in a browser. On the left, the original note: insulin glargine
-18 units at bedtime. In the middle, the checker reports one corruption, "the
-dose for insulin glargine changed from 18 to 9", fidelity 0.933, and a table
-showing dose 18 against dose 9. On the right, the rewrite, which says 9
-units.](docs/verifier.png)
+![Three columns in a browser. Left, the original note: insulin glargine 18 units at bedtime. Middle, the checker reporting one corruption, "the dose for insulin glargine changed from 18 to 9", fidelity 0.933, over a table showing dose 18 against dose 9. Right, the rewrite, which says 9 units.](docs/verifier.png)
 
 The middle column is the whole project. The rewrite in this shot halved an
 insulin dose, and the checker found it by re-reading the rewrite, not by being
