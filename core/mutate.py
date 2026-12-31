@@ -18,6 +18,10 @@ flags everything finds every planted error and is useless.
 
 Mutations edit prose, never the fact set, so the whole extract-diff path is
 under test rather than just the comparison.
+
+What this cannot measure: every mutation starts from a fact the extractor has
+read. An instruction it cannot read is never broken here. `core/slips.py` picks
+from the text instead.
 """
 from __future__ import annotations
 
@@ -473,18 +477,17 @@ MUTATION_NAMES = (
 )
 
 
-def mutations_for(note_id: str, text: str, *, limit_per_kind: int = 2) -> list[Mutation]:
+def mutations_for(note_id: str, text: str) -> list[Mutation]:
     """Every mutation applicable to this note.
 
-    `limit_per_kind` keeps one long note from dominating the aggregate: a note
-    with nine drugs would otherwise contribute nine times as many
-    drop_medication cases as a note with one.
+    All of them. This used to stop after two of each kind, which left the later
+    drugs of a long note untested without saying so.
     """
     facts = extract(text)
     out: list[Mutation] = []
     for mutator in MUTATORS:
         produced = mutator(text, facts)
-        for row in produced[:limit_per_kind]:
+        for row in produced:
             name, changed, expectation, detail = row[:4]
             collateral = row[4] if len(row) > 4 else ()
             out.append(Mutation(name=name, note_id=note_id, text=changed,

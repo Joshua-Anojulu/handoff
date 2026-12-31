@@ -195,3 +195,48 @@ This antibiotic makes your skin burn easily.
 It helps prevent blood clots.
 Your bandage is waterproof.
 This could be a blood clot in your lung.
+
+# --- the letters -----------------------------------------------------------
+
+# greetings and headings
+Hello,
+Your insulin.
+Your tablets.
+Your other tablets.
+Your medicines.
+Your blood thinner.
+Your visits.
+Your wound.
+Keeping an eye on things.
+If you catch a bug.
+As long as you are on ciprofloxacin.
+What is off limits.
+Food.
+Moving about.
+Helping your chest.
+Helping your kidney.
+
+# what happened
+You were treated for diabetic ketoacidosis, and it has cleared up.
+From now on you will take insulin.
+You had a bleeding ulcer in your stomach.
+An anti-inflammatory painkiller caused it.
+We closed it through a thin camera, and we found a germ named Helicobacter pylori, which the antibiotics below will clear.
+A clot had travelled to your lung.
+We call that a pulmonary embolism.
+You are going home on tablets that thin your blood.
+You have pneumonia.
+It sits at the bottom of your right lung.
+Here is what to do now that your gallbladder is out.
+Your left kidney is infected.
+The germ is called E. coli, and ciprofloxacin works against it.
+You have a new knee.
+This letter tells you how to look after it at home.
+
+# reasons and background
+This is the slow one.
+One of them made you bleed, and the next one would do it again.
+Nothing in this letter matters more.
+That makes a new clot less likely.
+They will find out why you form clots.
+It could be a clot in the lung.

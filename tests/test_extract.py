@@ -147,6 +147,57 @@ def test_dose_ceiling_attaches_to_the_drug_on_its_own_line():
     assert by_name["docusate"].max_per_day == ""
 
 
+@pytest.mark.parametrize("limit", [
+    "Do not exceed 3000 mg in 24 hours.", "Do not take more than 3000 mg in 24 hours.",
+    "Never take more than 3000 mg a day.", "No more than 3000 mg per day.",
+    "At most 3000 mg a day.", "Maximum 3000 mg in one day."])
+def test_a_daily_limit_in_plain_words_is_still_a_limit(limit):
+    """"Do not take more than" is how most people would write it, and it was
+    the one wording that was not read."""
+    med, = extract(f"- Acetaminophen 1000 mg by mouth every 8 hours. {limit}").medications
+    assert med.max_per_day == "3000 mg"
+
+
+def test_a_limit_goes_to_the_medicine_its_sentence_names():
+    facts = extract("- Cephalexin 500 mg QID. For strong pain you may take oxycodone 5 mg, "
+                    "every 6 hours at most, and never above 6 tablets in 24 hours.")
+    assert {m.name: m.max_per_day for m in facts.medications} == {
+        "cephalexin": "", "oxycodone": "6 tablet"}
+
+
+def test_potassium_is_dosed_in_milliequivalents():
+    med, = extract("- Potassium chloride 20 mEq PO QD with food.").medications
+    assert (med.dose, med.unit) == (20.0, "mEq")
+
+
+def test_a_gloss_is_not_a_second_medicine():
+    med, = extract("- Insulin lispro (your mealtime insulin): inject 6 units under "
+                   "the skin 3 times a day.").medications
+    assert (med.name, med.dose, med.frequency) == ("insulin lispro", 6.0, "three times daily")
+
+
+@pytest.mark.parametrize("text,needed", [
+    ("Acetaminophen 1000 mg PO q8h scheduled, not PRN.", False),
+    ("Acetaminophen 650 mg PO q6h PRN pain.", True),
+    ("You may take acetaminophen 650 mg, every 6 hours at most.", True),
+    ("Take polyethylene glycol 17 g once a day if you are constipated.", True),
+    ("Take insulin glargine 18 units at bedtime, even if you are not eating.", False),
+])
+def test_as_needed_and_its_opposite(text, needed):
+    """"Scheduled, not PRN" was read as "as needed"."""
+    med, = extract(text).medications
+    assert ("as needed" in med.frequency) is needed
+
+
+@pytest.mark.parametrize("text", [
+    "Furosemide 20 mg PO QD for 7 days, then stop.",
+    "Furosemide: take 20 mg by mouth once a day for 7 days. Then stop.",
+    "Take furosemide 20 mg once a day for 7 days. After that, stop."])
+def test_the_second_half_of_a_plan_may_be_its_own_sentence(text):
+    med, = extract(text).medications
+    assert (med.duration_days, med.then_duration_note) == (7, "stop")
+
+
 # --- negation --------------------------------------------------------------
 
 @pytest.mark.parametrize("text", [
@@ -203,6 +254,18 @@ def test_action_severity_is_recorded():
     assert actions["rash"] == "call"
 
 
+@pytest.mark.parametrize("text,symptom", [
+    ("Phone the clinic right away if you have a fever.", "fever"),
+    ("Report any tendon pain immediately and discontinue the drug.", "tendon pain")])
+def test_other_verbs_for_calling(text, symptom):
+    flag, = extract(text).red_flags
+    assert (flag.symptom, flag.action) == (symptom, "call urgently")
+
+
+def test_a_test_called_inr_is_not_a_phone_call():
+    assert extract("It depends on a blood test called INR.").lines[0].action == ""
+
+
 def test_seek_immediate_attention_is_an_emergency_not_a_phone_call():
     facts = extract("Seek immediate medical attention for chest pain.")
     assert facts.red_flags[0].action == "emergency"
@@ -252,6 +315,12 @@ def test_two_appointments_with_one_specialty_stay_distinct():
                     "- Postpartum visit with obstetrics in 6 weeks.")
     assert [(f.who, f.ordinal, f.within_days) for f in facts.follow_ups] == [
         ("obstetrics", 1, 14), ("obstetrics", 2, 42)]
+
+
+def test_one_rehab_programme_is_one_appointment():
+    """It used to count as physical therapy too."""
+    facts = extract("- Cardiac rehabilitation begins in 4 weeks.")
+    assert [(f.who, f.within_days) for f in facts.follow_ups] == [("cardiac rehabilitation", 28)]
 
 
 def test_contact_plus_role_plus_window_is_an_appointment():

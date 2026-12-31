@@ -148,11 +148,19 @@ def test_loop_feeds_the_diff_back_as_a_constraint():
 
 
 def test_loop_returns_its_best_round_not_its_last():
-    """Repair is not monotone: keeping the last attempt would throw away a
-    better rewrite whenever round three is worse than round one."""
-    outcome = run(ORIGINAL, LossySimplifier("halve_dose"), note_id="t")
-    assert outcome.best.result.fidelity >= max(
-        r.result.fidelity for r in outcome.rounds)
+    """Repair is not monotone. Here the second draft loses more than the first,
+    and keeping the last one would throw the better one away."""
+    class Worsening:
+        name = "worsening"
+
+        def simplify(self, text, target_grade=6.0, constraints=None):
+            text = text.replace("500 mg", "250 mg")
+            return text.replace("5 mg", "10 mg").replace("14 days", "28 days") if constraints else text
+
+    outcome = run(ORIGINAL, Worsening(), note_id="t", max_rounds=2)
+    assert [len(r.result.errors) for r in outcome.rounds] == [1, 3]
+    assert outcome.best.index == 1
+    assert outcome.needs_review
 
 
 def test_loop_is_capped_and_surfaces_rather_than_ships():

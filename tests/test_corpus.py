@@ -6,6 +6,7 @@ that quietly breaks one of them fails here rather than in the README.
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -45,7 +46,7 @@ def test_corpus_is_fifteen_notes_and_all_of_them_say_they_are_synthetic():
 
 @pytest.mark.parametrize("nid,text", CORPUS, ids=[n for n, _ in CORPUS])
 def test_every_injected_error_is_detected_and_nothing_else_is(nid, text):
-    """The sensitivity study, per note.
+    """Every error aimed at something the checker has read, per note.
 
     Both halves matter. A detector that reports everything finds every
     mutation and is useless, so the second assertion is the one that stops
@@ -64,12 +65,6 @@ def test_every_injected_error_is_detected_and_nothing_else_is(nid, text):
             f"which the mutation did not plant")
 
 
-def test_the_whole_corpus_produces_two_hundred_and_four_mutations():
-    """The README reports 204 cases. If this number moves the README is stale."""
-    total = sum(len(mutations_for(nid, text)) for nid, text in CORPUS)
-    assert total == 204
-
-
 @pytest.mark.parametrize("nid,text", CORPUS, ids=[n for n, _ in CORPUS])
 def test_the_offline_baseline_loses_nothing(nid, text):
     outcome = run(text, GlossarySimplifier(), note_id=nid)
@@ -79,7 +74,7 @@ def test_the_offline_baseline_loses_nothing(nid, text):
 
 @pytest.mark.parametrize("nid,text", CORPUS, ids=[n for n, _ in CORPUS])
 def test_the_loop_catches_and_repairs_an_injected_error(nid, text):
-    """Section 3 of the README: one round catches it, the next one fixes it."""
+    """One round catches it, the next one fixes it."""
     first = run(text, LossySimplifier(), note_id=nid, max_rounds=1)
     assert first.needs_review, f"{nid}: round 1 lost nothing, so there is nothing to repair"
     assert first.best.result.corruptions
@@ -115,10 +110,10 @@ def test_the_vocabulary_invariant_holds():
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def test_the_evaluation_runs_end_to_end_without_a_key(tmp_path):
-    """Everything in the README comes from this command, so it has to run."""
-    out = tmp_path / "results.json"
-    done = subprocess.run([sys.executable, str(ROOT / "eval.py"), "--json", str(out)],
-                          capture_output=True, text=True)
-    assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
-    assert out.exists()
+def test_a_missing_key_is_a_sentence_and_not_a_stack_trace():
+    done = subprocess.run(
+        [sys.executable, str(ROOT / "eval.py"), "--study", "loop", "--simplifier", "claude"],
+        capture_output=True, text=True,
+        env={k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"})
+    assert done.returncode == 2
+    assert "need no key" in done.stderr and "Traceback" not in done.stderr

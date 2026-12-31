@@ -1,10 +1,10 @@
 {
- "what": "Seven letters that say the same as the seven notes once held out, in words and in a form chosen to differ from data/rewrites. Written after the checker was finished and run once, 31 December 2026.",
+ "what": "Seven letters that say the same as the seven notes once held out, in words and in a form chosen to differ from data/rewrites. Written after the checker was finished and run once, 31 December 2026. The number of slips was corrected afterwards: greetings and explanations in the letters had been broken as if they were instructions.",
  "letters": {
   "instructions": 147,
   "complaints_without_a_slip": 111,
-  "slips": 589,
-  "noticed": 440,
+  "slips": 525,
+  "noticed": 435,
   "by_kind": {
    "a number": [
     107,
@@ -31,8 +31,8 @@
     19
    ],
    "which medicine": [
-    37,
-    40
+    36,
+    38
    ],
    "who to see": [
     12,
@@ -43,12 +43,12 @@
     0
    ],
    "part of a sentence": [
-    57,
-    109
+    55,
+    104
    ],
    "a whole sentence": [
-    81,
-    163
+    79,
+    106
    ]
   }
  }

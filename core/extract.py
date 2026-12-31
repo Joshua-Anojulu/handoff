@@ -791,7 +791,7 @@ _CONDITIONAL = re.compile(
     r"\bif\b|\bwhen\b|\bany\s+of\s+(?:the\s+)?follow|\bfor\s+any\b"
     r"|\bshould\s+you\b|\bin\s+case\s+of\b|\bwatch\s+for\b"
     r"|\bsigns?\s+of\b|\bsymptoms?\s+of\b|\bdevelop\b|\bexperience\b"
-    r"|\bnotice\b"
+    r"|\bnotice\b|\breport\s+any\b"
     # "Call the office for fever over 101" is the commonest form of all and has
     # no conditional word in it. An action verb followed by "for" is the
     # condition. The first version of this gate missed every note written that

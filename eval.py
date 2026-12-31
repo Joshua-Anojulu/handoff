@@ -1,29 +1,25 @@
 #!/usr/bin/env python3
-"""Everything this project claims, measured.
+"""Every result in the README, measured.
 
-Three studies, in the order that matters:
+    python eval.py                      all studies, offline, no key needed
+    python eval.py --study slips        one study
+    python eval.py --json results.json  machine-readable
 
-1. `extraction`: the extractor against hand-labelled gold facts. This comes
-   first because the other two are meaningless if the instrument is wrong. A
-   fidelity score computed by a bad extractor is a number about the extractor.
+The studies, in the order that matters:
 
-2. `sensitivity`: the detector against deliberately injected errors. Ground
-   truth here is known by construction: the mutation declares what it broke, so
-   this measures detection rather than agreement. It also counts what the
-   detector reported that nothing broke, because a detector that flags
-   everything scores perfectly on detection alone.
+`slips`        breaks the notes everywhere they can be broken, one change at a
+               time, without asking the checker what it can read. This is the
+               test it can fail.
+`sensitivity`  breaks only what the checker has read, and knows for each break
+               which complaint is right. This is the test it must not fail.
+`extraction`   compares what the checker reads with labels made by somebody
+               who had not seen it.
+`loop`         runs rewrite, check and repair over all notes.
+`threshold`    shows why a word counts as rare.
 
-3. `loop`: the full generate-verify-repair loop over the corpus: fidelity,
-   reading level, unexplained-term count, and how many notes needed review.
-
-Everything runs offline with no API key. `--simplifier claude` swaps the
-offline substitution baseline for the model-backed one and is the only path
-that needs credentials.
-
-    python eval.py                      all three studies, offline
-    python eval.py --study sensitivity  one study
-    python eval.py --simplifier claude  model-backed loop study
-    python eval.py --json results.json  machine-readable output
+`--simplifier` chooses who rewrites in the loop: `glossary` (a substitution
+table), `lossy` (the same with one planted error), `recorded` (fifteen rewrites
+from data/rewrites) or `claude` (the API, needs a key and costs money).
 """
 from __future__ import annotations
 
@@ -31,469 +27,339 @@ import argparse
 import json
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
-from core.diff import aggregate, diff
-from core.extract import extract
-from core.loop import run
+from core.diff import DiffResult, aggregate, diff
+from core.extract import assign_ordinals, extract
+from core.loop import LoopResult, run
 from core.mutate import MUTATION_NAMES, mutations_for
-from core.readability import HAVE_WORDFREQ, assess, threshold_report
+from core.readability import HAVE_WORDFREQ, threshold_report
 from core.schema import FactSet
-from core.simplify import DEFAULT_MODEL, SIMPLIFIERS
+from core.simplify import DEFAULT_MODEL, SIMPLIFIERS, RecordedSimplifier
 from core.slips import KIND_NAMES, slips
-from core.text import note_id
+from core.text import note_id, strip_metadata
 
-# Options for the model-backed simplifier, set from the command line. The
-# offline simplifiers take none.
-SIMPLIFIER_OPTIONS: dict = {}
+DATA = Path(__file__).resolve().parent / "data"
+NOTES, REWRITES, LETTERS = DATA / "notes", DATA / "rewrites", DATA / "letters"
+GOLD, RESULTS = DATA / "gold", DATA / "results"
 
-
-def build_simplifier(name: str):
-    factory = SIMPLIFIERS[name]
-    return factory(**SIMPLIFIER_OPTIONS) if name == "claude" else factory()
+Texts = list[tuple[str, str]]
 
 
-ROOT = Path(__file__).resolve().parent
-NOTES = ROOT / "data" / "notes"
-REWRITES = ROOT / "data" / "rewrites"
-RESULTS = ROOT / "data" / "results"
-GOLD = ROOT / "data" / "gold" / "gold.json"
+def load(folder: Path = NOTES) -> Texts:
+    texts = ((path, path.read_text(encoding="utf-8")) for path in sorted(folder.glob("*.txt")))
+    return [(note_id(text) or path.stem, text) for path, text in texts]
 
 
-def load_notes(folder: Path = NOTES) -> list[tuple[str, str]]:
-    out = []
-    for path in sorted(folder.glob("*.txt")):
-        text = path.read_text(encoding="utf-8")
-        out.append((note_id(text) or path.stem, text))
-    return out
+def title(text: str) -> None:
+    print(f"\n{text}\n{'=' * len(text)}")
 
 
-def rule(title: str) -> str:
-    return f"\n{title}\n{'=' * len(title)}"
+def share(part: int, whole: int) -> str:
+    return f"{100 * part / whole:.1f}%" if whole else "-"
 
 
 # ---------------------------------------------------------------------------
-# 1. extraction accuracy
+# slips the checker did not choose
 
-def _gold_factset(payload: dict) -> FactSet:
-    """Build a FactSet from gold labels, assigning follow-up ordinals the same
-    way the extractor does so the two are comparable."""
-    from core.extract import assign_ordinals
-    clean = {}
-    for family in ("medications", "red_flags", "restrictions"):
-        rows = []
-        for row in payload.get(family, []):
-            rows.append({k: v for k, v in row.items()
-                         if k not in ("comment", "span", "ordinal")})
-        clean[family] = rows
-    facts = FactSet.from_dict(clean)
-    facts.follow_ups = assign_ordinals(
-        [(row["who"], row.get("within_days"), "", "")
-         for row in payload.get("follow_ups", [])])
-    return facts
-
-
-def _prf(true_positive: int, false_positive: int, false_negative: int) -> tuple:
-    precision = true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
-    recall = true_positive / (true_positive + false_negative) if true_positive + false_negative else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    return round(precision, 4), round(recall, 4), round(f1, 4)
-
-
-def study_extraction(notes: list[tuple[str, str]], path: Path = GOLD,
-                     label: str = "") -> dict:
-    if not path.exists():
-        print(rule("1. EXTRACTION ACCURACY"))
-        print(f"{path} is missing, so this study cannot run.")
-        return {"available": False}
-
-    gold = json.loads(path.read_text(encoding="utf-8"))
-    identity = Counter()        # tp / fp / fn on identity alone
-    exact = Counter()           # of matched identities, how many values agree
-    per_family: dict[str, Counter] = {}
-    field_errors: Counter = Counter()
-    examples: list[str] = []
-    unclassifiable: list[str] = []
-
-    for nid, text in notes:
-        if nid not in gold:
-            continue
-        unclassifiable += [f"{nid}: {item}" for item in gold[nid].get("unclassifiable", [])]
-        want = _gold_factset(gold[nid]).by_key()
-        got = extract(text).by_key()
-        for key in set(want) | set(got):
-            family = key[0]
-            counter = per_family.setdefault(family, Counter())
-            if key in want and key in got:
-                identity["tp"] += 1
-                counter["tp"] += 1
-                if want[key].value == got[key].value:
-                    exact["match"] += 1
-                    counter["value_match"] += 1
-                else:
-                    exact["differ"] += 1
-                    for index, (a, b) in enumerate(zip(want[key].value, got[key].value)):
-                        if a != b:
-                            field_errors[f"{family}[{index}]"] += 1
-                    if len(examples) < 14:
-                        examples.append(
-                            f"  {nid} {family} {key[1]}\n"
-                            f"    gold      {want[key].value}\n"
-                            f"    extracted {got[key].value}")
-            elif key in want:
-                identity["fn"] += 1
-                counter["fn"] += 1
-                if len(examples) < 14:
-                    examples.append(f"  {nid} MISSED {family} {key[1]}")
-            else:
-                identity["fp"] += 1
-                counter["fp"] += 1
-                if len(examples) < 14:
-                    examples.append(f"  {nid} SPURIOUS {family} {key[1]}")
-
-    print(rule(f"1. EXTRACTION ACCURACY{label}"))
-    print("Identity = did the extractor find a fact about this thing at all.")
-    print("Value    = of the facts it found, how many agree field for field.\n")
-    print(f"{'family':<14}{'gold':>6}{'found':>7}{'tp':>5}{'fp':>5}{'fn':>5}"
-          f"{'prec':>7}{'rec':>7}{'F1':>7}{'exact':>8}")
-    overall_rows = []
-    for family in sorted(per_family):
-        counter = per_family[family]
-        precision, recall, f1 = _prf(counter["tp"], counter["fp"], counter["fn"])
-        exact_rate = (counter["value_match"] / counter["tp"]) if counter["tp"] else 0.0
-        print(f"{family:<14}{counter['tp'] + counter['fn']:>6}"
-              f"{counter['tp'] + counter['fp']:>7}{counter['tp']:>5}"
-              f"{counter['fp']:>5}{counter['fn']:>5}"
-              f"{precision:>7.3f}{recall:>7.3f}{f1:>7.3f}{exact_rate:>8.3f}")
-        overall_rows.append({"family": family, "precision": precision,
-                             "recall": recall, "f1": f1,
-                             "exact_value_rate": round(exact_rate, 4),
-                             "tp": counter["tp"], "fp": counter["fp"],
-                             "fn": counter["fn"]})
-    precision, recall, f1 = _prf(identity["tp"], identity["fp"], identity["fn"])
-    exact_rate = exact["match"] / identity["tp"] if identity["tp"] else 0.0
-    print(f"{'ALL':<14}{identity['tp'] + identity['fn']:>6}"
-          f"{identity['tp'] + identity['fp']:>7}{identity['tp']:>5}"
-          f"{identity['fp']:>5}{identity['fn']:>5}"
-          f"{precision:>7.3f}{recall:>7.3f}{f1:>7.3f}{exact_rate:>8.3f}")
-
-    if field_errors:
-        print("\nWhich fields disagree most (family[index]):")
-        for name, count in field_errors.most_common(8):
-            print(f"  {name:<20}{count:>4}")
-    if examples:
-        print("\nDisagreements:")
-        for line in examples:
-            print(line)
-    if unclassifiable:
-        print(f"\nInstructions the four-family schema cannot hold ({len(unclassifiable)}):")
-        for line in unclassifiable[:14]:
-            print(f"  {line}")
-        if len(unclassifiable) > 14:
-            print(f"  ... and {len(unclassifiable) - 14} more")
-        print("\nThese are real instructions in the notes that the schema drops.")
-        print("They are excluded from every fidelity score in this project, so a")
-        print("rewrite could lose all of them and still score 1.000. That is the")
-        print("most important limitation of the measurement.")
-
-    return {"available": True, "families": overall_rows,
-            "overall": {"precision": precision, "recall": recall, "f1": f1,
-                        "exact_value_rate": round(exact_rate, 4),
-                        "tp": identity["tp"], "fp": identity["fp"],
-                        "fn": identity["fn"]},
-            "unclassifiable_count": len(unclassifiable),
-            "unclassifiable": unclassifiable}
-
-
-# ---------------------------------------------------------------------------
-# 2. detector sensitivity
-
-def study_sensitivity(notes: list[tuple[str, str]]) -> dict:
-    found = Counter()
-    total = Counter()
-    unexpected = Counter()
-    misses: list[str] = []
-    noise: list[str] = []
-
-    for nid, text in notes:
-        base = extract(text)
-        for mutation in mutations_for(nid, text):
-            total[mutation.name] += 1
-            result = diff(base, extract(mutation.text))
-            if any(mutation.expectation.matches(item) for item in result.errors):
-                found[mutation.name] += 1
-            else:
-                misses.append(f"  {nid} {mutation.name}: {mutation.detail}\n"
-                              f"    expected {mutation.expectation.describe()}\n"
-                              f"    reported {[i.message() for i in result.errors][:2]}")
-            extra = mutation.unexpected(result.errors)
-            unexpected[mutation.name] += len(extra)
-            if extra and len(noise) < 8:
-                noise.append(f"  {nid} {mutation.name}: "
-                             f"{[i.message() for i in extra][:2]}")
-
-    print(rule("2. DETECTOR SENSITIVITY (injected errors with known ground truth)"))
-    print("One edit per case, declared in advance. 'found' is detection of that")
-    print("edit; 'extra' is anything else the detector reported.\n")
-    print(f"{'mutation':<28}{'cases':>7}{'found':>7}{'rate':>8}{'extra':>7}")
-    rows = []
-    for name in MUTATION_NAMES:
-        count = total[name]
-        if not count:
-            continue
-        rate = found[name] / count
-        print(f"{name:<28}{count:>7}{found[name]:>7}{rate:>8.3f}{unexpected[name]:>7}")
-        rows.append({"mutation": name, "cases": count, "found": found[name],
-                     "rate": round(rate, 4), "unexpected": unexpected[name]})
-    cases = sum(total.values())
-    hits = sum(found.values())
-    extras = sum(unexpected.values())
-    rate = hits / cases if cases else 0.0
-    print(f"{'ALL':<28}{cases:>7}{hits:>7}{rate:>8.3f}{extras:>7}")
-    if misses:
-        print("\nUndetected:")
-        for line in misses[:8]:
-            print(line)
-    if noise:
-        print("\nReported but not planted:")
-        for line in noise:
-            print(line)
-    print("\nRead this number with its limit in mind: the detector and this")
-    print("harness were built together, and four early false positives were")
-    print("resolved by fixing the extractor (a daily ceiling carrying to the")
-    print("wrong drug, an appointment invented from 'return to the emergency")
-    print("department', one sentence's threshold applied to every symptom in")
-    print("it) and two by fixing the harness. So this measures that the")
-    print("detector handles these twelve known error families, not that it")
-    print("would handle a thirteenth.")
-
-    return {"mutations": rows, "cases": cases, "found": hits,
-            "rate": round(rate, 4), "unexpected": extras}
-
-
-# ---------------------------------------------------------------------------
-# 3. slips the checker did not choose
-
-# Fixing the checker used what it missed on these eight notes. What it missed on
-# the other seven stayed unread until it was finished.
+# What the checker missed on the first eight notes was used to improve it. The
+# results on the other seven stayed unread until that was finished.
 TUNED_ON = 8
 
 
-def score_slips(notes: list[tuple[str, str]], texts: list[tuple[str, str]]) -> dict:
+def score_slips(notes: Texts, texts: Texts) -> dict:
     """Make every slip that fits in `texts`, one at a time, and count how many
     the checker notices when it compares each with its original note.
 
-    Complaints about the text without any slip in it are counted apart, and a
-    slip is noticed only if it brings a complaint that was not there before.
+    A slip is noticed if it brings a complaint that was not there without it.
+    Complaints about the unbroken text are counted apart: they are false alarms.
     """
     noticed, made = Counter(), Counter()
-    complaints = instructions = 0
-    for (_, note), (_, text) in zip(notes, texts):
-        original = extract(note)
-        plain = diff(original, extract(text))
-        before = {item.message() for item in plain.errors}
-        instructions += plain.original_count
-        complaints += len(plain.errors)
+    alarms = instructions = 0
+    originals = {name: extract(note) for name, note in notes}
+    for name, text in texts:
+        original = originals[name]
+        unbroken = diff(original, extract(text))
+        before = {item.message() for item in unbroken.errors}
+        instructions += unbroken.original_count
+        alarms += len(unbroken.errors)
         for slip in slips(text):
             made[slip.kind] += 1
             after = diff(original, extract(slip.text)).errors
             noticed[slip.kind] += any(item.message() not in before for item in after)
-    return {"instructions": instructions, "complaints_without_a_slip": complaints,
+    return {"instructions": instructions, "complaints_without_a_slip": alarms,
             "slips": sum(made.values()), "noticed": sum(noticed.values()),
             "by_kind": {kind: [noticed[kind], made[kind]] for kind in KIND_NAMES}}
 
 
-def study_slips(notes: list[tuple[str, str]]) -> dict:
-    rewrites = load_notes(REWRITES)
-    out = {}
-    for wording, texts in (("notes", notes), ("rewrites", rewrites)):
-        halves = {"tuned_on": score_slips(notes[:TUNED_ON], texts[:TUNED_ON]),
-                  "held_out": score_slips(notes[TUNED_ON:], texts[TUNED_ON:])}
-        out[wording] = {**halves, "all": _add(*halves.values())}
-    return out
+def study_slips(notes: Texts) -> dict:
+    now = {"notes": score_slips(notes, notes), "rewrites": score_slips(notes, load(REWRITES)),
+           "letters": score_slips(notes, load(LETTERS))}
+    first, held_out, letters = (json.loads((RESULTS / f"{name}.json").read_text())
+                                for name in ("first_run", "held_out_run", "letters_run"))
 
+    title("SLIPS THE CHECKER DID NOT CHOOSE")
+    print("One change at a time, everywhere in the text where it fits. The checker is")
+    print("not asked what it can read, so this is a test it can fail.\n")
+    print("  notes     the fifteen notes in hospital wording")
+    print("  rewrites  the same notes in plain English, in the form the prompt asks for")
+    print("  letters   seven of them as letters, in words chosen to be different\n")
+    print(f"{'noticed today':<22}{'notes':>14}{'rewrites':>14}{'letters':>14}")
+    for kind in (*KIND_NAMES, None):
+        cells = []
+        for row in now.values():
+            hit, total = row["by_kind"][kind] if kind else (row["noticed"], row["slips"])
+            cells.append(f"{hit}/{total}" if total else "-")
+        print(f"{kind or 'ALL':<22}" + "".join(f"{cell:>14}" for cell in cells))
+    print(f"{'':<22}" + "".join(f"{share(r['noticed'], r['slips']):>14}" for r in now.values()))
+    print(f"{'false alarms':<22}" + "".join(
+        f"{r['complaints_without_a_slip']:>14}" for r in now.values()))
 
-def _add(a: dict, b: dict) -> dict:
-    return {key: ({k: [x + y for x, y in zip(a[key][k], b[key][k])] for k in a[key]}
-                  if key == "by_kind" else a[key] + b[key]) for key in a}
-
-
-# ---------------------------------------------------------------------------
-# 4. the loop
-
-def study_loop(notes: list[tuple[str, str]], simplifier_name: str,
-               target_grade: float, max_rounds: int) -> dict:
-    simplifier = build_simplifier(simplifier_name)
-    results = []
-    rows = []
-
-    print(rule(f"3. LOOP (simplifier: {simplifier.name}, "
-               f"target grade {target_grade}, cap {max_rounds} rounds)"))
-    print(f"{'note':<17}{'facts':>6}{'grade':>13}{'jargon':>10}"
-          f"{'fid':>7}{'wfid':>7}{'rnd':>5}  status")
-    for nid, text in notes:
-        outcome = run(text, simplifier, note_id=nid,
-                      target_grade=target_grade, max_rounds=max_rounds)
-        best = outcome.best
-        results.append(best.result)
-        before, after = outcome.original_readability, best.readability
-        print(f"{nid:<17}{best.result.original_count:>6}"
-              f"{before.grade:>6.1f}{'->':^3}{after.grade:<4.1f}"
-              f"{before.unexplained_count:>5}{'->':^2}{after.unexplained_count:<3}"
-              f"{best.result.fidelity:>7.3f}{best.result.weighted_fidelity:>7.3f}"
-              f"{len(outcome.rounds):>5}  "
-              f"{'ok' if outcome.converged else 'NEEDS REVIEW'}")
-        rows.append({"note": nid, "facts": best.result.original_count,
-                     "grade_before": before.grade, "grade_after": after.grade,
-                     "jargon_before": before.unexplained_count,
-                     "jargon_after": after.unexplained_count,
-                     "fidelity": round(best.result.fidelity, 4),
-                     "weighted_fidelity": round(best.result.weighted_fidelity, 4),
-                     "rounds": len(outcome.rounds),
-                     "converged": outcome.converged,
-                     "omissions": len(best.result.omissions),
-                     "corruptions": len(best.result.corruptions),
-                     "fabrications": len(best.result.fabrications)})
-
-    summary = aggregate(results)
-    grade_before = sum(r["grade_before"] for r in rows) / len(rows)
-    grade_after = sum(r["grade_after"] for r in rows) / len(rows)
-    jargon_before = sum(r["jargon_before"] for r in rows)
-    jargon_after = sum(r["jargon_after"] for r in rows)
-    summary.update({
-        "simplifier": simplifier.name,
-        "mean_grade_before": round(grade_before, 2),
-        "mean_grade_after": round(grade_after, 2),
-        "mean_grade_drop": round(grade_before - grade_after, 2),
-        "jargon_before": jargon_before,
-        "jargon_after": jargon_after,
-        "notes_meeting_target": sum(1 for r in rows if r["grade_after"] <= target_grade),
-        "rows": rows,
-    })
-
-    print(f"\n{summary['notes']} notes, {summary['facts']} facts")
-    print(f"mean reading grade   {summary['mean_grade_before']} -> "
-          f"{summary['mean_grade_after']}  "
-          f"({summary['notes_meeting_target']}/{summary['notes']} at or under "
-          f"grade {target_grade})")
-    print(f"unexplained terms    {jargon_before} -> {jargon_after}")
-    print(f"pooled fidelity      {summary['pooled_fidelity']}  "
-          f"(weighted {summary['pooled_weighted_fidelity']})")
-    print(f"per-note mean        {summary['mean_note_fidelity']}")
-    print(f"omitted {summary['omissions']}, corrupted {summary['corruptions']}, "
-          f"fabricated {summary['fabrications']}")
-    print(f"notes needing review {summary['notes'] - summary['clean_notes']}"
-          f"/{summary['notes']}")
-    if simplifier_name == "glossary":
-        print("\nThe offline baseline substitutes words and cannot restructure a")
-        print("sentence, so a high fidelity score here is close to the floor")
-        print("rather than an achievement. It is the control. The number worth")
-        print("comparing it against is --simplifier claude.")
-    return summary
+    print("\nHow it got there (kept in data/results):")
+    print(f"{'':<46}{'noticed':>16}{'false alarms':>14}")
+    for label, row in (
+            ("notes, before anything was fixed", first["notes"]["all"]),
+            ("notes held out while fixing", held_out["notes"]["held_out"]),
+            ("rewrites, before anything was fixed", first["rewrites"]["all"]),
+            ("rewrites used for fixing", held_out["rewrites"]["tuned_on"]),
+            ("rewrites held out while fixing", held_out["rewrites"]["held_out"]),
+            ("letters, written after it was finished", letters["letters"])):
+        print(f"{label:<46}{share(row['noticed'], row['slips']):>16}"
+              f"{row['complaints_without_a_slip']:>9} of {row['instructions']}")
+    print("\nToday's checker was improved on all fifteen rewrites, so no false alarm on them")
+    print("proves nothing. The held-out rows and the letters say what to expect on new words.")
+    return now
 
 
 # ---------------------------------------------------------------------------
+# errors planted where the checker looks
 
-def study_headline(notes: list[tuple[str, str]], simplifier_name: str,
-                   target_grade: float, max_rounds: int) -> dict:
-    """One-shot rewrite against the same rewrite with the loop around it.
+def study_sensitivity(notes: Texts) -> dict:
+    found, total, extra = Counter(), Counter(), Counter()
+    problems: list[str] = []
+    for name, text in notes:
+        base = extract(text)
+        for mutation in mutations_for(name, text):
+            total[mutation.name] += 1
+            errors = diff(base, extract(mutation.text)).errors
+            hit = any(mutation.expectation.matches(item) for item in errors)
+            others = mutation.unexpected(errors)
+            found[mutation.name] += hit
+            extra[mutation.name] += len(others)
+            if not hit:
+                problems.append(f"  {name}: {mutation.detail}: not found")
+            problems += [f"  {name}: {mutation.detail}: also {item.message()}" for item in others]
 
-    The spec's headline experiment. The comparison is honest only because the
-    one-shot column is literally round 1 of the same run: same simplifier, same
-    prompt, same note, no second sampling. Any difference is the loop.
-    """
-    simplifier = build_simplifier(simplifier_name)
-    one_shot, looped, rows = [], [], []
+    title("ERRORS PLANTED WHERE THE CHECKER LOOKS")
+    print("Twelve kinds, each aimed at a fact the checker has read, so the right")
+    print("complaint is known in advance. 'extra' is anything else it said.\n")
+    print(f"{'error':<28}{'cases':>7}{'found':>7}{'extra':>7}")
+    for name in MUTATION_NAMES:
+        print(f"{name:<28}{total[name]:>7}{found[name]:>7}{extra[name]:>7}")
+    cases, hits, extras = (sum(c.values()) for c in (total, found, extra))
+    print(f"{'ALL':<28}{cases:>7}{hits:>7}{extras:>7}")
+    print("\n".join(problems))
+    print("Anything below 100% here is a bug. 100% is not an achievement: an instruction")
+    print("the checker cannot read is never picked. The slips above are the real test.")
+    return {"cases": cases, "found": hits, "unexpected": extras,
+            "mutations": [{"mutation": name, "cases": total[name], "found": found[name],
+                           "unexpected": extra[name]} for name in MUTATION_NAMES]}
 
-    print(rule(f"4. ONE-SHOT vs LOOP (simplifier: {simplifier.name})"))
-    print(f"{'note':<17}{'facts':>6}{'one-shot':>10}{'looped':>9}{'rnd':>5}"
-          f"{'grade one-shot':>16}{'grade looped':>14}")
-    for nid, text in notes:
-        outcome = run(text, simplifier, note_id=nid,
-                      target_grade=target_grade, max_rounds=max_rounds)
+
+# ---------------------------------------------------------------------------
+# reading accuracy
+
+def _labels(payload: dict) -> FactSet:
+    """The labels as facts, with appointments numbered the way `extract` does."""
+    rows = {family: [{k: v for k, v in row.items() if k not in ("comment", "span", "ordinal")}
+                     for row in payload.get(family, [])]
+            for family in ("medications", "red_flags", "restrictions")}
+    facts = FactSet.from_dict(rows)
+    facts.follow_ups = assign_ordinals(
+        [(row["who"], row.get("within_days"), "", "") for row in payload.get("follow_ups", [])])
+    return facts
+
+
+def _f1(both: int, only_ours: int, only_labels: int) -> float:
+    return 2 * both / (2 * both + only_ours + only_labels) if both else 0.0
+
+
+def study_extraction(notes: Texts, path: Path, label: str, details: bool) -> dict:
+    labels = json.loads(path.read_text(encoding="utf-8"))
+    count: dict[str, Counter] = {}
+    differences: list[str] = []
+    homeless: list[str] = []
+    for name, text in notes:
+        homeless += [f"  {name}: {item}" for item in labels[name].get("unclassifiable", [])]
+        want, got = _labels(labels[name]).by_key(), extract(text).by_key()
+        for key in sorted(set(want) | set(got), key=repr):
+            family = count.setdefault(key[0], Counter())
+            what = f"  {name:<15}{key[0]}: {' '.join(str(part) for part in key[1])}"
+            if key not in got:
+                family["only_labels"] += 1
+                differences.append(f"{what}\n{'':<19}only in the labels")
+            elif key not in want:
+                family["only_ours"] += 1
+                differences.append(f"{what}\n{'':<19}only read by the checker")
+            else:
+                family["both"] += 1
+                family["equal"] += want[key].value == got[key].value
+                if want[key].value != got[key].value:
+                    differences.append(f"{what}\n{'':<19}labels  {want[key].value}"
+                                       f"\n{'':<19}checker {got[key].value}")
+    count["ALL"] = sum(count.values(), Counter())
+
+    title(f"READING ACCURACY, {label}")
+    print(f"{'family':<14}{'labelled':>9}{'read':>7}{'F1':>8}{'same value':>13}")
+    rows = {}
+    for family in (*sorted(set(count) - {"ALL"}), "ALL"):
+        c = count[family]
+        f1, equal = _f1(c["both"], c["only_ours"], c["only_labels"]), c["equal"] / c["both"]
+        rows[family] = {"f1": round(f1, 4), "same_value": round(equal, 4), **c}
+        print(f"{family:<14}{c['both'] + c['only_labels']:>9}{c['both'] + c['only_ours']:>7}"
+              f"{f1:>8.3f}{equal:>13.3f}")
+    if details:
+        print(f"\nEvery difference ({len(differences)}):")
+        print("\n".join(differences))
+        print(f"\nInstructions that fit none of the four families ({len(homeless)}). Only the")
+        print("second reading, line by line, looks after these:")
+        print("\n".join(homeless))
+    else:
+        print(f"{len(differences)} differences and {len(homeless)} instructions without a family. "
+              "--study extraction lists them.")
+    return {"families": rows, "without_a_family": homeless}
+
+
+# ---------------------------------------------------------------------------
+# the loop
+
+def study_loop(notes: Texts, simplifier, target_grade: float,
+               max_rounds: int) -> tuple[dict, list[LoopResult]]:
+    title(f"REWRITE, CHECK, REPAIR (rewriter: {simplifier.name}, at most {max_rounds} rounds)")
+    print(f"{'note':<17}{'told':>5}{'first draft':>13}{'at the end':>12}{'rounds':>8}"
+          f"{'grade':>14}{'rare words':>13}")
+    outcomes, rows = [], []
+    for name, text in notes:
+        outcome = run(text, simplifier, note_id=name, target_grade=target_grade,
+                      max_rounds=max_rounds)
+        outcomes.append(outcome)
         first, best = outcome.rounds[0], outcome.best
-        one_shot.append(first.result)
-        looped.append(best.result)
-        print(f"{nid:<17}{first.result.original_count:>6}"
-              f"{first.result.fidelity:>10.3f}{best.result.fidelity:>9.3f}"
-              f"{len(outcome.rounds):>5}{first.readability.grade:>16.1f}"
-              f"{best.readability.grade:>14.1f}")
-        rows.append({"note": nid,
-                     "one_shot_fidelity": round(first.result.fidelity, 4),
-                     "looped_fidelity": round(best.result.fidelity, 4),
-                     "one_shot_grade": first.readability.grade,
-                     "looped_grade": best.readability.grade,
-                     "rounds": len(outcome.rounds)})
+        before, after = outcome.original_readability, best.readability
+        print(f"{name:<17}{best.result.original_count:>5}"
+              f"{_errors(first.result):>13}{_errors(best.result):>12}{len(outcome.rounds):>8}"
+              f"{before.grade:>8.1f} -> {after.grade:<4.1f}"
+              f"{before.unexplained_count:>6} -> {after.unexplained_count:<3}"
+              + ("" if outcome.converged else "  NEEDS REVIEW"))
+        rows.append({"note": name, "instructions": best.result.original_count,
+                     "rounds": len(outcome.rounds), "converged": outcome.converged,
+                     "first_draft": round(first.result.fidelity, 4),
+                     "at_the_end": round(best.result.fidelity, 4),
+                     "grade_before": before.grade, "grade_after": after.grade,
+                     "rare_before": before.unexplained_count,
+                     "rare_after": after.unexplained_count})
 
-    before, after = aggregate(one_shot), aggregate(looped)
-    repaired = sum(1 for a, b in zip(one_shot, looped) if not a.clean and b.clean)
-    print(f"\n{'':<17}{'one-shot':>10}{'looped':>9}")
-    for label, key in (("pooled fidelity", "pooled_fidelity"),
-                       ("weighted", "pooled_weighted_fidelity"),
-                       ("clean notes", "clean_notes"),
-                       ("omissions", "omissions"),
-                       ("corruptions", "corruptions"),
-                       ("fabrications", "fabrications")):
-        print(f"{label:<17}{str(before[key]):>10}{str(after[key]):>9}")
-    print(f"\n{repaired} note(s) the loop repaired, "
-          f"{after['notes'] - after['clean_notes']} still needing review.")
-    if before["pooled_fidelity"] == after["pooled_fidelity"]:
-        print("No difference, because this simplifier loses nothing on the first")
-        print("pass. That is a fact about the simplifier, not about the loop.")
-        print("Run --simplifier lossy to see the repair round work, or")
-        print("--simplifier claude for the result that matters.")
-    return {"simplifier": simplifier.name, "one_shot": before, "looped": after,
-            "repaired": repaired, "rows": rows}
+    first = aggregate([o.rounds[0].result for o in outcomes])
+    best = aggregate([o.best.result for o in outcomes])
+    grades = [round(sum(r[key] for r in rows) / len(rows), 2)
+              for key in ("grade_before", "grade_after")]
+    rare = [sum(r[key] for r in rows) for key in ("rare_before", "rare_after")]
+    print(f"\n{'':<24}{'first draft':>12}{'at the end':>12}")
+    for label, key in (("fidelity", "pooled_fidelity"), ("notes without an error", "clean_notes"),
+                       ("dropped", "omissions"), ("changed", "corruptions"),
+                       ("invented", "fabrications")):
+        print(f"{label:<24}{first[key]:>12}{best[key]:>12}")
+    print(f"\nreading grade {grades[0]} -> {grades[1]}, unexplained rare words {rare[0]} -> {rare[1]}")
+    print(_REMARKS.get(simplifier.name, ""))
+    return {"simplifier": simplifier.name, "first_draft": first, "at_the_end": best,
+            "grade": grades, "rare_words": rare, "rows": rows}, outcomes
+
+
+def _errors(result: DiffResult) -> str:
+    n = len(result.errors)
+    return "ok" if not n else f"{n} error{'s' if n > 1 else ''}"
+
+
+_REMARKS = {
+    "glossary": "A substitution table cannot restructure a sentence, so it loses nothing and\n"
+                "gains little. It is the control, and there is nothing here to repair.",
+    "lossy": "The table again, with one dose halved in every first draft on purpose.",
+    "recorded": "The checker was improved on these fifteen rewrites, so a perfect score says\n"
+                "nothing about it. What they show is how far plain writing brings the grade down.",
+}
+
+
+def save_rewrites(outcomes: list[LoopResult], folder: Path, writer: str) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    for outcome in outcomes:
+        for draft in outcome.rounds:
+            number = f".{draft.index}" if draft.index > 1 else ""
+            (folder / f"{outcome.note_id}{number}.txt").write_text(
+                f"# note: {outcome.note_id}\n# written by {writer}, {date.today()}, "
+                f"draft {draft.index}\n{strip_metadata(draft.text).strip()}\n", encoding="utf-8")
+    print(f"saved every draft in {folder}. Replay them with "
+          f"--simplifier recorded --rewrites {folder}")
+
+
+# ---------------------------------------------------------------------------
+
+STUDIES = ("slips", "sensitivity", "extraction", "loop", "threshold")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--study", choices=("all", "extraction", "sensitivity",
-                                            "loop", "headline", "threshold"),
-                        default="all")
+    parser.add_argument("--study", choices=("all", *STUDIES), default="all")
     parser.add_argument("--simplifier", choices=tuple(SIMPLIFIERS), default="glossary")
+    parser.add_argument("--rewrites", type=Path, default=REWRITES,
+                        help="folder for --simplifier recorded (default: data/rewrites)")
+    parser.add_argument("--save-rewrites", type=Path, metavar="FOLDER",
+                        help="keep every draft of the loop, to be replayed later")
     parser.add_argument("--target-grade", type=float, default=6.0)
     parser.add_argument("--max-rounds", type=int, default=3)
-    parser.add_argument("--json", type=Path, help="write results here")
     parser.add_argument("--model", default=DEFAULT_MODEL,
-                        help="model for --simplifier claude (default: %(default)s)")
+                        help="for --simplifier claude (default: %(default)s)")
     parser.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"),
-                        help="effort for --simplifier claude; omit for the model default")
+                        help="for --simplifier claude; the model's default if left out")
+    parser.add_argument("--json", type=Path, help="write the results here too")
     args = parser.parse_args(argv)
-    SIMPLIFIER_OPTIONS.update(model=args.model, effort=args.effort)
 
-    notes = load_notes()
-    if not notes:
-        print(f"no notes found in {NOTES}", file=sys.stderr)
-        return 1
+    notes = load()
     if not HAVE_WORDFREQ:
-        print("WARNING: wordfreq is not installed. Unexplained-term counts are "
-              "meaningless without it. pip install wordfreq\n", file=sys.stderr)
+        print("wordfreq is not installed, so every count of rare words will be 0. "
+              "pip install -r requirements.txt", file=sys.stderr)
+    try:                    # first, so that a missing key shows before anything runs
+        if args.simplifier == "claude":
+            simplifier = SIMPLIFIERS["claude"](model=args.model, effort=args.effort)
+        elif args.simplifier == "recorded":
+            simplifier = RecordedSimplifier.from_folder(args.rewrites)
+            if args.rewrites != REWRITES:
+                simplifier.name = f"recorded in {args.rewrites}"
+        else:
+            simplifier = SIMPLIFIERS[args.simplifier]()
+    except (RuntimeError, FileNotFoundError) as problem:
+        parser.error(str(problem))
 
     out: dict = {"notes": len(notes)}
-    if args.study in ("all", "threshold"):
-        print(rule("0. THE RARE-TERM THRESHOLD"))
-        print(threshold_report())
-    if args.study in ("all", "extraction"):
-        # Both rounds, labelled. The round-1 number is the uncontaminated one:
-        # it was measured before the annotator's findings changed the schema.
-        # The round-2 number is after those changes and is not independent of
-        # them, which is why both are printed rather than only the better one.
-        out["extraction"] = study_extraction(
-            notes, GOLD, ": round 1 gold, scored before the schema changed")
-        second = GOLD.with_name("gold.v2.json")
-        if second.exists():
-            out["extraction_v2"] = study_extraction(
-                notes, second, ": round 2 gold, after the schema changed")
-    if args.study in ("all", "sensitivity"):
+    chosen = STUDIES if args.study == "all" else (args.study,)
+    if "slips" in chosen:
+        out["slips"] = study_slips(notes)
+    if "sensitivity" in chosen:
         out["sensitivity"] = study_sensitivity(notes)
-    if args.study in ("all", "loop"):
-        out["loop"] = study_loop(notes, args.simplifier, args.target_grade,
-                                 args.max_rounds)
-    if args.study in ("all", "headline"):
-        out["headline"] = study_headline(notes, args.simplifier,
-                                         args.target_grade, args.max_rounds)
+    if "extraction" in chosen:
+        # The first round is the independent one. The second was labelled after
+        # the findings of the first had changed the families.
+        for number, name in ((1, "gold.json"), (2, "gold.v2.json")):
+            out[f"extraction_{number}"] = study_extraction(
+                notes, GOLD / name, f"round {number} of the labels",
+                details=args.study == "extraction")
+    if "loop" in chosen:
+        out["loop"], outcomes = study_loop(notes, simplifier, args.target_grade, args.max_rounds)
+        if args.save_rewrites:
+            save_rewrites(outcomes, args.save_rewrites, simplifier.name)
+    if "threshold" in chosen:
+        title("WHEN A WORD COUNTS AS RARE")
+        print(threshold_report())
 
     if args.json:
         args.json.write_text(json.dumps(out, indent=2), encoding="utf-8")
