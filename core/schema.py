@@ -32,6 +32,7 @@ class Fact:
     identity: tuple           # what this fact is about
     value: tuple              # what it says about it
     span: str = ""            # the source sentence, kept so every fact is checkable
+    said: str = ""            # the words in it that named the fact
 
     @property
     def key(self) -> tuple:
@@ -56,8 +57,8 @@ class Medication:
     # A second phase: "apixaban 10 mg BID for 7 days, then 5 mg BID for at
     # least 6 months". Without these four fields the schema could hold only the
     # first phase, and the fact it produced said to stop a blood thinner on day
-    # 7 after a pulmonary embolism. Three notes in the corpus prescribe a
-    # phased regimen and in all three the second phase is the actual plan.
+    # 7 after a pulmonary embolism. Five notes in the corpus prescribe in two
+    # phases, and in all five the second phase is part of the plan.
     then_dose: float | None = None
     then_frequency: str = ""
     then_duration_days: int | None = None
@@ -88,6 +89,7 @@ class FollowUp:
     within_days: int | None = None
     ordinal: int = 1
     span: str = ""
+    said: str = ""            # the words that named it, for the second reading
 
     def to_fact(self) -> Fact:
         # The ordinal exists because one note can hold two appointments with the
@@ -101,7 +103,7 @@ class FollowUp:
         # would have turned every stretched appointment window into an omission
         # plus a fabrication rather than the corruption it is.
         return Fact("follow_up", (self.who, self.ordinal), (self.within_days,),
-                    self.span)
+                    self.span, self.said)
 
 
 @dataclass(frozen=True)
@@ -114,9 +116,11 @@ class RedFlag:
     # hypoglycaemia rule read as a hyperglycaemia rule.
     threshold: str = ""       # "over 101 F", "below 70 mg/dL", "over 3 pounds"
     span: str = ""
+    said: str = ""
 
     def to_fact(self) -> Fact:
-        return Fact("red_flag", (self.symptom,), (self.action, self.threshold), self.span)
+        return Fact("red_flag", (self.symptom,), (self.action, self.threshold),
+                    self.span, self.said)
 
 
 @dataclass(frozen=True)
@@ -126,16 +130,17 @@ class Restriction:
     duration_note: str = ""
     limit: str = ""           # "10 pounds"; without it the restriction is a different one
     # "Do not drive for 5 days, and not at all while taking oxycodone." Four
-    # notes carry that second clause and without this field every one of them
-    # produced a fact clearing the patient to drive on day 6 while still taking
-    # an opioid.
+    # notes tie driving to an opioid. Without this field the three that also
+    # give a number of days produced a fact clearing the patient to drive the
+    # day the count ran out, still taking the opioid.
     condition: str = ""       # "while taking oxycodone", "unassisted"
     span: str = ""
+    said: str = ""
 
     def to_fact(self) -> Fact:
         return Fact("restriction", (self.activity,),
                     (self.duration_days, self.duration_note, self.limit,
-                     self.condition), self.span)
+                     self.condition), self.span, self.said)
 
 
 _ORDER = ("medications", "follow_ups", "red_flags", "restrictions")
@@ -147,6 +152,10 @@ class FactSet:
     follow_ups: list[FollowUp] = field(default_factory=list)
     red_flags: list[RedFlag] = field(default_factory=list)
     restrictions: list[Restriction] = field(default_factory=list)
+    # Every sentence of the text (lines.py), and which facts came from which.
+    # Empty for the labels in data/gold, which are facts without a text.
+    lines: list = field(default_factory=list)
+    sources: dict = field(default_factory=dict)
 
     def facts(self) -> list[Fact]:
         out: list[Fact] = []
@@ -155,8 +164,14 @@ class FactSet:
                 out.append(item.to_fact())
         return out
 
+    def unread(self) -> list:
+        """Instructions that fit none of the four families."""
+        return [line for line in self.lines
+                if line.tells and not self.sources.get(line.sentence)]
+
     def __len__(self) -> int:
-        return sum(len(getattr(self, name)) for name in _ORDER)
+        """Every instruction: the facts, and the lines that gave none."""
+        return sum(len(getattr(self, name)) for name in _ORDER) + len(self.unread())
 
     def by_key(self) -> dict[tuple, Fact]:
         return {f.key: f for f in self.facts()}

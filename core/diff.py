@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .lines import Amount, Finder, Line, amounts_in, words_in
 from .schema import CRITICAL_VALUE_INDEX, VALUE_LABELS, Fact, FactSet
 from .vocab import ACTION_SEVERITY
 
@@ -36,8 +37,16 @@ class Discrepancy:
     was: object = None
     now: object = None
     note: str = ""
+    was_span: str = ""        # the sentence in the original, if there is one
+    now_span: str = ""        # the sentence in the rewrite, if there is one
+
+    @property
+    def key(self) -> tuple:
+        return (self.fact_kind, self.identity)
 
     def message(self) -> str:
+        if self.fact_kind == "line":
+            return self._line_message()
         subject = " ".join(str(part) for part in self.identity)
         if self.kind == "omission":
             return f"The {self.fact_kind.replace('_', ' ')} for {subject} is missing from the rewrite."
@@ -47,13 +56,31 @@ class Discrepancy:
         if self.kind == "corruption":
             return (f"The {self.field} for {subject} changed from "
                     f"{_show(self.was)} to {_show(self.now)}.{(' ' + self.note) if self.note else ''}")
+        if self.field == "wording":
+            return f"The {self.fact_kind.replace('_', ' ')} for {subject} is there in other words."
         return (f"The {self.field} for {subject} was dropped "
                 f"({_show(self.was)} is no longer stated).")
+
+    def _line_message(self) -> str:
+        """For what the second reading found. It quotes, since it has no name for it."""
+        quote = f'"{self.identity[0]}"'
+        if self.kind == "omission":
+            return f"The rewrite has nothing like {quote}"
+        if self.kind == "fabrication":
+            return f"The rewrite adds {quote}"
+        if self.field == "not":
+            return f'The "not" before "{self.was or self.now}" is {"gone from" if self.was else "new in"} {quote}'
+        if not self.now:
+            return f"{_show(self.was)} is gone from {quote}"
+        if not self.was:
+            return f"{_show(self.now)} is new in {quote}"
+        return f"{_show(self.was)} became {_show(self.now)} in {quote}"
 
     def as_dict(self) -> dict:
         return {"kind": self.kind, "fact_kind": self.fact_kind,
                 "identity": list(self.identity), "field": self.field,
-                "was": self.was, "now": self.now, "message": self.message()}
+                "was": self.was, "now": self.now, "message": self.message(),
+                "was_span": self.was_span, "now_span": self.now_span}
 
 
 def _show(value: object) -> str:
@@ -144,19 +171,15 @@ def compare_facts(original: Fact, rewrite: Fact) -> list[Discrepancy]:
         if was == now:
             continue
         label = labels[index] if index < len(labels) else f"field {index}"
+        kind, note = "corruption", _severity_note(original.kind, label, was, now)
         if index not in critical:
-            out.append(Discrepancy("softening", original.kind, original.identity,
-                                   label, was, now))
+            kind, note = "softening", ""
         elif now in (None, "") and was not in (None, ""):
             # The value was stated and is now absent. That is a dropped
             # constraint, not a rewording, so it counts as a corruption.
-            out.append(Discrepancy("corruption", original.kind, original.identity,
-                                   label, was, now,
-                                   "The original states it and the rewrite does not."))
-        else:
-            out.append(Discrepancy("corruption", original.kind, original.identity,
-                                   label, was, now,
-                                   _severity_note(original.kind, label, was, now)))
+            note = "The original states it and the rewrite does not."
+        out.append(Discrepancy(kind, original.kind, original.identity, label,
+                               was, now, note, original.span, rewrite.span))
     return out
 
 
@@ -167,7 +190,8 @@ def diff(original: FactSet, rewrite: FactSet) -> DiffResult:
     for key, fact in before.items():
         if key not in after:
             result.omissions.append(
-                Discrepancy("omission", fact.kind, fact.identity, note=fact.span))
+                Discrepancy("omission", fact.kind, fact.identity,
+                            note=fact.span, was_span=fact.span))
             continue
         for item in compare_facts(fact, after[key]):
             (result.softenings if item.kind == "softening"
@@ -176,9 +200,141 @@ def diff(original: FactSet, rewrite: FactSet) -> DiffResult:
     for key, fact in after.items():
         if key not in before:
             result.fabrications.append(
-                Discrepancy("fabrication", fact.kind, fact.identity, note=fact.span))
+                Discrepancy("fabrication", fact.kind, fact.identity,
+                            note=fact.span, now_span=fact.span))
 
+    if original.lines and rewrite.lines:
+        _second_reading(original, rewrite, result)
     return result
+
+
+# ---------------------------------------------------------------------------
+# the second reading
+
+def _second_reading(original: FactSet, rewrite: FactSet, result: DiffResult) -> None:
+    """Go over the same two texts line by line (see `lines.py`).
+
+    It does two things. Where the first reading says something is missing, it
+    looks whether the line is there after all, in words the tables do not know.
+    And it reports what the first reading has no eyes for: a dropped line that
+    fits no family, a changed number, a name that is gone, a lost "not".
+    """
+    there = Finder(original.lines, rewrite.lines)
+    back = Finder(rewrite.lines, original.lines)
+
+    def settle(items: list[Discrepancy], found) -> list[Discrepancy]:
+        kept = []
+        for item in items:
+            if found(item):
+                result.softenings.append(Discrepancy(
+                    "softening", item.fact_kind, item.identity, "wording",
+                    was_span=item.was_span, now_span=item.now_span))
+            else:
+                kept.append(item)
+        return kept
+
+    result.omissions = settle(result.omissions, lambda d: _still_there(
+        original.by_key()[d.key], original, there))
+    result.fabrications = settle(result.fabrications, lambda d: _still_there(
+        rewrite.by_key()[d.key], rewrite, back))
+    result.corruptions = settle(result.corruptions, lambda d: d.now in (None, "")
+                                and _still_said(d, original, there))
+    _compare_lines(original, rewrite, there, back, result)
+
+
+def _line_of(facts: FactSet, span: str) -> Line | None:
+    return next((line for line in facts.lines if line.sentence == span), None)
+
+
+def _still_there(fact: Fact, facts: FactSet, finder: Finder) -> bool:
+    """Is a fact the first reading missed on its line in the other text?"""
+    line = _line_of(facts, fact.span)
+    if line is None or fact.kind == "medication":
+        return False          # a medicine that is not named is not there
+    place = finder.find(line)
+    return (place.line is not None and words_in(fact.said) <= place.words
+            and place.has(line.amounts)
+            and (fact.kind != "red_flag" or place.line.action == line.action))
+
+
+def _still_said(item: Discrepancy, facts: FactSet, finder: Finder) -> bool:
+    """Is a value the first reading missed on the line it belongs to?"""
+    line = _line_of(facts, item.was_span)
+    place = finder.find(line) if line else None
+    if place is None or place.line is None:
+        return False
+    if "(days)" in item.field:
+        return place.has([Amount(float(item.was), "days")])
+    value = str(item.was)
+    return words_in(value) <= place.words and place.has(amounts_in(value))
+
+
+def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
+                   back: Finder, result: DiffResult) -> None:
+    reported = {item.key for item in result.errors}
+
+    def open_lines(facts: FactSet) -> list[Line]:
+        """Lines worth comparing: they tell something to do, and the first
+        reading has not already reported a fact from them."""
+        return [line for line in facts.lines if line.tells
+                and not facts.sources.get(line.sentence, set()) & reported]
+
+    def known(facts: FactSet, line: Line) -> bool:
+        """The first reading made something of this instruction. For the second
+        half of a sentence only a medicine counts: "no screens for 24 hours,
+        then limit screen time" is read as the ban alone."""
+        keys = facts.sources.get(line.sentence, set())
+        return bool(keys) and (line.sentence.startswith(line.text)
+                               or any(kind == "medication" for kind, _ in keys))
+
+    changes: dict[tuple[str, str], list] = {}      # (line, field) -> [was, now, spans]
+
+    def note(quoted: str, field_name: str, was="", now="", was_span="", now_span=""):
+        row = changes.setdefault((quoted, field_name), ["", "", "", ""])
+        for index, value in enumerate((was, now, was_span, now_span)):
+            row[index] = row[index] or value
+
+    # A line that some line of the other text belongs to is neither dropped nor
+    # added, even when it says it in too few or too many words to be found.
+    claimed = {place.line.text for finder, facts in ((there, original), (back, rewrite))
+               for line in facts.lines if (place := finder.find(line)).line}
+
+    def look(facts: FactSet, finder: Finder, missing: list, kind: str) -> None:
+        """One direction. What is in these lines and not at their place in the
+        other text is gone when we come from the original, new otherwise."""
+        gone = kind == "omission"
+        for line in open_lines(facts):
+            place = finder.find(line)
+            if place.line is None:
+                if not known(facts, line) and line.text not in claimed:
+                    missing.append(Discrepancy(
+                        kind, "line", (line.text,),
+                        **{"was_span" if gone else "now_span": line.text}))
+                continue
+            ours, theirs = (line, place.line) if gone else (place.line, line)
+            side, spans = "was" if gone else "now", {"was_span": ours.text,
+                                                    "now_span": theirs.text}
+            for amount in line.amounts:
+                if not gone and amount.daily and not any(
+                        other.unit.startswith("per ") for other in place.amounts):
+                    continue      # "each day" added to advice that named no pace
+                if not place.has([amount]):
+                    note(ours.text, "number", **{side: str(amount)}, **spans)
+            for name in sorted(line.drugs - place.drugs):
+                note(ours.text, "name", **{side: name}, **spans)
+            for which, said in line.clinics:
+                if which not in place.clinics and not words_in(said) <= place.words:
+                    note(ours.text, "name", **{side: which}, **spans)
+            for word in place.allows(line, finder.around[line.text]):
+                note(ours.text, "not", **{side: word}, **spans)
+
+    look(original, there, result.omissions, "omission")
+    look(rewrite, back, result.fabrications, "fabrication")
+
+    for (quoted, field_name), (was, now, was_span, now_span) in changes.items():
+        result.corruptions.append(Discrepancy(
+            "corruption", "line", (quoted,), field_name, was, now,
+            was_span=was_span, now_span=now_span))
 
 
 def aggregate(results: list[DiffResult]) -> dict:

@@ -84,7 +84,7 @@ def _gold_factset(payload: dict) -> FactSet:
         clean[family] = rows
     facts = FactSet.from_dict(clean)
     facts.follow_ups = assign_ordinals(
-        [(row["who"], row.get("within_days"), "")
+        [(row["who"], row.get("within_days"), "", "")
          for row in payload.get("follow_ups", [])])
     return facts
 

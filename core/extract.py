@@ -19,10 +19,12 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from functools import lru_cache
 
+from .lines import read_lines
 from .schema import FactSet, FollowUp, Medication, RedFlag, Restriction
 from .vocab import (ACTION_SEVERITY, ACTIONS, ACTIVITIES, BRAND_TO_GENERIC,
-                    DRUGS, FOLLOWUP_ROLES, SYMPTOM_SUBSUMES, SYMPTOMS,
+                    DRUGS, FOLLOWUP_ROLES, ROLE_SUBSUMES, SYMPTOM_SUBSUMES, SYMPTOMS,
                     alias_pattern, matching_keys)
 
 # ---------------------------------------------------------------------------
@@ -63,6 +65,7 @@ UNIT_ALIASES = [
     (r"milligrams?|\bmgs?\b", "mg", 1.0),
     (r"micrograms?|\bmcgs?\b|µg", "mcg", 1.0),
     (r"\bgrams?\b|\bgm\b|\bg\b", "g", 1.0),
+    (r"\bmeqs?\b|milliequivalents?", "mEq", 1.0),
     (r"milliliters?|millilitres?|\bmls?\b|\bcc\b", "mL", 1.0),
     (r"tablespoons?|\btbsp\b", "mL", 15.0),
     (r"teaspoons?|\btsp\b", "mL", 5.0),
@@ -121,7 +124,10 @@ _FREQ_RULES: list[tuple[str, object]] = [
 
 _PRN_RE = re.compile(
     r"\bas\s+needed\b|\bif\s+needed\b|\bwhen\s+needed\b|\bp\.?r\.?n\.?\b"
-    r"|\bif\s+you\s+need\s+(?:it|them)\b|\bonly\s+if\b|\bas\s+required\b", re.I)
+    r"|\bif\s+you\s+need\s+(?:it|them)\b|\bonly\s+if\b|\bas\s+required\b"
+    # "Take 17 g once a day if you are constipated" is "as needed" too, but
+    # "even if you are not eating" is the opposite.
+    r"|(?<!\beven\s)\bif\s+you\s+(?:are|have|feel|still\s+have|get)\b", re.I)
 
 
 def _fmt(token: str) -> str:
@@ -131,6 +137,7 @@ def _fmt(token: str) -> str:
     return str(int(value)) if float(value).is_integer() else str(value)
 
 
+@lru_cache(maxsize=8192)
 def normalise_frequency(text: str) -> str:
     """Canonical frequency string, with ' as needed' appended when PRN."""
     found = ""
@@ -163,15 +170,17 @@ _UNTIL_EVENT_RULES: list[tuple[str, str]] = [
      r"(?:are\s+|have\s+|come\s+|been\s+)*(?:out|removed|taken\s+out)", "until staples out"),
     (r"until\s+(?:your\s+|the\s+)?(?:follow[\s-]?up|next\s+visit|next\s+appointment"
      r"|appointment|clinic\s+visit|recheck)", "until follow-up"),
-    (r"until\s+(?:your\s+)?(?:surgeon|doctor|provider|clinician|nurse)\s+"
+    (r"until\s+(?:(?:your|a|the)\s+)?(?:surgeon|doctor|provider|clinician|nurse)\s+"
      r"(?:says|tells\s+you|clears\s+you|gives\s+the\s+ok|says\s+it\s+is\s+ok)"
      r"|until\s+(?:you\s+are\s+)?cleared", "until cleared"),
-    (r"until\s+(?:the\s+|your\s+)?(?:incision|wound|cut)\s+(?:is\s+|has\s+)*"
-     r"(?:healed|closed|fully\s+healed)", "until healed"),
+    (r"until\s+(?:the\s+|your\s+)?(?:incisions?|wounds?|cuts?|it|they)\s+"
+     r"(?:(?:is|are|has|have|fully|completely)\s+)*(?:healed|closed)", "until healed"),
 ]
 
 
-_THEN_RE = re.compile(r",?\s*(?:and\s+)?then\b(?P<rest>[^.;]*)", re.I)
+_THEN_RE = re.compile(r",?\s*(?:and\s+)?(?:then\b|after\s+that\b,?)(?P<rest>[^.;]*)", re.I)
+# The second half of a plan in a sentence of its own: "Then stop."
+_CARRIES_ON = re.compile(r"(?:and\s+)?(?:then|after\s+that)\b", re.I)
 _THEN_STOP = re.compile(r"^\s*(?:stop|discontinue|nothing|no\s+more)\b", re.I)
 
 
@@ -372,7 +381,8 @@ def canonical_drug(name: str) -> str:
     return BRAND_TO_GENERIC.get(key, key)
 
 
-def _drug_windows(segment: str) -> list[tuple[str, str]]:
+@lru_cache(maxsize=8192)       # the same sentences come back in every rewrite
+def _drug_windows(segment: str) -> tuple[tuple[str, str], ...]:
     """Each drug in the segment with the slice of text that belongs to it.
 
     A drug owns the text from the end of the previous drug to the start of the
@@ -380,14 +390,12 @@ def _drug_windows(segment: str) -> list[tuple[str, str]]:
     find their dose.
     """
     matches = list(_DRUG_RE.finditer(segment))
-    if not matches:
-        return []
     out = []
     for index, match in enumerate(matches):
         start = matches[index - 1].end() if index else 0
         end = matches[index + 1].start() if index + 1 < len(matches) else len(segment)
         out.append((canonical_drug(match.group(1)), segment[start:end]))
-    return out
+    return tuple(out)
 
 
 _MED_CUE = re.compile(
@@ -404,7 +412,8 @@ _MED_CUE = re.compile(
 # instruction that stops someone taking a safe dose eight times, and it sits in
 # its own sentence after the drug line, so it needs the carry below.
 _MAX_PER_DAY = re.compile(
-    rf"(?:do\s+not\s+exceed|not?\s+more\s+than|no\s+more\s+than|maximum\s+(?:of\s+)?"
+    rf"(?:do\s+not\s+exceed|(?:do\s+not|don'?t|never)\s+(?:take|use|have)\s+more\s+than"
+    rf"|not?\s+more\s+than|at\s+most|maximum\s+(?:of\s+)?"
     rf"|max\s+(?:of\s+)?|up\s+to\s+a\s+maximum\s+of|limit\s+(?:yourself\s+)?to)"
     rf"\s*({NUM})\s*({UNIT_RE})?"
     rf"(?:[^.;]{{0,30}}?(?:in\s+(?:a|one|24|twenty[\s-]four)\s*(?:hour|hours|hrs|day)"
@@ -482,6 +491,18 @@ def extract_medications(text: str) -> list[Medication]:
             if (recent in out and line_no == recent_line
                     and _better_hold(out[recent].hold_rule, rule)):
                 out[recent] = replace(out[recent], hold_rule=rule)
+            if (recent in out and line_no == recent_line and _UNTIL_FINISHED.search(segment)
+                    and not out[recent].duration_note):
+                # "Complete the full course."
+                out[recent] = replace(out[recent], duration_note="until finished")
+            # So is the second half of a plan: "Then stop." "After that, take
+            # it only if you need it."
+            if (recent in out and line_no == recent_line and _CARRIES_ON.match(segment)
+                    and out[recent].then_dose is None and not out[recent].then_frequency
+                    and not out[recent].then_duration_note):
+                dose, frequency, days, note = extract_second_phase(segment)
+                out[recent] = replace(out[recent], then_dose=dose, then_frequency=frequency,
+                                      then_duration_days=days, then_duration_note=note)
             if is_negated(segment):
                 continue                  # otherwise handled as a restriction
         has_cue = bool(_MED_CUE.search(segment))
@@ -552,6 +573,7 @@ _FOLLOWUP_CUE = re.compile(
     r"|\bto\s+schedule\b|\bschedule\s+(?:an?\s+|your\s+)?(?:appointment|visit|follow)"
     r"|\bcome\s+back\b|\breturn\s+to\s+(?:clinic|your|work)\b"
     r"|\bcheck[\s-]?up\b|\brecheck\b|\bbe\s+seen\b|\bgo\s+over\s+your\b"
+    r"|\bget\s+an?\s+(?:\w+\s+)?test\b|\bstarts?\s+in\b|\bsigned\s+you\s+up\b"
     # An appointment the clinic makes rather than the patient: "the
     # anticoagulation clinic will check your INR in 3 days", "physical therapy
     # begins in 2 days", "the programme will contact you within 2 weeks".
@@ -568,12 +590,19 @@ _FOLLOWUP_CUE = re.compile(
 _CONTACT_CUE = re.compile(r"\b(?:contact|call|phone|telephone)\b", re.I)
 
 
-def _roles(segment: str) -> list[str]:
-    return matching_keys(FOLLOWUP_ROLES, segment)
+@lru_cache(maxsize=8192)
+def _roles(segment: str) -> tuple[str, ...]:
+    return tuple(_drop_covered(matching_keys(FOLLOWUP_ROLES, segment), ROLE_SUBSUMES))
+
+
+def _drop_covered(found: list[str], covers: dict[str, tuple[str, ...]]) -> list[str]:
+    """When a specific entry fires, the general one it contains does not."""
+    covered = {general for name in found for general in covers.get(name, ())}
+    return [name for name in found if name not in covered]
 
 
 def extract_follow_ups(text: str) -> list[FollowUp]:
-    seen: dict[tuple[str, int | None], str] = {}
+    seen: dict[tuple[str, int | None], tuple[str, str]] = {}
     for segment in segments(text):
         if is_negated(segment) or segment.rstrip().endswith(":"):
             # A bare section header ("Follow-up:") announces appointments; it is
@@ -601,29 +630,36 @@ def extract_follow_ups(text: str) -> list[FollowUp]:
             # A named clinician with no role word lands in one generic bucket,
             # the same bucket the rewrite's "your doctor" lands in. Without this
             # a name-to-role simplification would score as a false error.
-            roles = ["clinic"]
+            roles = ("clinic",)
         for role in roles:
-            seen.setdefault((role, window), segment.strip())
-    return assign_ordinals([(role, window, span)
-                            for (role, window), span in seen.items()])
+            seen.setdefault((role, window),
+                            (segment.strip(), _said(FOLLOWUP_ROLES, role, segment)))
+    return assign_ordinals([(role, window, span, said)
+                            for (role, window), (span, said) in seen.items()])
 
 
-def assign_ordinals(rows: list[tuple[str, int | None, str]]) -> list[FollowUp]:
+def _said(table: dict, key: str, segment: str) -> str:
+    """The words in the text that matched this entry of a table."""
+    match = alias_pattern(tuple(table[key])).search(segment) if key in table else None
+    return match.group() if match else ""
+
+
+def assign_ordinals(rows: list[tuple[str, int | None, str, str]]) -> list[FollowUp]:
     """Number repeated roles in window order, soonest first.
 
     Also drops a windowless duplicate of a role that has a dated appointment:
     "follow up with cardiology" and "follow up with cardiology in 7 days" are
     one appointment mentioned twice, not two.
     """
-    dated = {role for role, window, _ in rows if window is not None}
+    dated = {row[0] for row in rows if row[1] is not None}
     kept = [row for row in rows if row[1] is not None or row[0] not in dated]
     out: list[FollowUp] = []
     for role in sorted({row[0] for row in kept}):
         group = sorted((row for row in kept if row[0] == role),
                        key=lambda row: (row[1] is None, row[1] or 0))
-        for index, (_, window, span) in enumerate(group, start=1):
+        for index, (_, window, span, said) in enumerate(group, start=1):
             out.append(FollowUp(who=role, within_days=window, ordinal=index,
-                                span=span))
+                                span=span, said=said))
     return out
 
 
@@ -642,7 +678,7 @@ _THRESHOLD_RE = re.compile(
     # sign; "over 3 pounds in one day" is. Two notes weigh gain that way and
     # one counts pads an hour, and without this the value looked complete
     # while the part that made it a threshold was gone.
-    rf"(?:\s*(?:in|per|an|a|each)\s+(?:a\s+|one\s+|24\s+|twenty[\s-]four\s+)?"
+    rf"(?:\s*(?:in|per|an|a|each)\s+(?:an?\s+|one\s+|24\s+|twenty[\s-]four\s+)?"
     rf"(?P<per>day|hour|week|night|24\s*hours?))?", re.I)
 
 _CEILING_RE = re.compile(_CEILING_WORDS, re.I)
@@ -679,6 +715,7 @@ _URGENCY = re.compile(
     r"|\bwithout\s+delay\b|\burgent", re.I)
 
 
+@lru_cache(maxsize=8192)
 def _action(segment: str) -> str:
     found = matching_keys(ACTIONS, segment)
     if not found:
@@ -693,17 +730,17 @@ def _action(segment: str) -> str:
 
 
 def _drop_subsumed(found: list[str]) -> list[str]:
-    covered = {general for name in found
-               for general in SYMPTOM_SUBSUMES.get(name, ())}
-    return [name for name in found if name not in covered]
+    return _drop_covered(found, SYMPTOM_SUBSUMES)
 
 
 def _symptoms(segment: str) -> list[str]:
     return _drop_subsumed(matching_keys(SYMPTOMS, segment))
 
 
-def _symptom_positions(segment: str) -> list[tuple[int, str]]:
-    """Where each symptom is mentioned, so a threshold can be tied to one.
+@lru_cache(maxsize=8192)
+def _symptom_positions(segment: str) -> tuple[tuple[int, str, str], ...]:
+    """Where each symptom is mentioned and in which words, so a threshold can
+    be tied to one.
 
     A warning list is often one sentence: "temperature above 101 F, intractable
     vomiting, worsening flank pain, hypotension, or decreased urine output".
@@ -715,9 +752,9 @@ def _symptom_positions(segment: str) -> list[tuple[int, str]]:
     for name, aliases in SYMPTOMS.items():
         match = alias_pattern(tuple(aliases)).search(segment)
         if match:
-            out.append((match.start(), name))
-    keep = set(_drop_subsumed([name for _, name in out]))
-    return sorted((position, name) for position, name in out if name in keep)
+            out.append((match.start(), name, match.group()))
+    keep = set(_drop_subsumed([name for _, name, _ in out]))
+    return tuple(sorted(item for item in out if item[1] in keep))
 
 
 _CONDITIONAL = re.compile(
@@ -733,42 +770,49 @@ _CONDITIONAL = re.compile(
     re.I)
 
 
-def extract_red_flags(text: str) -> list[RedFlag]:
-    out: dict[str, RedFlag] = {}
-    carried_action = ""
-    for segment in segments(text):
+def carried_actions(parts: list[str]) -> list[tuple[str, str]]:
+    """What each sentence tells a person to do about a warning sign, and what
+    of that comes from the heading above it.
+
+    In "Call the office right away for any of the following:" the action
+    belongs to the bullets underneath, until the next heading of that kind.
+    """
+    out, carried = [], ""
+    for segment in parts:
         action = _action(segment)
         if segment.rstrip().endswith(":"):
-            # In "Call the office right away for any of the following:" the
-            # action belongs to the bullets underneath.
-            carried_action = action
-            if not _symptoms(segment):
-                continue
-        effective = action or carried_action
-        if not effective:
-            continue
-        if not (_CONDITIONAL.search(segment) or carried_action):
+            carried = action
+        out.append((action or carried, carried))
+    return out
+
+
+def extract_red_flags(text: str) -> list[RedFlag]:
+    out: dict[str, RedFlag] = {}
+    parts = segments(text)
+    for segment, (effective, carried) in zip(parts, carried_actions(parts)):
+        if not effective or not (carried or _CONDITIONAL.search(segment)):
             continue
         found = _symptom_positions(segment)
         thresholds = _attach_thresholds(segment, found)
-        for _, symptom in found:
+        for _, symptom, said in found:
             existing = out.get(symptom)
             threshold = thresholds.get(symptom, "")
             if existing is None or ACTION_SEVERITY[effective] > ACTION_SEVERITY[existing.action]:
                 out[symptom] = RedFlag(symptom=symptom, action=effective,
-                                       threshold=threshold, span=segment.strip())
+                                       threshold=threshold, span=segment.strip(),
+                                       said=said)
             elif threshold and not existing.threshold:
                 out[symptom] = replace(existing, threshold=threshold)
     return list(out.values())
 
 
-def _attach_thresholds(segment: str, found: list[tuple[int, str]]) -> dict[str, str]:
+def _attach_thresholds(segment: str, found: tuple[tuple[int, str, str], ...]) -> dict[str, str]:
     """Give each threshold to the symptom it follows, not to the whole sentence."""
     out: dict[str, str] = {}
     for match in _THRESHOLD_RE.finditer(segment):
         if parse_number(match.group("num")) is None:
             continue
-        owners = [name for position, name in found if position <= match.start()]
+        owners = [name for position, name, _ in found if position <= match.start()]
         if owners:
             out.setdefault(owners[-1], _threshold_text(match))
     return out
@@ -781,8 +825,9 @@ _WEIGHT_LIMIT = re.compile(
     rf"({NUM})\s*(pounds?|lbs?|kilograms?|kgs?)\b", re.I)
 
 
-def _activities(segment: str) -> list[str]:
-    return matching_keys(ACTIVITIES, segment)
+@lru_cache(maxsize=8192)
+def _activities(segment: str) -> tuple[str, ...]:
+    return tuple(matching_keys(ACTIVITIES, segment))
 
 
 _WAIT_RE = re.compile(
@@ -797,7 +842,8 @@ _CONDITION_RULES: list[tuple[str, str]] = [
      "while taking {0}"),
     (r"\bunassisted\b", "unassisted"),
     (r"\bunsupervised\b", "unsupervised"),
-    (r"until\s+you\s+are\s+symptom\s+free", "until symptom free"),
+    (r"until\s+you\s+(?:are\s+symptom[\s-]free|have\s+no\s+(?:more\s+)?symptoms)",
+     "until symptom free"),
     (r"\bat\s+all\b(?=[^.;]*while)", ""),
 ]
 
@@ -833,7 +879,7 @@ def extract_restrictions(text: str) -> list[Restriction]:
             unit = "pounds" if weight.group(2).lower().startswith(("p", "lb")) else "kilograms"
             limit = f"{_fmt(weight.group(1))} {unit}"
 
-        names = _activities(segment)
+        names = list(_activities(segment))
         covered = {alias.rstrip("*") for key in names for alias in ACTIVITIES[key]}
         for drug, _ in _drug_windows(segment):
             # "Do not take ibuprofen" is already the `nsaids` restriction, so it
@@ -849,7 +895,8 @@ def extract_restrictions(text: str) -> list[Restriction]:
                                     duration_note=note,
                                     limit=limit if name == "lifting" else "",
                                     condition=own_condition,
-                                    span=segment.strip())
+                                    span=segment.strip(),
+                                    said=_said(ACTIVITIES, name, segment))
             existing = out.get(name)
             if existing is None:
                 out[name] = candidate
@@ -860,17 +907,55 @@ def extract_restrictions(text: str) -> list[Restriction]:
                     duration_note=existing.duration_note or note,
                     limit=existing.limit or candidate.limit,
                     condition=existing.condition or own_condition,
-                    span=existing.span)
+                    span=existing.span, said=existing.said)
     return list(out.values())
 
 
 # ---------------------------------------------------------------------------
 
+def _sources(text: str, facts: FactSet) -> dict[str, set[tuple]]:
+    """Which facts each sentence gave.
+
+    Most facts name their own sentence. A daily ceiling or a hold rule is a
+    sentence of its own that belongs to the medicine before it on the same
+    line, and a heading like "Call 911 for:" belongs to every sign under it.
+    """
+    out: dict[str, set[tuple]] = {}
+    for fact in facts.facts():
+        out.setdefault(fact.span, set()).add(fact.key)
+    medicines = {m.span: m.to_fact().key for m in facts.medications}
+    signs = {}
+    for flag in facts.red_flags:
+        signs.setdefault(flag.span, set()).add(flag.to_fact().key)
+    medicine, medicine_line, heading = None, -1, ""
+    for line, segment in segments_with_lines(text):
+        if segment in medicines:
+            medicine, medicine_line = medicines[segment], line
+        elif line == medicine_line and _belongs_to_medicine(segment):
+            out.setdefault(segment, set()).add(medicine)
+        if segment.endswith(":"):
+            heading = segment if _action(segment) else ""
+        elif heading and segment in signs:
+            out.setdefault(heading, set()).update(signs[segment])
+    return out
+
+
+def _belongs_to_medicine(segment: str) -> bool:
+    return bool(_max_per_day(segment) or _hold_rule(segment)
+                or extract_duration(segment)[1] == "until finished"
+                or _CARRIES_ON.match(segment))
+
+
 def extract(text: str) -> FactSet:
     """The one entry point. Called on the original and on every rewrite."""
-    return FactSet(
+    facts = FactSet(
         medications=sorted(extract_medications(text), key=lambda m: m.name),
         follow_ups=sorted(extract_follow_ups(text), key=lambda f: (f.who, f.ordinal)),
         red_flags=sorted(extract_red_flags(text), key=lambda r: r.symptom),
         restrictions=sorted(extract_restrictions(text), key=lambda r: r.activity),
+        lines=read_lines(text),
     )
+    facts.sources = _sources(text, facts)
+    facts.lines = [replace(line, facts=frozenset(facts.sources.get(line.sentence, ())))
+                   for line in facts.lines]
+    return facts
