@@ -45,21 +45,30 @@ class Discrepancy:
         return (self.fact_kind, self.identity)
 
     def message(self) -> str:
+        """What is wrong, for a person and for the model that has to mend it."""
         if self.fact_kind == "line":
             return self._line_message()
-        subject = " ".join(str(part) for part in self.identity)
-        if self.kind == "omission":
-            return f"The {self.fact_kind.replace('_', ' ')} for {subject} is missing from the rewrite."
-        if self.kind == "fabrication":
-            return (f"The rewrite introduces a {self.fact_kind.replace('_', ' ')} for "
-                    f"{subject} that the original does not contain.")
-        if self.kind == "corruption":
-            return (f"The {self.field} for {subject} changed from "
-                    f"{_show(self.was)} to {_show(self.now)}.{(' ' + self.note) if self.note else ''}")
+        subject = self._subject()
         if self.field == "wording":
-            return f"The {self.fact_kind.replace('_', ' ')} for {subject} is there in other words."
-        return (f"The {self.field} for {subject} was dropped "
-                f"({_show(self.was)} is no longer stated).")
+            return _sentence(f"{subject} is there in other words.")
+        if self.kind == "omission":
+            return _sentence(f"{subject} is missing from the rewrite.")
+        if self.kind == "fabrication":
+            return _sentence(f"{subject} is not in the original.")
+        what = f"the {_PLAIN_FIELD.get(self.field, self.field)} {subject}"
+        if self.now in (None, ""):
+            return _sentence(f"{what} is gone. It was {_show(self.was)}.")
+        if self.was in (None, ""):
+            return _sentence(f"{what} is new. It is {_show(self.now)}.")
+        return _sentence(f"{what} changed from {_show(self.was)} to {_show(self.now)}."
+                         + (f" {self.note}" if self.note else ""))
+
+    def _subject(self) -> str:
+        name, *number = self.identity
+        if self.fact_kind == "follow_up":
+            return f"the {name} appointment" + (f" number {number[0]}" if number[0] > 1 else "")
+        return {"red_flag": f'the warning sign "{name}"',
+                "restriction": f"the restriction on {name}"}.get(self.fact_kind, str(name))
 
     def _line_message(self) -> str:
         """For what the second reading found. It quotes, since it has no name for it."""
@@ -69,12 +78,12 @@ class Discrepancy:
         if self.kind == "fabrication":
             return f"The rewrite adds {quote}"
         if self.field == "not":
-            return f'The "not" before "{self.was or self.now}" is {"gone from" if self.was else "new in"} {quote}'
+            return f'{"A" if self.now else "The"} "not" is {"gone from" if self.was else "new in"} {quote}'
         if not self.now:
-            return f"{_show(self.was)} is gone from {quote}"
+            return f'"{self.was}" is gone from {quote}'
         if not self.was:
-            return f"{_show(self.now)} is new in {quote}"
-        return f"{_show(self.was)} became {_show(self.now)} in {quote}"
+            return f'"{self.now}" is new in {quote}'
+        return f'"{self.was}" became "{self.now}" in {quote}'
 
     def as_dict(self) -> dict:
         return {"kind": self.kind, "fact_kind": self.fact_kind,
@@ -83,12 +92,31 @@ class Discrepancy:
                 "was_span": self.was_span, "now_span": self.now_span}
 
 
+# How the fields of a fact are called in a sentence, with the preposition.
+_PLAIN_FIELD = {
+    "dose": "dose for", "dose maximum": "upper end of the dose for", "unit": "unit for",
+    "route": "way of taking", "frequency": "schedule for",
+    "duration (days)": "number of days for", "duration": "end point for",
+    "daily ceiling": "daily limit for", "hold rule": "rule for",
+    "second-phase dose": "later dose for", "second-phase frequency": "later schedule for",
+    "second-phase duration (days)": "later number of days for",
+    "second-phase duration": "second step for", "window (days)": "number of days until",
+    "action": "action for", "threshold": "limit for", "limit": "weight limit in",
+    "condition": "condition of",
+}
+
+
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
 def _show(value: object) -> str:
     if value in (None, ""):
         return "unstated"
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    return str(value)
+    text = str(value)
+    return f'"{text}"' if text[:1].isalpha() and " " in text else text
 
 
 @dataclass
@@ -177,7 +205,7 @@ def compare_facts(original: Fact, rewrite: Fact) -> list[Discrepancy]:
         elif now in (None, "") and was not in (None, ""):
             # The value was stated and is now absent. That is a dropped
             # constraint, not a rewording, so it counts as a corruption.
-            note = "The original states it and the rewrite does not."
+            note = ""
         out.append(Discrepancy(kind, original.kind, original.identity, label,
                                was, now, note, original.span, rewrite.span))
     return out
@@ -269,6 +297,24 @@ def _still_said(item: Discrepancy, facts: FactSet, finder: Finder) -> bool:
     return words_in(value) <= place.words and place.has(amounts_in(value))
 
 
+def _claimed(own: FactSet, there: Finder, other: FactSet, back: Finder) -> set[str]:
+    """Lines of `own` that a line of the other text belongs to.
+
+    Such a line is neither dropped nor added, even when its own words are too
+    few or too many to find it: "do not taper" and "do not lower the dose bit
+    by bit". But only a line that is nobody else's counterpart can vouch for
+    it. "Ketones in your pee" is a warning sign and no proof that "check your
+    urine for ketones" is still there.
+    """
+    partners: dict[str, set[str]] = {}
+    for line in own.lines:
+        if (place := there.find(line)).line:
+            partners.setdefault(place.line.text, set()).add(line.text)
+    return {place.line.text for line in other.lines
+            if not line.heading and (place := back.find(line)).line
+            and partners.get(line.text, set()) <= {place.line.text}}
+
+
 def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
                    back: Finder, result: DiffResult) -> None:
     reported = {item.key for item in result.errors}
@@ -294,10 +340,8 @@ def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
         for index, value in enumerate((was, now, was_span, now_span)):
             row[index] = row[index] or value
 
-    # A line that some line of the other text belongs to is neither dropped nor
-    # added, even when it says it in too few or too many words to be found.
-    claimed = {place.line.text for finder, facts in ((there, original), (back, rewrite))
-               for line in facts.lines if (place := finder.find(line)).line}
+    claimed = (_claimed(original, there, rewrite, back)
+               | _claimed(rewrite, back, original, there))
 
     def look(facts: FactSet, finder: Finder, missing: list, kind: str) -> None:
         """One direction. What is in these lines and not at their place in the

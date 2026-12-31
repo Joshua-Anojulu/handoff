@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
 
 from .glossary import ABBREVIATIONS, ABBREVIATIONS_UPPER, PHRASES, WORDS
@@ -36,6 +36,7 @@ class Amount:
     value: float
     unit: str
     side: str = ""            # ">" over, "<" under, "" neither
+    said: str = field(default="", compare=False)      # as the text has it
 
     def agrees(self, other: "Amount") -> bool:
         return (abs(self.value - other.value) < 1e-6 and self.unit == other.unit
@@ -46,13 +47,7 @@ class Amount:
         return self.value == 1 and self.unit == "per day"
 
     def __str__(self) -> str:
-        side = {">": "over ", "<": "under "}.get(self.side, "")
-        if self.unit.startswith("per "):
-            times = {1: "once", 2: "twice"}.get(self.value, f"{self.value:g} times")
-            return f"{times} {self.unit}"
-        if self.unit.endswith("apart"):
-            return f"every {self.value:g} {self.unit[:-6]}"
-        return f"{side}{self.value:g} {self.unit}".rstrip()
+        return self.said or f"{self.value:g} {self.unit}"
 
 
 @dataclass(frozen=True)
@@ -68,6 +63,7 @@ class Line:
     under: frozenset[str] = frozenset()   # every word under a "not"
     free: frozenset[str] = frozenset()    # every word that is not
     tells: bool = True                    # tells the patient something to do
+    heading: bool = False
     action: str = ""                      # what a warning sign here asks for
     about: str = ""                       # the medicine this line is about
     near: tuple[int, ...] = ()            # sentences it may have been split into
@@ -314,7 +310,7 @@ def _amounts(text: str) -> tuple[Amount, ...]:
                 "weeks" if g["gapunit"].lower().startswith("w") else "hours")
             value, unit = _number(g["gap2"] or g["gap"]), f"{word} apart"
             if g["gap2"]:
-                out.append(Amount(_number(g["gap"]), unit))
+                out.append(Amount(_number(g["gap"]), unit, said=m.group()))
         elif g["times"]:
             value, unit = _number(g["times"]), "per " + _PERIOD[(g["per"] or g["ly"]).lower()]
         elif g["next"] or g["soon"]:
@@ -331,11 +327,12 @@ def _amounts(text: str) -> tuple[Amount, ...]:
             if unit == "hours" and value % 24 == 0:
                 value, unit = value / 24, "days"
         side = _SIDE_RE.search(text[:m.start()])
+        said = text[side.start() if side else m.start():m.end()].strip()
         sign = "" if not side else ">" if side.group("over") else "<"
         if sign and any(a <= side.start() < b or a <= m.start() <= b and side.start() <= a
                         for a, b in scopes):
             sign = "<" if sign == ">" else ">"      # "not more than" is "at most"
-        out.append(Amount(float(value), unit, sign))
+        out.append(Amount(float(value), unit, sign, said))
     return tuple(dict.fromkeys(out))
 
 
@@ -404,7 +401,7 @@ _SECOND = re.compile(r"(?:,|;)?\s+(?=(?:and\s+)?then\b)|;\s+|,\s+(?=and\s+(?:do\
 
 
 def read_lines(text: str) -> list[Line]:
-    from .extract import _BULLET, carried_actions, segments_with_lines
+    from .extract import _BULLET, _action, carried_actions, segments_with_lines
     rows = text.splitlines()
     whole = segments_with_lines(text)
     actions = carried_actions([sentence for _, sentence in whole])
@@ -425,12 +422,15 @@ def read_lines(text: str) -> list[Line]:
                     break
                 near.append(j)
         # "MEDICATIONS" asks for nothing. "Call 911 for:" and "FOR 8 WEEKS" do.
-        heading = (part == sentence and not _BULLET.match(rows[row]) and not seen["amounts"]
+        bullet = bool(_BULLET.match(rows[row]))
+        heading = (part == sentence and not bullet and not seen["amounts"]
                    and (part[-1] not in ".!?:" or part[-1] == ":" and not action))
-        out.append(Line(part, sentence, **{**seen, "tells": not heading
-                                           and (bool(action) or seen["tells"])},
-                        action=action, about=about if about_row == row else "",
-                        near=tuple(near)))
+        # A sign under "Call 911 for:" asks for a call, whatever its grammar.
+        asks = bool(_action(sentence)) or bool(action) and bullet
+        out.append(Line(part, sentence, **{
+            **seen, "tells": not heading and (asks or seen["tells"] and _read(sentence)["tells"])},
+                        heading=heading, action=action, near=tuple(near),
+                        about=about if about_row == row else ""))
     return out
 
 
@@ -479,7 +479,9 @@ class Finder:
         self.found: dict[str, Place] = {}
         self.places: list[Place] = []
         self.having: dict[tuple, list[int]] = {}      # which places have a mark
-        for i, line in enumerate(other):
+        for line in other:
+            if line.heading:
+                continue      # "SLEEP" over a paragraph does not say how to sleep
             group = (line, *(other[j] for j in line.near))
             marks = frozenset(mark for g in group for mark in g.marks)
             self.places.append(Place(
@@ -489,7 +491,7 @@ class Finder:
                 frozenset(which for g in group for which, _ in g.clinics),
                 marks, group))
             for mark in marks:
-                self.having.setdefault(mark, []).append(i)
+                self.having.setdefault(mark, []).append(len(self.places) - 1)
 
     def find(self, line: Line) -> Place:
         """The place that shares the most of what this sentence is recognised
@@ -499,7 +501,8 @@ class Finder:
         return self.found[line.text]
 
     def _find(self, line: Line) -> Place:
-        weight = {mark: 1 / max(self.count[mark], 1) for mark in line.marks}
+        weight = {mark: (0.5 if mark[0] == "about" else 1) / max(self.count[mark], 1)
+                  for mark in line.marks}
         # A fact both readings know is a bonus. One the first reading missed
         # over there is no reason to doubt the line.
         enough = ENOUGH * sum(w for mark, w in weight.items() if mark[0] != "fact")
@@ -513,7 +516,9 @@ class Finder:
             if shared[i] < enough - 1e-9:
                 continue
             both = [mark for mark in line.marks if mark in place.line.marks]
-            if len(both) == 1 and both[0][0] == "word" and len(place.line.marks) > 3:
+            sure = {kind for kind, *_ in both} & {"amount", "fact", "drug"} or (
+                ("about", line.about) in both and (len(both) > 1 or not line.words - _VAGUE))
+            if len(both) <= 2 and len(place.line.marks) > 3 * len(both) and not sure:
                 continue      # "Use your legs" is not any line with a leg in it
             if not line.nots and line.words and line.words <= place.line.under:
                 continue      # "then remove it" is not "do not remove it"

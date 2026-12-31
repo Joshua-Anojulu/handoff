@@ -58,6 +58,17 @@ def test_a_dropped_line_that_is_no_medicine_visit_warning_or_ban():
     assert result.fidelity == 0.5
 
 
+def test_a_heading_or_a_warning_sign_does_not_stand_in_for_a_dropped_line():
+    """"Test your urine for ketones" can go missing while a heading about blood
+    sugar and the warning sign "ketones" both stay."""
+    note = ("CHECKING YOUR BLOOD SUGAR\n- Check your blood sugar every 4 hours.\n"
+            "- If your blood sugar is over 250 mg/dL, test your urine for ketones.\n\n"
+            "Call the clinic if you have:\n- Ketones in your urine\n")
+    shorter = note.replace("- If your blood sugar is over 250 mg/dL, test your urine for ketones.\n", "")
+    assert complaints(note, shorter) == [
+        'The rewrite has nothing like "If your blood sugar is over 250 mg/dL, test your urine for ketones."']
+
+
 def test_an_invented_line():
     assert complaints("- Take furosemide 40 mg PO QD.",
                       "- Take furosemide 40 mg PO QD.\n- Drink cranberry juice every morning."
@@ -65,14 +76,18 @@ def test_an_invented_line():
 
 
 @pytest.mark.parametrize("original,slip,said", [
-    ("- Restrict sodium intake to under 2 grams daily.", ("2 grams", "4 grams"), "4000 mg"),
-    ("- Restrict sodium intake to under 2 grams daily.", ("under", "over"), "over 2000 mg"),
-    ("- Restrict sodium intake to under 2 grams daily.", ("daily", "weekly"), "per week"),
+    ("- Restrict sodium intake to under 2 grams daily.", ("2 grams", "4 grams"),
+     '"under 2 grams" became "under 4 grams"'),
+    ("- Restrict sodium intake to under 2 grams daily.", ("under", "over"),
+     '"under 2 grams" became "over 2 grams"'),
+    ("- Restrict sodium intake to under 2 grams daily.", ("daily", "weekly"),
+     '"daily" became "weekly"'),
     ("- Bleeding that will not stop after 10 minutes. Call 911 for bleeding.",
-     ("10 minutes", "10 hours"), "10 hours"),
+     ("10 minutes", "10 hours"), '"after 10 minutes" became "after 10 hours"'),
     ("- Oxycodone 5 mg PO q6h PRN. Do not exceed 6 tablets in 24 hours.",
-     ("24 hours", "24 days"), "24 days"),
-    ("- Return to the ED immediately for chest pain.", ("immediately", "next week"), "7 days"),
+     ("24 hours", "24 days"), '"24 days"'),
+    ("- Return to the ED immediately for chest pain.", ("immediately", "next week"),
+     '"next week" is new'),
 ])
 def test_a_number_a_unit_or_a_direction_that_changed(original, slip, said):
     found = complaints(original, original.replace(*slip))
