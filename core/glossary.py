@@ -130,6 +130,7 @@ PHRASES = {
 # Single words.
 WORDS = {
     "administer": "give", "administered": "given",
+    "afebrile": "free of fever",
     "analgesic": "pain medicine", "analgesics": "pain medicines",
     "anticoagulant": "blood thinner", "anticoagulants": "blood thinners",
     "antiemetic": "anti-sickness medicine", "antiemetics": "anti-sickness medicines",

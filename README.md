@@ -6,7 +6,7 @@ Hospitals send people home with instructions that were written for other medical
 
 Each line leads from the hospital's words through a remark to the plain version. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", which I typed in.
 
-**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: every number, every "not", every medicine, every line. The checker notices 1,111 of them, 97%. When I first ran this test it was 79%, while my older test said 204 out of 204. [What was wrong with the older one](#the-test-that-could-not-fail).
+**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: every number, every "not", every medicine, every line. The checker notices 1,115 of them, 97%. When I first ran this test it was 79%, while my older test said 204 out of 204. [What was wrong with the older one](#the-test-that-could-not-fail).
 
 **Where it fails.** It goes by words, so it trips over words it doesn't know. In seven letters that say the same thing in deliberately different words, it complained 82 times about lines that were fine.
 
@@ -46,8 +46,8 @@ The new test doesn't ask the checker (`core/slips.py`). It looks at the text alo
 
 | | slips noticed, first run | today | false alarms, first run | today |
 |---|---|---|---|---|
-| notes in hospital wording | 897 of 1,140 | **1,111 of 1,140** | 0 | 0 |
-| the same in plain English | 819 of 1,242 | **1,191 of 1,242** | 87 | 0 |
+| notes in hospital wording | 897 of 1,140 | **1,115 of 1,140** | 0 | 0 |
+| the same in plain English | 819 of 1,242 | **1,197 of 1,242** | 87 | 0 |
 
 I improved the checker on what it missed here, so today's numbers flatter it. That is why I didn't look at the results of seven notes until I was done:
 
@@ -77,14 +77,14 @@ Round 2 was made after the first round had changed what the checker looks for, s
 
 | | hospital | words swapped from a table | free rewrite |
 |---|---|---|---|
-| school grade (Flesch-Kincaid) | 8.57 | 7.25 | 4.53 |
-| rare words left unexplained | 183 | 88 | 37 |
+| school grade (Flesch-Kincaid) | 8.57 | 7.22 | 4.53 |
+| rare words left unexplained | 183 | 86 | 37 |
 
 Two measures, because the grade only counts syllables and sentence length: for it, "anticoagulant" is easier than "responsibility". A word is rare below 3.0 on the Zipf scale of everyday English. Names of medicines are not counted, because the only way to avoid them is not to name the medicine.
 
 ### Does sending it back help?
 
-With one dose halved on purpose in every first draft, all fifteen were caught in the first round and right in the second. That shows that the loop works. It doesn't show that a model would listen.
+With one dose halved on purpose in every first draft, all fifteen were caught in the first round and right in the second. The offline rewriter can only repair by copying the hospital's own line back in, and that costs plainness: 110 rare words are left instead of 86. All this shows that the loop works. It doesn't show that a model would listen.
 
 ## Run the measurements
 
@@ -117,7 +117,7 @@ It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The test
 
 - It compares words and doesn't understand sense. "Take it every night in the morning" is fine with it.
 - Half a sentence can go. "Report any tendon pain immediately and discontinue the drug" may lose its second half without a complaint.
-- When a warning stands in two places and one of them goes, it often finds the other one and says nothing.
+- When two lines say nearly the same thing and one of them goes, it often finds the other one and says nothing. "Do not smoke" can disappear as long as "do not let anyone smoke near the oxygen" stays.
 
 ## What is where
 

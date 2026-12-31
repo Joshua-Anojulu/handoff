@@ -214,7 +214,8 @@ def _plain(text: str) -> str:
     """Clinical words replaced by the glossary's plain ones."""
     text = _UPPER_RE.sub(lambda m: ABBREVIATIONS_UPPER[m.group()], text)
     text = _PLAIN_RE.sub(lambda m: _PLAIN[m.group().lower()], text)
-    text = re.sub(r"\b(\w+)[\s-]free\b", r"no \1", text)            # "symptom free"
+    text = re.sub(r"\b(\w+)[\s-]free\b(?!\s+of\b)", r"no \1", text)   # "symptom free"
+    text = re.sub(r"\bfree\s+of\s+(\w+)", r"no \1", text)            # "free of fever"
     return re.sub(r"\b(?:take|peel|pull)\s+(it|them|the\s+\w+)\s+off\b", r"remove \1",
                   text, flags=re.I)
 
@@ -455,17 +456,19 @@ class Place:
     def has(self, amounts) -> bool:
         return all(any(a.agrees(b) for b in self.amounts) for a in amounts)
 
-    def allows(self, line: Line, around: frozenset[str]) -> list[str]:
+    def allows(self, line: Line, around: frozenset[str], same_word: bool = False) -> list[str]:
         """What `line` forbids and this place does not. `around` are the words
         said without a "not" next to `line` itself."""
         only = line.nots - line.free - around - _VAGUE
         out = sorted(word for word in only
                      if any(g.tells and word in g.free - g.under for g in self.group))
         # In other words, and with no "not" at all: "put powder on the cut" for
-        # "do not apply powder to the incision". Except where the "not" is about
-        # stopping, because "do not skip it" and "keep taking it" are the same.
-        if not out and not self.line.nots and not line.nots & _ENDING:
-            out = sorted((line.under & self.line.free) - _VAGUE)[:1]
+        # "do not apply powder to the incision". Where the "not" is about
+        # stopping only that word counts, because "do not skip a dose" and "take
+        # every dose" are the same.
+        if not out and not same_word and not self.line.nots:
+            said = line.nots if line.nots & _ENDING else line.under
+            out = sorted((said & self.line.free) - _VAGUE)[:1]
         return out
 
 
@@ -478,6 +481,7 @@ class Finder:
                        for line in own}
         self.found: dict[str, Place] = {}
         self.places: list[Place] = []
+        self.at: dict[str, Place] = {}                # the place of a line itself
         self.having: dict[tuple, list[int]] = {}      # which places have a mark
         for line in other:
             if line.heading:
@@ -490,6 +494,7 @@ class Finder:
                 frozenset().union(*(g.drugs for g in group)),
                 frozenset(which for g in group for which, _ in g.clinics),
                 marks, group))
+            self.at.setdefault(line.text, self.places[-1])
             for mark in marks:
                 self.having.setdefault(mark, []).append(len(self.places) - 1)
 

@@ -1,14 +1,13 @@
 """Compare two fact sets and classify every discrepancy.
 
-Three classes, from the spec, in increasing order of how much they should worry
-you:
+Three classes, in increasing order of how much they should worry you:
 
   omission     the rewrite dropped an instruction. The person goes back and asks.
   fabrication  the rewrite invented an instruction. The person follows it.
   corruption   the rewrite kept the instruction and changed what it says. The
                person follows it, confidently, and it is wrong.
 
-The fidelity score is the spec's:
+The fidelity score:
 
     F = 1 - (omissions + corruptions + fabrications) / facts_in_original
 
@@ -19,6 +18,7 @@ number that says so.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, replace
 
 from .extract import stated_in
@@ -50,6 +50,11 @@ class Discrepancy:
         """What changed into what, as it may stand in the two texts."""
         return tuple("" if value in (None, "") else _show(value).strip('"')
                      for value in (self.was, self.now))
+
+    def what(self) -> str:
+        """The field and its old value, for a list: "the schedule (every 6 hours)"."""
+        label = _PLAIN_FIELD.get(self.field, self.field).removesuffix(" for")
+        return f"the {label} ({self.values[0]})"
 
     def message(self) -> str:
         """What is wrong, for a person and for the model that has to mend it."""
@@ -128,6 +133,7 @@ def _show(value: object) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     text = _PLAIN_ACTION.get(str(value), str(value))
+    text = re.sub(r"^(?!1 )[\d.]+ (?:tablet|puff|unit|drop|spray)$", r"\g<0>s", text)
     return f'"{text}"' if text[:1].isalpha() and " " in text else text
 
 
@@ -308,8 +314,9 @@ def _still_said(item: Discrepancy, facts: FactSet, finder: Finder) -> bool:
         return False
     if "(days)" in item.field:
         return place.has([Amount(float(item.was), "days")])
-    value = str(item.was)
-    return words_in(value) <= place.words and place.has(amounts_in(value))
+    words, amounts = words_in(str(item.was)), amounts_in(str(item.was))
+    # A bare "500" or "mg" says too little to be looked up.
+    return bool(words or amounts) and words <= place.words and place.has(amounts)
 
 
 def _claimed(own: FactSet, there: Finder, other: FactSet, back: Finder) -> set[str]:
@@ -330,9 +337,11 @@ def _claimed(own: FactSet, there: Finder, other: FactSet, back: Finder) -> set[s
         place = back.find(line)
         if place.line and not line.heading and partners.get(line.text, set()) <= {place.line.text}:
             # One sentence may have become two: "use your home oxygen all the
-            # time. Set it at 2 litres per minute."
+            # time. Set it at 2 litres per minute." But a part with a number or
+            # a "not" of its own is only there if that is there too.
             out |= {part.text for part in place.group if part is place.line
-                    or part.words and 2 * len(part.words & line.words) >= len(part.words)}
+                    or part.words and 2 * len(part.words & line.words) >= len(part.words)
+                    and part.nots <= line.words and there.at[line.text].has(part.amounts)}
     return out
 
 
@@ -364,7 +373,7 @@ def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
     claimed = (_claimed(original, there, rewrite, back)
                | _claimed(rewrite, back, original, there))
 
-    def look(facts: FactSet, finder: Finder, missing: list, kind: str) -> None:
+    def look(facts: FactSet, finder: Finder, other: Finder, missing: list, kind: str) -> None:
         """One direction. What is in these lines and not at their place in the
         other text is gone when we come from the original, new otherwise."""
         gone = kind == "omission"
@@ -391,10 +400,17 @@ def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
                 if which not in place.clinics and not words_in(said) <= place.words:
                     note(ours.text, "name", **{side: which}, **spans)
             for word in place.allows(line, finder.around[line.text]):
-                note(ours.text, "not", **{side: word}, **spans)
+                if gone or word not in ours.under:       # not new if it was there
+                    note(ours.text, "not", **{side: word}, **spans)
+            # A line that lost its "not" may no longer be the one its original
+            # finds. It still finds its original.
+            if not line.nots and line.text in other.at:
+                for word in other.at[line.text].allows(
+                        place.line, other.around[place.line.text], same_word=True):
+                    note(ours.text, "not", **{"now" if gone else "was": word}, **spans)
 
-    look(original, there, result.omissions, "omission")
-    look(rewrite, back, result.fabrications, "fabrication")
+    look(original, there, back, result.omissions, "omission")
+    look(rewrite, back, there, result.fabrications, "fabrication")
 
     for (quoted, field_name), (was, now, was_span, now_span) in changes.items():
         result.corruptions.append(Discrepancy(

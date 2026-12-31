@@ -62,3 +62,24 @@ def test_one_softened_heading_is_one_remark():
     assert finding["message"] == (
         'The action for the warning signs "chest pain" and "fainting" changed from "go to the '
         'emergency room or call 911" to "call at some point". That is less than the original asks for.')
+
+
+def test_a_dropped_line_that_took_several_things_with_it_is_one_remark():
+    note = "- Ibuprofen 600 mg PO q6h for 72 hours, then PRN. Take with food.\n"
+    gone, changed = check(note, "- Ibuprofen: take it only if you need it.\n")["findings"]
+    assert gone["count"] == 1
+    assert gone["message"] == ("For ibuprofen, the dose (600 mg), the number of days (3), "
+                               "the later schedule (as needed) and the rule (take with food) are gone.")
+    assert changed["message"] == (
+        'The schedule for ibuprofen changed from "every 6 hours" to "as needed".')
+
+
+def test_a_dose_without_its_unit_is_not_two_things():
+    finding, = check("- Senna 8.6 mg PO BID.", "- Take senna by mouth twice a day.")["findings"]
+    assert finding["message"] == "For senna, the dose (8.6 mg) is gone."
+
+
+def test_eight_tablets_are_more_than_one():
+    note = "- Oxycodone 5 mg PO q6h PRN. Do not exceed 8 tablets in 24 hours."
+    finding, = check(note, "- Oxycodone 5 mg PO q6h PRN.")["findings"]
+    assert finding["message"] == "The daily limit for oxycodone is gone. It was 8 tablets."

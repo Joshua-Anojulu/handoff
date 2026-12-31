@@ -9,6 +9,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from core.diff import diff  # noqa: E402
+from core.extract import extract  # noqa: E402
 from eval import main  # noqa: E402
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -91,11 +93,31 @@ def test_the_loop(measured):
     rows = measured["loop"]["rows"]
     assert measured["loop"]["simplifier"] == "lossy"
     assert all(row["first_draft"] < 1 and row["at_the_end"] == 1 and row["rounds"] == 2 for row in rows)
-    says("all fifteen were caught in the first round and right in the second")
+    says("all fifteen were caught in the first round and right in the second",
+         f"{measured['loop']['rare_words'][1]} rare words are left instead of "
+         f"{measured['reading']['words swapped from a table']['rare']}")
+
+
+@pytest.mark.parametrize("quote,note,rewrite", [
+    ('"no lifting, pushing, or pulling" without the "pushing"',
+     "- No lifting, pushing, or pulling anything over 10 pounds.",
+     "- No lifting, or pulling anything over 10 pounds."),
+    ('"Take it every night in the morning" is fine with it',
+     "- Warfarin 5 mg PO QHS.", "- Warfarin: take 5 mg by mouth every night in the morning."),
+    ('"Report any tendon pain immediately and discontinue the drug" may lose its second half',
+     "- Report any tendon pain immediately and discontinue the drug.",
+     "- Report any tendon pain immediately."),
+    ('"Do not smoke" can disappear as long as "do not let anyone smoke near the oxygen" stays',
+     "- Do not smoke, and do not let anyone smoke near the oxygen.",
+     "- Do not let anyone smoke near the oxygen."),
+])
+def test_what_it_cannot_do(quote, note, rewrite):
+    """The day one of these is noticed, the README has to stop saying otherwise."""
+    says(quote)
+    assert diff(extract(note), extract(rewrite)).errors == []
 
 
 def test_smaller_statements():
-    from core.extract import extract
     from core.readability import syllables
     from core.slips import KIND_NAMES
     notes = [extract(path.read_text(encoding="utf-8")) for path in (ROOT / "data" / "notes").glob("*.txt")]

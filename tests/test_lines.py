@@ -1,10 +1,14 @@
 """The second reading: what must survive a rewording, and what may change."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from core.diff import diff
 from core.extract import extract
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def complaints(original: str, rewrite: str) -> list[str]:
@@ -24,6 +28,9 @@ def complaints(original: str, rewrite: str) -> list[str]:
     ("- Apply ice for 20 minutes every 2 hours while awake.",
      "- Put ice on it for 20 minutes every 2 hours while you are awake."),
     ("- Do not soak the wound for 2 weeks.", "- Do not soak your cut for 14 days."),
+    ("- Return to work when you have been afebrile for 48 hours.",
+     "- You can go back to work once you have had no fever for 48 hours."),
+    ("- Do not miss a dose.", "- Take every dose."),
 ])
 def test_other_words_for_the_same_thing_are_fine(original, rewrite):
     assert complaints(original, rewrite) == []
@@ -56,6 +63,14 @@ def test_a_dropped_line_that_is_no_medicine_visit_warning_or_ban():
     assert [item.kind for item in result.errors] == ["omission"]
     assert "Weigh yourself" in result.errors[0].message()
     assert result.fidelity == 0.5
+
+
+@pytest.mark.parametrize("dropped", ["Restrict sodium intake to under 2 grams daily.",
+                                     "Restrict fluid intake to 1.5 litres daily."])
+def test_one_limit_does_not_stand_in_for_the_one_next_to_it(dropped):
+    note = "Restrict sodium intake to under 2 grams daily. Restrict fluid intake to 1.5 litres daily."
+    assert complaints(note, note.replace(dropped, "").strip()) == [
+        f'The rewrite has nothing like "{dropped}"']
 
 
 def test_a_heading_or_a_warning_sign_does_not_stand_in_for_a_dropped_line():
@@ -118,9 +133,29 @@ def test_calling_the_wrong_place():
     ("- Do not apply powder to the incision.", "- Put powder on your cut."),
     ("- Do not drive for 5 days, and not at all while taking oxycodone.",
      "- Drive for 5 days. Do not drive at all while you take oxycodone."),
+    ("- Do not miss a dose. If you miss one, take it when you remember.",
+     "- Miss a dose. If you do miss one, take it when you remember."),
+    ("- Return to work when you have been afebrile for 48 hours.",
+     "- You can go back to work once you have had fever for 48 hours."),
 ])
 def test_a_lost_not(original, rewrite):
     assert any('"not"' in message for message in complaints(original, rewrite))
+
+
+def test_a_lost_not_that_only_the_rewrite_leads_to():
+    """Seen from the note, another sentence about a dose of warfarin looks
+    closer than the one that lost its "not"."""
+    note, rewrite = ((ROOT / "data" / folder / "afib-warfarin.txt").read_text(encoding="utf-8")
+                     for folder in ("notes", "rewrites"))
+    assert complaints(note, rewrite) == []
+    assert complaints(note, rewrite.replace("Do not take two doses", "Take two doses")) == [
+        'The "not" is gone from "Do not double a dose to compensate."']
+
+
+def test_a_dropped_line_does_not_make_the_not_next_to_it_new():
+    note = "- Do not miss a dose. If you miss one, take it as soon as you remember."
+    assert complaints(note, "- Do not miss a dose.") == [
+        'The rewrite has nothing like "If you miss one, take it as soon as you remember."']
 
 
 def test_a_double_no_is_not_a_lost_not():
