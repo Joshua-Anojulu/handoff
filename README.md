@@ -115,10 +115,10 @@ scoring disagreements, and all three are fixed:
   indistinguishable, which turns a low-blood-sugar rule into a high-blood-sugar
   one. Thresholds now carry direction, unit and, where there is one, the
   denominator: *"over 3 pounds per day"* rather than *"3"*.
-- **A restriction's conditional clause was dropped.** *"Do not drive for 5
-  days, and not at all while taking oxycodone"* appears in four notes, and
-  every one produced a fact clearing the patient to drive on day 6 while still
-  taking an opioid.
+- **A restriction's conditional clause was dropped.** A driving ban with
+  *"and not at all while taking oxycodone"* on the end appears in four notes,
+  and every one produced a fact that cleared the patient to drive the day the
+  count ran out, opioid or no opioid.
 
 It also caught a regression I introduced while fixing its own complaint. I
 replaced the symptom `one-sided weakness` with `weakness or numbness` when I
