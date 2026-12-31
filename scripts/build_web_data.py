@@ -7,6 +7,9 @@ measures, so the screen cannot show a number the evaluation disagrees with.
 
     python scripts/build_web_data.py
     python scripts/build_web_data.py --simplifier lossy   demo the repair round
+    python scripts/build_web_data.py --simplifier lossy --max-rounds 1
+        stop before the repair round, so the page shows what the verifier
+        found rather than the repaired result
 """
 from __future__ import annotations
 
@@ -18,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from core.diff import aggregate  # noqa: E402
-from core.loop import run  # noqa: E402
+from core.loop import MAX_ROUNDS, run  # noqa: E402
 from core.simplify import SIMPLIFIERS  # noqa: E402
 from core.text import note_id, strip_metadata  # noqa: E402
 
@@ -31,6 +34,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--simplifier", choices=tuple(SIMPLIFIERS), default="glossary")
     parser.add_argument("--target-grade", type=float, default=6.0)
+    parser.add_argument("--max-rounds", type=int, default=MAX_ROUNDS)
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
 
@@ -39,7 +43,9 @@ def main() -> int:
     for path in sorted(NOTES.glob("*.txt")):
         text = path.read_text(encoding="utf-8")
         nid = note_id(text) or path.stem
-        outcome = run(text, simplifier, note_id=nid, target_grade=args.target_grade)
+        outcome = run(text, simplifier, note_id=nid,
+                      target_grade=args.target_grade,
+                      max_rounds=args.max_rounds)
         best = outcome.best
         results.append(best.result)
         notes.append({
@@ -63,6 +69,7 @@ def main() -> int:
         })
 
     payload = {"simplifier": args.simplifier, "target_grade": args.target_grade,
+               "max_rounds": args.max_rounds,
                "summary": aggregate(results), "notes": notes}
     args.out.write_text(json.dumps(payload, indent=1), encoding="utf-8")
     size = args.out.stat().st_size / 1024

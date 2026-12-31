@@ -1,6 +1,7 @@
 {
  "simplifier": "glossary",
  "target_grade": 6.0,
+ "max_rounds": 3,
  "summary": {
   "notes": 15,
   "facts": 269,

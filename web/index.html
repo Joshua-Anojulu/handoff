@@ -224,7 +224,8 @@ function factTable(note) {
   const after = new Map(note.rewrite_facts.map(f => [f.kind + '|' + f.identity.join('|'), f]));
   const labels = {
     medication: ['dose', 'dose max', 'unit', 'route', 'frequency', 'days', 'duration',
-                 'daily ceiling', 'then dose', 'then frequency', 'then days', 'then duration'],
+                 'daily ceiling', 'then dose', 'then frequency', 'then days', 'then duration',
+                 'hold rule'],
     follow_up: ['within days'],
     red_flag: ['action', 'threshold'],
     restriction: ['days', 'duration', 'limit', 'condition'],
@@ -305,15 +306,23 @@ fetch('data.json').then(r => r.json()).then(data => {
     + `${s.mean_grade_after ?? '?'}. ${s.omissions} dropped, ${s.corruptions} changed, `
     + `${s.fabrications} invented. ${s.notes - s.clean_notes} note(s) needed review.</p>`
     + `<p>Simplifier: <b>${data.simplifier}</b>. The offline substitution baseline `
-    + `cannot restructure a sentence, so it loses very little and reaches only about `
-    + `grade 7.5. That high fidelity is the floor, not a result. Run `
-    + `<code>eval.py --simplifier claude</code> for the model-backed numbers.</p>`
+    + `cannot restructure a sentence, so it loses very little and only gets the `
+    + `corpus from grade 8.57 to 7.25. That high fidelity is the floor, not a `
+    + `result. Running <code>eval.py --simplifier claude</code> would give a `
+    + `model-backed number; it needs an API key and has not been run.</p>`
     + `<p>The extractor is deterministic, so no language model grades a language `
     + `model here, and every number on this page comes from the same code paths `
-    + `<code>eval.py</code> measures. Notes are synthetic; no patient data was used.</p>`;
+    + `<code>eval.py</code> measures. Notes are synthetic; no patient data was used.</p>`
+    + `<p><b>Prototype, not a medical device.</b> Nothing here is medical advice `
+    + `and none of it has been clinically validated. Do not use it on a real `
+    + `discharge note or to decide anything about anyone's care.</p>`;
   render();
 }).catch(e => {
-  $('foot').textContent = 'data.json is missing. Run: python scripts/build_web_data.py';
+  $('foot').textContent = 'data.json could not be loaded. A browser blocks fetch '
+    + 'on file:// URLs, so this page has to be served: run '
+    + '"python -m http.server -d web 8000" from the repository root and open '
+    + 'http://localhost:8000/. If the file itself is missing, build it with '
+    + '"python scripts/build_web_data.py".';
   console.error(e);
 });
 </script>
