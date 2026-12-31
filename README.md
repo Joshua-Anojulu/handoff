@@ -4,7 +4,7 @@ Hospitals send people home with instructions that were written for other medical
 
 ![A web page with two sheets of paper. On the left sheet, the hospital's note says insulin glargine 18 units. On the right sheet, the plain version says 36 units. A red line joins the two numbers through a remark: the dose for insulin glargine changed from 18 to 36. Then a missing insulin line and the typed sentence "Skip it on weekends" are marked in the same way.](docs/handoff.gif)
 
-Each line leads from the hospital's words through a remark to the plain version. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", which I typed in.
+Each line leads from the hospital's words through a remark to the plain version. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and a sentence typed into the page: "Skip it on weekends."
 
 **How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: every number, every "not", every medicine, every line. The checker notices 1,115 of them, 97%. When I first ran this test it was 79%, while my older test said 204 out of 204. [What was wrong with the older one](#the-test-that-could-not-fail).
 
@@ -134,4 +134,4 @@ eval.py  every measurement
 
 ## How this was built
 
-I built this with Claude, which wrote most of the code, the fifteen notes, the plain versions, the letters and the first draft of this page. The labels come from a separate Claude that was given the notes and the labelling guide and not shown the checker. Its findings changed what the checker looks for three times. The rewrites and the letters were written by a Claude that had read the notes and most of the checker, but not its word lists when it wrote the rewrites. So if anything, those numbers are too kind.
+I built this with Claude, which wrote the code, the fifteen notes, the plain versions, the letters and this page. The labels come from a separate Claude that was given the notes and the labelling guide and not shown the checker. Its findings changed what the checker looks for three times. The rewrites and the letters were written by a Claude that had read the notes and most of the checker, but not its word lists when it wrote the rewrites. So if anything, those numbers are too kind.
