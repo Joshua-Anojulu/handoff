@@ -1,0 +1,319 @@
+{
+ "what": "The same slips after the checker was fixed on the eight notes called tuned_on, 31 December 2026. The results on the seven called held_out had not been looked at before this run.",
+ "notes": {
+  "tuned_on": {
+   "instructions": 193,
+   "complaints_without_a_slip": 0,
+   "slips": 626,
+   "noticed": 610,
+   "by_kind": {
+    "a number": [
+     113,
+     113
+    ],
+    "a unit": [
+     94,
+     94
+    ],
+    "how often": [
+     40,
+     40
+    ],
+    "as needed": [
+     14,
+     14
+    ],
+    "a \"not\"": [
+     39,
+     41
+    ],
+    "over or under": [
+     17,
+     17
+    ],
+    "which medicine": [
+     49,
+     49
+    ],
+    "who to see": [
+     26,
+     26
+    ],
+    "how urgent": [
+     14,
+     14
+    ],
+    "part of a sentence": [
+     31,
+     42
+    ],
+    "a whole sentence": [
+     173,
+     176
+    ]
+   }
+  },
+  "held_out": {
+   "instructions": 150,
+   "complaints_without_a_slip": 0,
+   "slips": 514,
+   "noticed": 500,
+   "by_kind": {
+    "a number": [
+     107,
+     107
+    ],
+    "a unit": [
+     89,
+     89
+    ],
+    "how often": [
+     26,
+     26
+    ],
+    "as needed": [
+     10,
+     11
+    ],
+    "a \"not\"": [
+     24,
+     26
+    ],
+    "over or under": [
+     20,
+     20
+    ],
+    "which medicine": [
+     36,
+     37
+    ],
+    "who to see": [
+     18,
+     18
+    ],
+    "how urgent": [
+     12,
+     12
+    ],
+    "part of a sentence": [
+     27,
+     35
+    ],
+    "a whole sentence": [
+     131,
+     133
+    ]
+   }
+  },
+  "all": {
+   "instructions": 343,
+   "complaints_without_a_slip": 0,
+   "slips": 1140,
+   "noticed": 1110,
+   "by_kind": {
+    "a number": [
+     220,
+     220
+    ],
+    "a unit": [
+     183,
+     183
+    ],
+    "how often": [
+     66,
+     66
+    ],
+    "as needed": [
+     24,
+     25
+    ],
+    "a \"not\"": [
+     63,
+     67
+    ],
+    "over or under": [
+     37,
+     37
+    ],
+    "which medicine": [
+     85,
+     86
+    ],
+    "who to see": [
+     44,
+     44
+    ],
+    "how urgent": [
+     26,
+     26
+    ],
+    "part of a sentence": [
+     58,
+     77
+    ],
+    "a whole sentence": [
+     304,
+     309
+    ]
+   }
+  }
+ },
+ "rewrites": {
+  "tuned_on": {
+   "instructions": 193,
+   "complaints_without_a_slip": 0,
+   "slips": 679,
+   "noticed": 649,
+   "by_kind": {
+    "a number": [
+     121,
+     121
+    ],
+    "a unit": [
+     106,
+     106
+    ],
+    "how often": [
+     40,
+     41
+    ],
+    "as needed": [
+     11,
+     11
+    ],
+    "a \"not\"": [
+     46,
+     47
+    ],
+    "over or under": [
+     19,
+     19
+    ],
+    "which medicine": [
+     49,
+     49
+    ],
+    "who to see": [
+     27,
+     27
+    ],
+    "how urgent": [
+     14,
+     14
+    ],
+    "part of a sentence": [
+     31,
+     46
+    ],
+    "a whole sentence": [
+     185,
+     198
+    ]
+   }
+  },
+  "held_out": {
+   "instructions": 150,
+   "complaints_without_a_slip": 37,
+   "slips": 563,
+   "noticed": 509,
+   "by_kind": {
+    "a number": [
+     117,
+     120
+    ],
+    "a unit": [
+     98,
+     100
+    ],
+    "how often": [
+     24,
+     27
+    ],
+    "as needed": [
+     9,
+     9
+    ],
+    "a \"not\"": [
+     29,
+     36
+    ],
+    "over or under": [
+     19,
+     19
+    ],
+    "which medicine": [
+     36,
+     37
+    ],
+    "who to see": [
+     17,
+     18
+    ],
+    "how urgent": [
+     11,
+     12
+    ],
+    "part of a sentence": [
+     16,
+     28
+    ],
+    "a whole sentence": [
+     133,
+     157
+    ]
+   }
+  },
+  "all": {
+   "instructions": 343,
+   "complaints_without_a_slip": 37,
+   "slips": 1242,
+   "noticed": 1158,
+   "by_kind": {
+    "a number": [
+     238,
+     241
+    ],
+    "a unit": [
+     204,
+     206
+    ],
+    "how often": [
+     64,
+     68
+    ],
+    "as needed": [
+     20,
+     20
+    ],
+    "a \"not\"": [
+     75,
+     83
+    ],
+    "over or under": [
+     38,
+     38
+    ],
+    "which medicine": [
+     85,
+     86
+    ],
+    "who to see": [
+     44,
+     45
+    ],
+    "how urgent": [
+     25,
+     26
+    ],
+    "part of a sentence": [
+     47,
+     74
+    ],
+    "a whole sentence": [
+     318,
+     355
+    ]
+   }
+  }
+ }
+}

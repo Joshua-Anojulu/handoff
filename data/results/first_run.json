@@ -1,27 +1,7 @@
 {
- "what": "First run of core/slips.py, 31 December 2026, against the checker as it was before anything was fixed because of it.",
- "seen": [
-  "afib-warfarin",
-  "appendectomy",
-  "cabg",
-  "cellulitis",
-  "chf-exac",
-  "concussion",
-  "copd-exac",
-  "csection"
- ],
- "unseen": [
-  "dka",
-  "gi-bleed",
-  "pe-doac",
-  "pneumonia",
-  "post-op-chole",
-  "pyelonephritis",
-  "tka"
- ],
+ "what": "First run of core/slips.py, 31 December 2026, against the checker as it was before anything was fixed because of it. It knew 269 facts then, and had no count for the instructions that fit none of its families.",
  "notes": {
   "all": {
-   "facts": 269,
    "complaints_without_a_slip": 0,
    "slips": 1140,
    "noticed": 897,
@@ -70,10 +50,10 @@
      238,
      309
     ]
-   }
+   },
+   "instructions": 269
   },
-  "seen": {
-   "facts": 153,
+  "tuned_on": {
    "complaints_without_a_slip": 0,
    "slips": 626,
    "noticed": 499,
@@ -122,10 +102,10 @@
      135,
      176
     ]
-   }
+   },
+   "instructions": 153
   },
-  "unseen": {
-   "facts": 116,
+  "held_out": {
    "complaints_without_a_slip": 0,
    "slips": 514,
    "noticed": 398,
@@ -174,12 +154,12 @@
      103,
      133
     ]
-   }
+   },
+   "instructions": 116
   }
  },
  "rewrites": {
   "all": {
-   "facts": 269,
    "complaints_without_a_slip": 87,
    "slips": 1242,
    "noticed": 819,
@@ -228,10 +208,10 @@
      223,
      355
     ]
-   }
+   },
+   "instructions": 269
   },
-  "seen": {
-   "facts": 153,
+  "tuned_on": {
    "complaints_without_a_slip": 42,
    "slips": 679,
    "noticed": 472,
@@ -280,10 +260,10 @@
      128,
      198
     ]
-   }
+   },
+   "instructions": 153
   },
-  "unseen": {
-   "facts": 116,
+  "held_out": {
    "complaints_without_a_slip": 45,
    "slips": 563,
    "noticed": 347,
@@ -332,7 +312,8 @@
      95,
      157
     ]
-   }
+   },
+   "instructions": 116
   }
  }
 }

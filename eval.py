@@ -40,6 +40,8 @@ from core.mutate import MUTATION_NAMES, mutations_for
 from core.readability import HAVE_WORDFREQ, assess, threshold_report
 from core.schema import FactSet
 from core.simplify import DEFAULT_MODEL, SIMPLIFIERS
+from core.slips import KIND_NAMES, slips
+from core.text import note_id
 
 # Options for the model-backed simplifier, set from the command line. The
 # offline simplifiers take none.
@@ -49,16 +51,18 @@ SIMPLIFIER_OPTIONS: dict = {}
 def build_simplifier(name: str):
     factory = SIMPLIFIERS[name]
     return factory(**SIMPLIFIER_OPTIONS) if name == "claude" else factory()
-from core.text import note_id
+
 
 ROOT = Path(__file__).resolve().parent
 NOTES = ROOT / "data" / "notes"
+REWRITES = ROOT / "data" / "rewrites"
+RESULTS = ROOT / "data" / "results"
 GOLD = ROOT / "data" / "gold" / "gold.json"
 
 
-def load_notes() -> list[tuple[str, str]]:
+def load_notes(folder: Path = NOTES) -> list[tuple[str, str]]:
     out = []
-    for path in sorted(NOTES.glob("*.txt")):
+    for path in sorted(folder.glob("*.txt")):
         text = path.read_text(encoding="utf-8")
         out.append((note_id(text) or path.stem, text))
     return out
@@ -268,7 +272,54 @@ def study_sensitivity(notes: list[tuple[str, str]]) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 3. the loop
+# 3. slips the checker did not choose
+
+# Fixing the checker used what it missed on these eight notes. What it missed on
+# the other seven stayed unread until it was finished.
+TUNED_ON = 8
+
+
+def score_slips(notes: list[tuple[str, str]], texts: list[tuple[str, str]]) -> dict:
+    """Make every slip that fits in `texts`, one at a time, and count how many
+    the checker notices when it compares each with its original note.
+
+    Complaints about the text without any slip in it are counted apart, and a
+    slip is noticed only if it brings a complaint that was not there before.
+    """
+    noticed, made = Counter(), Counter()
+    complaints = instructions = 0
+    for (_, note), (_, text) in zip(notes, texts):
+        original = extract(note)
+        plain = diff(original, extract(text))
+        before = {item.message() for item in plain.errors}
+        instructions += plain.original_count
+        complaints += len(plain.errors)
+        for slip in slips(text):
+            made[slip.kind] += 1
+            after = diff(original, extract(slip.text)).errors
+            noticed[slip.kind] += any(item.message() not in before for item in after)
+    return {"instructions": instructions, "complaints_without_a_slip": complaints,
+            "slips": sum(made.values()), "noticed": sum(noticed.values()),
+            "by_kind": {kind: [noticed[kind], made[kind]] for kind in KIND_NAMES}}
+
+
+def study_slips(notes: list[tuple[str, str]]) -> dict:
+    rewrites = load_notes(REWRITES)
+    out = {}
+    for wording, texts in (("notes", notes), ("rewrites", rewrites)):
+        halves = {"tuned_on": score_slips(notes[:TUNED_ON], texts[:TUNED_ON]),
+                  "held_out": score_slips(notes[TUNED_ON:], texts[TUNED_ON:])}
+        out[wording] = {**halves, "all": _add(*halves.values())}
+    return out
+
+
+def _add(a: dict, b: dict) -> dict:
+    return {key: ({k: [x + y for x, y in zip(a[key][k], b[key][k])] for k in a[key]}
+                  if key == "by_kind" else a[key] + b[key]) for key in a}
+
+
+# ---------------------------------------------------------------------------
+# 4. the loop
 
 def study_loop(notes: list[tuple[str, str]], simplifier_name: str,
                target_grade: float, max_rounds: int) -> dict:
