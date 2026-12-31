@@ -1,0 +1,55 @@
+{
+ "what": "Seven letters that say the same as the seven notes once held out, in words and in a form chosen to differ from data/rewrites. Written after the checker was finished and run once, 31 December 2026.",
+ "letters": {
+  "instructions": 147,
+  "complaints_without_a_slip": 111,
+  "slips": 589,
+  "noticed": 440,
+  "by_kind": {
+   "a number": [
+    107,
+    107
+   ],
+   "a unit": [
+    99,
+    100
+   ],
+   "how often": [
+    23,
+    23
+   ],
+   "as needed": [
+    0,
+    0
+   ],
+   "a \"not\"": [
+    6,
+    16
+   ],
+   "over or under": [
+    18,
+    19
+   ],
+   "which medicine": [
+    37,
+    40
+   ],
+   "who to see": [
+    12,
+    12
+   ],
+   "how urgent": [
+    0,
+    0
+   ],
+   "part of a sentence": [
+    57,
+    109
+   ],
+   "a whole sentence": [
+    81,
+    163
+   ]
+  }
+ }
+}
