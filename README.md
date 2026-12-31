@@ -36,13 +36,13 @@ What is wrong goes back to whoever wrote the rewrite, three rounds at most (`cor
 
 ## What came out
 
-`python eval.py` prints every number here, offline, in under a minute. The first runs are kept in `data/results`.
+`python eval.py` prints the numbers in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`.
 
 ### The test that could not fail
 
 My first test planted 204 errors, and the checker found all of them. That was worth very little, because the test picked its targets from what the checker had already read. Both potassium doses in these notes are in mEq, a unit that was missing from a table. The checker never saw them, so the test never broke them, and a doubled dose of potassium would have passed.
 
-The new test doesn't ask the checker (`core/slips.py`). It looks at the text alone and makes every slip of eleven kinds that fits, one at a time. The plain versions in `data/rewrites` are free rewrites of the fifteen notes.
+The new test doesn't ask the checker (`core/slips.py`). It looks at the text alone and makes every slip of eleven kinds that fits, one at a time. Only sentences that tell the patient nothing to do are left out, and `data/not_instructions.txt` lists them, picked by hand. The plain versions in `data/rewrites` are free rewrites of the fifteen notes.
 
 | | slips noticed, first run | today | false alarms, first run | today |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ python -m pytest                     # the tests, about as long
 python scripts/build_web_data.py     # the examples on the page
 ```
 
-GitHub runs the tests and the measurements on every push. The numbers on this page are tested too: if the code changes one, the test fails until the page says so. `scripts/check_vocab.py` makes sure that no entry of the table that swaps words changes what the checker reads, a mistake I had made three times by hand.
+GitHub runs the tests and the measurements on every push to `main`. The numbers on this page are tested too: if the code changes one, the test fails until the page says so. `scripts/check_vocab.py` makes sure that no entry of the table that swaps words changes what the checker reads, a mistake I had made three times by hand.
 
 **With a real model.** This needs a key and costs money, and I have not done it:
 

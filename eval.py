@@ -114,18 +114,21 @@ def study_slips(notes: Texts) -> dict:
     print(f"{'false alarms':<22}" + "".join(
         f"{r['complaints_without_a_slip']:>14}" for r in now.values()))
 
-    print("\nHow it got there (kept in data/results):")
+    print("\nHow it got there (kept in data/results, because the old code is gone):")
     print(f"{'':<40}{'noticed':>22}{'false alarms':>14}")
     for label, row in (
             ("notes, before anything was fixed", first["notes"]["all"]),
-            ("notes held out while fixing", held_out["notes"]["held_out"]),
+            ("  seven held out while fixing, before", first["notes"]["held_out"]),
+            ("  the same seven, after", held_out["notes"]["held_out"]),
             ("rewrites, before anything was fixed", first["rewrites"]["all"]),
-            ("rewrites used for fixing", held_out["rewrites"]["tuned_on"]),
-            ("rewrites held out while fixing", held_out["rewrites"]["held_out"]),
+            ("  eight used for fixing, before", first["rewrites"]["tuned_on"]),
+            ("  the same eight, after", held_out["rewrites"]["tuned_on"]),
+            ("  seven held out while fixing, before", first["rewrites"]["held_out"]),
+            ("  the same seven, after", held_out["rewrites"]["held_out"]),
             ("letters, written after it was finished", letters["letters"])):
-        print(f"{label:<40}{row['noticed']:>8} of {row['slips']}"
-              f"{share(row['noticed'], row['slips']):>7}"
-              f"{row['complaints_without_a_slip']:>9} of {row['instructions']}")
+        print(f"{label:<40}{row['noticed']:>8} of {row['slips']:<5}"
+              f"{share(row['noticed'], row['slips']):>6}"
+              f"{row['complaints_without_a_slip']:>8} of {row['instructions']}")
     print("\nToday's checker was improved on all fifteen rewrites, so no false alarm on them")
     print("proves nothing. The held-out rows and the letters say what to expect on new words.")
     return now
