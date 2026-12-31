@@ -1,0 +1,24 @@
+# note: cellulitis
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME FROM THE EMERGENCY DEPARTMENT
+
+What you have: a skin infection (cellulitis) in your lower right leg.
+
+You got an antibiotic called cefazolin through a vein while you were here. The redness has stopped spreading. You can now take your medicine by mouth at home.
+
+Take cephalexin (an antibiotic) 500 mg by mouth 4 times a day for 10 days. Finish all of it. Take acetaminophen (for pain or fever) 650 mg by mouth every 6 hours if you need it.
+
+Keep your leg raised higher than your heart whenever you sit or lie down. This matters as much as the antibiotic.
+
+We drew a line with a pen around the red area. Do not wash the line off. It helps you and your doctor see if the infection is spreading.
+
+Do not put any antibiotic cream on your leg. Do not soak your leg.
+
+See your primary care doctor in 2 days so they can check the red area again. We have also asked the wound care team to see you if your skin breaks open.
+
+Go back to the emergency department right away if:
+- The redness spreads past the pen line
+- You get a fever over 101 F
+- You see pus or a soft, squishy area
+- The pain gets very bad, worse than you would expect from how it looks
+- You feel crackling under the skin, or the skin turns black

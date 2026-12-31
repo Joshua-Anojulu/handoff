@@ -1,0 +1,35 @@
+# note: pe-doac
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER A BLOOD CLOT IN YOUR LUNG
+
+You were in the hospital because of a blood clot in your lung (pulmonary embolism). You are going home with a blood thinner pill.
+
+YOUR BLOOD THINNER: THIS IS THE MOST IMPORTANT PART
+- Apixaban (a blood thinner): take 10 mg by mouth 2 times a day for 7 days. Then take 5 mg by mouth 2 times a day for at least 6 months.
+- Do not miss a dose. If you do miss one, take it as soon as you remember on the same day. Then go back to your normal times. Do not take two doses at once.
+- Do not stop this medicine for any reason without talking to the doctor who ordered it. This includes before dental work.
+
+OTHER MEDICINES
+- Acetaminophen (for pain when you breathe in): take 650 mg by mouth every 6 hours if you need it.
+- Do not take ibuprofen, naproxen, or aspirin while you take apixaban.
+
+ACTIVITY
+- Walk as much as you comfortably can. Moving lowers your risk of another clot.
+- No hard exercise for 2 weeks.
+- Do not sit still for a long time. On any trip longer than 2 hours, stand up and walk every hour.
+- Do not fly for 2 weeks.
+
+YOUR APPOINTMENTS
+- Go to the blood thinner clinic in 7 days.
+- See your lung doctor (pulmonology) in 4 weeks.
+- See your blood doctor (hematology) in 6 weeks to check if you form clots too easily.
+
+CALL 911 OR GO TO THE NEAREST EMERGENCY DEPARTMENT IF YOU HAVE:
+- Trouble breathing that suddenly gets worse
+- Chest pain
+- Fainting
+- Coughing up blood
+- Bleeding that does not stop after you press on it for 15 minutes
+- Any hit to the head, even a small one
+
+Call the blood thinner clinic if you have bruises you cannot explain, bleeding gums, blood in your pee, or black poop.

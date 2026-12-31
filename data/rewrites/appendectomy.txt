@@ -1,0 +1,35 @@
+# note: appendectomy
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+AFTER YOUR APPENDIX SURGERY
+
+Pain
+- Ibuprofen (for pain): take 400 mg by mouth every 6 hours if you need it. Take it with food.
+- Acetaminophen (for pain): take 1000 mg by mouth every 8 hours if you need it. Do not take more than 3000 mg in one day.
+- Oxycodone (a strong pain medicine): take 5 mg by mouth every 6 hours, only if you still have pain with the other medicines. Do not take more than 4 tablets in 24 hours.
+
+Keeping your bowels moving
+- Docusate (softens your poop): take 100 mg by mouth 2 times a day.
+- Polyethylene glycol (helps you poop): take 17 g by mouth once a day if you are constipated.
+
+Caring for your cuts
+- Keep the bandage dry for 48 hours. Then take it off.
+- Do not get your cuts wet in a bath or a pool until they are fully healed.
+- The sticky strips will fall off by themselves. Do not pull them off.
+
+What to do and what not to do
+- Do not lift anything over 15 pounds for 3 weeks.
+- Do not do hard exercise or play sports for 4 weeks.
+- Do not drive for 5 days. Do not drive at all while you are taking oxycodone.
+- Walk around several times a day, starting today.
+
+Your appointment
+- See your surgeon in 2 weeks.
+
+Call the surgery office right away if you have:
+- A fever over 100.4 F
+- Redness or hardness around one of your cuts
+- Pus coming from a cut
+- Belly pain that is getting worse instead of better
+- Throwing up so much that you cannot eat or drink
+
+Go to the emergency room if you have very bad belly pain and your belly feels hard.

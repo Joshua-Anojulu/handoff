@@ -1,0 +1,33 @@
+# note: copd-exac
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+COPD: YOUR PLAN FOR HOME
+
+You were in the hospital because your COPD (a lung disease) suddenly got worse. We treated you with a steroid, breathing treatments, and an antibiotic.
+
+YOUR MEDICINES
+- Prednisone (a steroid): take 40 mg by mouth once a day for 5 days. Then stop. Do not lower the dose bit by bit.
+- Doxycycline (an antibiotic): take 100 mg by mouth 2 times a day for 5 days.
+- Albuterol inhaler (your rescue inhaler): take 2 puffs every 4 hours if you have trouble breathing.
+- Fluticasone-salmeterol inhaler (keeps your airways open): take 1 puff 2 times a day. Rinse your mouth after each use.
+- Pantoprazole (protects your stomach): take 40 mg by mouth once a day while you are taking prednisone.
+
+OXYGEN
+- Use your home oxygen all the time. Set it at 2 liters per minute and breathe it through the nose tube.
+- Do not smoke. Do not let anyone smoke near the oxygen machine. It could start a fire.
+
+LUNG REHAB
+- We have signed you up for a lung rehab program. They will contact you within 2 weeks.
+- Do your deep breathing exercises every hour while you are awake.
+
+YOUR APPOINTMENTS
+- See your primary care doctor in 5 days.
+- See your lung doctor (pulmonology) in 10 days.
+
+WARNING SIGNS. Call the lung clinic right away if you have:
+- More trouble breathing, even after you use your rescue inhaler
+- A change in the color or amount of mucus you cough up
+- A temperature over 100.8 F
+- Swelling in your legs or arms
+- Being very sleepy or confused. This can mean there is too much carbon dioxide in your blood.
+
+Call 911 if you have trouble breathing at rest and your rescue inhaler does not help.

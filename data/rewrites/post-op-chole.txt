@@ -1,0 +1,26 @@
+# note: post-op-chole
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER GALLBLADDER SURGERY
+
+YOUR MEDICINES
+- Cephalexin (an antibiotic): take 500 mg by mouth 4 times a day for 7 days. Finish all of it.
+- Oxycodone (a strong pain medicine): take 5 mg by mouth every 4 to 6 hours only if you have severe pain. Do not take more than 6 tablets in 24 hours.
+- Acetaminophen (for mild pain): take 650 mg by mouth every 6 hours if you need it. Do not take more than 3000 mg in 24 hours.
+- Docusate (softens your poop): take 100 mg by mouth 2 times a day while you are taking opioid pain medicine.
+
+ACTIVITY
+- Do not lift more than 10 pounds for 4 weeks.
+- Do not drive while you are taking oxycodone.
+- Do not soak in a bath or pool until your staples are out. You can shower after 48 hours.
+- You can go back to work after 2 weeks if you feel up to it.
+
+YOUR APPOINTMENTS
+- See your surgeon in 14 days to have your staples taken out.
+- Contact your primary care doctor within 1 week to go over your medicines.
+
+Call the clinic right away if you have:
+- A fever over 101 F
+- Redness that spreads out from your cut
+- Pus coming from your cut
+- Trouble breathing or chest pain
+- Throwing up so much that you cannot eat or drink

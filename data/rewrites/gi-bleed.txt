@@ -1,0 +1,34 @@
+# note: gi-bleed
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER BLEEDING IN YOUR STOMACH
+
+What happened: you had a bleeding stomach ulcer. It was caused by an NSAID pain medicine. The doctors stopped the bleeding using a camera tube. A test showed a stomach germ called H. pylori, so you have medicines to kill it.
+
+YOUR MEDICINES
+- Pantoprazole (lowers stomach acid): take 40 mg by mouth 2 times a day for 8 weeks. Then take 40 mg by mouth once a day.
+- Amoxicillin (an antibiotic): take 1000 mg by mouth 2 times a day for 14 days.
+- Clarithromycin (an antibiotic): take 500 mg by mouth 2 times a day for 14 days.
+- Ondansetron (for nausea): take 4 mg by mouth every 8 hours if you need it.
+- Ferrous sulfate (iron): take 325 mg by mouth once a day. Your iron is low.
+
+DO NOT DO THESE THINGS
+- Do not take ibuprofen, naproxen, aspirin, or any other NSAID. An NSAID caused this bleeding, and another one will cause it again.
+- Do not drink alcohol for 8 weeks.
+- Do not smoke or use tobacco at all. Nicotine keeps ulcers from healing.
+
+EATING
+- Go back to your normal diet as you feel able.
+- Stay away from foods that upset your stomach every time you eat them.
+
+YOUR APPOINTMENTS
+- See your primary care doctor in 1 week.
+- Go to the lab for a blood count in 7 days.
+- See your stomach doctor (gastroenterology) in 3 weeks.
+- Have another camera test (endoscopy) in 8 weeks to make sure the ulcer has healed.
+
+GO BACK TO THE EMERGENCY DEPARTMENT RIGHT AWAY IF YOU HAVE:
+- Vomit with blood in it, or vomit that looks like coffee grounds
+- Black, sticky poop
+- Bright red blood from your bottom
+- Fainting, feeling like you will faint, or a racing heartbeat
+- New trouble breathing when you are active

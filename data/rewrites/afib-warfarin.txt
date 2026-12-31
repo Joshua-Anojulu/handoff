@@ -1,0 +1,30 @@
+# note: afib-warfarin
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME INSTRUCTIONS
+
+You came to the hospital because your heart started beating out of rhythm. This is called atrial fibrillation. Your heart rate is now under control. You have started a blood thinner to help prevent a stroke.
+
+YOUR MEDICINES
+- Warfarin (a blood thinner): take 5 mg by mouth every night at bedtime. Your dose may change. It depends on a blood test called INR.
+- Metoprolol tartrate (slows your heart rate): take 25 mg by mouth 2 times a day.
+- Pantoprazole (protects your stomach): take 40 mg by mouth once a day.
+
+WHILE YOU TAKE A BLOOD THINNER
+- Do not take aspirin, ibuprofen, or naproxen. They make bleeding worse.
+- Eat about the same amount of foods with vitamin K each day. Do not suddenly eat a lot more or a lot less leafy green vegetables.
+- Do not drink alcohol.
+- Use an electric razor and a soft toothbrush.
+
+YOUR APPOINTMENTS
+- In 3 days, the blood thinner clinic will check your INR.
+- In 2 weeks, see your heart doctor (cardiology).
+- In 4 weeks, see your primary care doctor.
+
+GET MEDICAL HELP RIGHT AWAY IF YOU HAVE:
+- Bleeding that does not stop after you press on it for 10 minutes
+- Blood in your pee or poop, or black, sticky poop
+- A very bad headache, or any hit to the head, even a small one
+- New weakness or numbness on one side of your body
+- Fainting
+
+If you miss a dose of warfarin, call the blood thinner clinic. Do not take two doses to make up for it.

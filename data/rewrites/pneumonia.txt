@@ -1,0 +1,31 @@
+# note: pneumonia
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER A LUNG INFECTION
+
+What you have: pneumonia in the lower part of your right lung.
+
+YOUR MEDICINES
+1. Amoxicillin-clavulanate (an antibiotic): take 875 mg by mouth 2 times a day for 7 days. Do not stop early, even if you feel better.
+2. Azithromycin (an antibiotic): take 250 mg by mouth once a day for 4 more days.
+3. Acetaminophen (for fever or pain when you breathe in): take 650 mg by mouth every 6 hours if you need it.
+4. Albuterol inhaler (opens your airways): take 2 puffs every 4 hours if you are wheezing or short of breath.
+
+HELPING YOUR LUNGS HEAL
+- Use your breathing device (incentive spirometer) 10 times every hour while you are awake.
+- Drink plenty of fluids.
+- Do not smoke. We have attached information to help you quit.
+
+ACTIVITY
+- Do not do anything that takes hard effort for 2 weeks.
+- You can go back to work once you have had no fever for 48 hours.
+
+YOUR APPOINTMENTS
+- See your primary care doctor in 5 days.
+- You need another chest x-ray in 6 weeks.
+
+GO BACK TO THE EMERGENCY DEPARTMENT RIGHT AWAY IF YOU HAVE:
+- Trouble breathing while resting
+- A temperature over 102 F
+- Confusion, or you feel very tired and weak
+- Coughing up blood
+- Chest pain

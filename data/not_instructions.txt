@@ -1,0 +1,197 @@
+# Sentences that only explain. Everything else in the notes and in the free
+# rewrites tells the patient something to do, and core/slips.py breaks it.
+#
+# The rule: a sentence is here if a patient who never read it would do nothing
+# differently. That covers headings, what happened in hospital, and reasons.
+# Made by hand from reading the notes, not from what the extractor finds.
+
+# --- the notes -------------------------------------------------------------
+
+# headings
+DISCHARGE INSTRUCTIONS
+MEDICATIONS
+Medications
+OTHER MEDICATIONS
+FOLLOW-UP
+Follow-up
+ACTIVITY
+Activity
+INCISION CARE
+WOUND CARE
+Wound care
+SUPPORTIVE CARE
+Supportive care
+Pain control
+Bowel regimen
+Activity restrictions
+ANTICOAGULATION PRECAUTIONS
+COGNITIVE AND PHYSICAL REST
+SLEEP
+OXYGEN
+PULMONARY REHABILITATION
+INSULIN
+MONITORING
+SICK DAY RULES
+ABSOLUTE RESTRICTIONS
+DIET
+Precautions while taking ciprofloxacin
+ACTIVITY AND WEIGHT-BEARING
+ANTICOAGULATION - THIS IS THE MOST IMPORTANT PART OF THESE INSTRUCTIONS
+POST-OPERATIVE INSTRUCTIONS: LAPAROSCOPIC APPENDECTOMY
+CARDIAC SURGERY DISCHARGE INSTRUCTIONS
+EMERGENCY DEPARTMENT OBSERVATION DISCHARGE
+Discharge summary and instructions
+EMERGENCY DEPARTMENT DISCHARGE: MILD TRAUMATIC BRAIN INJURY
+CHRONIC OBSTRUCTIVE PULMONARY DISEASE: DISCHARGE PLAN
+POSTPARTUM DISCHARGE INSTRUCTIONS FOLLOWING CESAREAN DELIVERY
+DIABETES DISCHARGE INSTRUCTIONS
+DISCHARGE INSTRUCTIONS FOLLOWING UPPER GASTROINTESTINAL HAEMORRHAGE
+DISCHARGE INSTRUCTIONS: PULMONARY EMBOLISM
+PATIENT DISCHARGE INSTRUCTIONS - RESPIRATORY
+DISCHARGE INSTRUCTIONS - ACUTE PYELONEPHRITIS
+TOTAL KNEE ARTHROPLASTY: DISCHARGE INSTRUCTIONS
+
+# what happened
+You were admitted with new-onset atrial fibrillation.
+Rate control was achieved and anticoagulation has been initiated for stroke prophylaxis.
+Procedure: coronary artery bypass grafting x 3, with saphenous vein harvest from the left leg.
+Diagnosis: cellulitis of the right lower extremity.
+You received intravenous cefazolin in the observation unit.
+The erythema has demarcated and you are suitable for oral therapy at home.
+The border of the erythema has been marked with a pen.
+You were admitted for an exacerbation of congestive heart failure with volume overload.
+Diuresis was achieved with intravenous furosemide and you have been transitioned to an oral regimen.
+Your CT of the head showed no acute intracranial abnormality.
+You have sustained a concussion.
+Admitted for an acute exacerbation.
+Treated with systemic corticosteroid, nebulised bronchodilator, and antibiotic.
+You were admitted in diabetic ketoacidosis, which has resolved.
+You are being discharged on a subcutaneous insulin regimen.
+Diagnosis: bleeding gastric ulcer, NSAID induced.
+Endoscopic haemostasis achieved.
+Helicobacter pylori testing positive; eradication therapy prescribed.
+You were admitted with a pulmonary embolism.
+You are being discharged on an oral anticoagulant.
+Diagnosis: community-acquired pneumonia, right lower lobe.
+Diagnosis: acute pyelonephritis, left kidney.
+Urine culture grew E. coli sensitive to ciprofloxacin.
+
+# reasons and background
+Your dose will be titrated according to INR.
+These potentiate bleeding.
+The adhesive strips will separate on their own.
+This is as important as the antibiotic.
+It allows you and your doctor to see whether the infection is advancing.
+These increase the risk of intracranial bleeding.
+A second impact before recovery can be catastrophic.
+This is a fire hazard.
+Both oxycodone and ibuprofen are compatible with breastfeeding.
+An NSAID caused this bleed and another will cause the next one.
+Mobility reduces the risk of further clot.
+Nicotine cessation resources are attached.
+They impair absorption.
+This antibiotic causes photosensitivity.
+The dressing is waterproof.
+
+# --- the free rewrites -----------------------------------------------------
+
+# headings
+GOING HOME INSTRUCTIONS
+YOUR MEDICINES
+Medicines
+Medicines:
+OTHER MEDICINES
+YOUR APPOINTMENTS
+Your appointment
+Appointments
+Appointments:
+CARING FOR YOUR CUT
+CARING FOR YOUR CUTS
+Caring for your cuts
+AFTER YOUR APPENDIX SURGERY
+Pain
+Keeping your bowels moving
+What to do and what not to do
+GOING HOME AFTER HEART SURGERY
+GOING HOME FROM THE EMERGENCY DEPARTMENT
+Your hospital stay and what to do at home
+GOING HOME AFTER A HEAD INJURY
+REST YOUR BODY AND YOUR BRAIN
+COPD: YOUR PLAN FOR HOME
+LUNG REHAB
+GOING HOME AFTER YOUR C-SECTION
+GOING HOME WITH DIABETES
+CHECKING YOUR BLOOD SUGAR
+WHEN YOU ARE SICK
+GOING HOME AFTER BLEEDING IN YOUR STOMACH
+DO NOT DO THESE THINGS
+EATING
+GOING HOME AFTER A BLOOD CLOT IN YOUR LUNG
+YOUR BLOOD THINNER: THIS IS THE MOST IMPORTANT PART
+WHILE YOU TAKE A BLOOD THINNER
+GOING HOME AFTER A LUNG INFECTION
+HELPING YOUR LUNGS HEAL
+GOING HOME AFTER GALLBLADDER SURGERY
+GOING HOME AFTER A KIDNEY INFECTION
+While you take ciprofloxacin
+Taking care of yourself
+GOING HOME AFTER KNEE REPLACEMENT SURGERY
+
+# what happened
+You came to the hospital because your heart started beating out of rhythm.
+This is called atrial fibrillation.
+Your heart rate is now under control.
+You have started a blood thinner to help prevent a stroke.
+Your surgery: a triple heart bypass.
+The surgeon used a vein from your left leg.
+What you have: a skin infection (cellulitis) in your lower right leg.
+You got an antibiotic called cefazolin through a vein while you were here.
+The redness has stopped spreading.
+You can now take your medicine by mouth at home.
+We drew a line with a pen around the red area.
+You were in the hospital because your heart failure got worse and your body was holding too much fluid.
+We removed the extra fluid with a water pill medicine given through a vein.
+You now take it by mouth.
+The scan of your head did not show any new problem inside your skull.
+You have a concussion.
+You were in the hospital because your COPD (a lung disease) suddenly got worse.
+We treated you with a steroid, breathing treatments, and an antibiotic.
+You were in the hospital with diabetic ketoacidosis, a dangerous problem that comes from not having enough insulin.
+It is now gone.
+You are going home with insulin shots.
+What happened: you had a bleeding stomach ulcer.
+It was caused by an NSAID pain medicine.
+The doctors stopped the bleeding using a camera tube.
+A test showed a stomach germ called H. pylori, so you have medicines to kill it.
+You were in the hospital because of a blood clot in your lung (pulmonary embolism).
+You are going home with a blood thinner pill.
+What you have: pneumonia in the lower part of your right lung.
+What you have: an infection in your left kidney.
+A urine test found E. coli bacteria.
+Ciprofloxacin can kill it.
+
+# reasons and background
+Your dose may change.
+It depends on a blood test called INR.
+They make bleeding worse.
+The sticky strips will fall off by themselves.
+This matters as much as the antibiotic.
+It helps you and your doctor see if the infection is spreading.
+They work against your water pills and could make your heart failure flare up again.
+They raise the risk of bleeding in your head.
+A second hit before you heal can be very dangerous.
+It could start a fire.
+This can mean there is too much carbon dioxide in your blood.
+You can breastfeed while taking oxycodone and ibuprofen.
+It treats low iron after birth.
+These can be signs of a dangerous blood pressure problem after birth.
+Your iron is low.
+An NSAID caused this bleeding, and another one will cause it again.
+Nicotine keeps ulcers from healing.
+Moving lowers your risk of another clot.
+We have attached information to help you quit.
+They keep the medicine from working well.
+This antibiotic makes your skin burn easily.
+It helps prevent blood clots.
+Your bandage is waterproof.
+This could be a blood clot in your lung.

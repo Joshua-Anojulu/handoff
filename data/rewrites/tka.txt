@@ -1,0 +1,36 @@
+# note: tka
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER KNEE REPLACEMENT SURGERY
+
+YOUR MEDICINES
+- Enoxaparin (a blood thinner shot): inject 40 mg under the skin once a day for 14 days. It helps prevent blood clots.
+- Acetaminophen (for pain): take 1000 mg by mouth every 8 hours. Take it on schedule, not just when you hurt.
+- Oxycodone (a strong pain medicine): take 5 mg by mouth every 4 hours if you need it for pain. Do not take more than 8 tablets in 24 hours.
+- Ondansetron (for nausea): let 4 mg melt under your tongue every 8 hours if you need it.
+- Senna (helps you poop): take 8.6 mg by mouth 2 times a day.
+
+CARING FOR YOUR CUT
+- Your bandage is waterproof. You can shower. Do not put your knee under water.
+- Do not put any cream or ointment on your cut.
+
+ACTIVITY
+- Use your walker. Put as much weight on your leg as you comfortably can.
+- Do your knee bending exercises 3 times a day.
+- Raise your leg when you sit.
+- Put ice on your knee for 20 minutes every 2 hours while you are awake.
+- Do not drive for 6 weeks, or while you are taking oxycodone.
+- Do not use stairs without help for 2 weeks.
+
+YOUR APPOINTMENTS
+- Physical therapy starts in 2 days. After that you go 3 times a week.
+- See your bone doctor (orthopedics) in 3 weeks.
+
+Call the orthopedics office right away if you have:
+- Pain in your calf
+- Swelling in one leg
+- A fever over 101 F
+- Your cut opening up
+- Pus coming from your cut
+- Redness spreading from your cut
+
+Call 911 if you suddenly have trouble breathing or chest pain. This could be a blood clot in your lung.

@@ -1,0 +1,47 @@
+# note: cabg
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER HEART SURGERY
+
+Your surgery: a triple heart bypass. The surgeon used a vein from your left leg.
+
+YOUR MEDICINES
+- Aspirin (helps prevent blood clots): take 81 mg by mouth once a day. Keep taking it from now on. Do not stop it without talking to your surgeon.
+- Metoprolol tartrate (for your heart): take 25 mg by mouth 2 times a day.
+- Atorvastatin (for cholesterol): take 80 mg by mouth at bedtime.
+- Lisinopril (for blood pressure): take 5 mg by mouth once a day.
+- Furosemide (a water pill): take 20 mg by mouth once a day for 7 days. Then stop.
+- Potassium chloride (replaces potassium): take 20 mEq by mouth once a day for 7 days.
+- Acetaminophen (for pain): take 1000 mg by mouth every 8 hours, on a regular schedule.
+- Oxycodone (a strong pain medicine): take 5 mg by mouth every 6 hours only if you have severe pain. Do not take more than 4 tablets in 24 hours.
+- Docusate (softens your poop): take 100 mg by mouth 2 times a day.
+
+PROTECT YOUR BREASTBONE FOR 8 WEEKS
+- Do not lift, push, or pull anything over 10 pounds.
+- Do not push yourself up from a chair with your arms. Use your legs.
+- Do not reach behind your back or over your head.
+- Do not drive for 6 weeks.
+
+CARING FOR YOUR CUTS
+- Shower every day. Do not soak in a bath until your doctor says it is okay.
+- Do not put lotion or powder on the cut on your chest or the cut on your leg.
+- Wear the tight stocking on your left leg during the day. Take it off at night.
+
+ACTIVITY
+- Walk every day. Add 5 minutes each day if you feel up to it.
+- Raise your left leg when you sit.
+- Your heart rehab program starts in 4 weeks.
+
+YOUR APPOINTMENTS
+- See the heart surgery team in 2 weeks.
+- See your primary care doctor in 3 weeks.
+- See your heart doctor (cardiology) in 4 weeks.
+
+CALL THE HEART SURGERY OFFICE RIGHT AWAY IF YOU HAVE:
+- A temperature over 101 F
+- A clicking or shifting feeling in your breastbone
+- Redness, hardness, or pus at either cut
+- Weight gain of more than 3 pounds in one day
+- A racing or uneven heartbeat
+- More trouble breathing, or more swelling in your legs or arms
+
+CALL 911 IF YOU HAVE CHEST PAIN, SEVERE TROUBLE BREATHING, OR IF YOU FAINT.

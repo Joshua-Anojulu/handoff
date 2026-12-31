@@ -1,0 +1,35 @@
+# note: pyelonephritis
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER A KIDNEY INFECTION
+
+What you have: an infection in your left kidney. A urine test found E. coli bacteria. Ciprofloxacin can kill it.
+
+Medicines
+- Ciprofloxacin (an antibiotic): take 500 mg by mouth 2 times a day for 10 days. Finish all of it, even when you feel well.
+- Acetaminophen (for fever or side pain): take 650 mg by mouth every 6 hours if you need it.
+- Ondansetron (for nausea): take 4 mg by mouth every 8 hours if you need it.
+
+While you take ciprofloxacin
+- Do not take antacids, calcium, or iron within 2 hours of a dose. They keep the medicine from working well.
+- Do not stay in the sun for a long time. This antibiotic makes your skin burn easily.
+- If you have any tendon pain, stop the medicine and tell us right away.
+
+Taking care of yourself
+- Drink at least 2 liters of fluids a day.
+- Pee often, and empty your bladder all the way.
+
+Activity
+- No hard exercise for 1 week.
+- You can go back to work in 3 days if you have no fever.
+
+Appointments
+- See your primary care doctor in 4 days.
+- Have another urine test (culture) in 2 weeks.
+- We have ordered an ultrasound of your kidneys. The imaging department will call you.
+
+Go back to the emergency department if you have:
+- A temperature over 101 F after 48 hours of antibiotics
+- Vomiting that will not stop and keeps you from eating or drinking
+- Side pain that is getting worse
+- Low blood pressure, or feeling like you will faint
+- Much less pee than normal

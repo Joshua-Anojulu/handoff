@@ -1,0 +1,35 @@
+# note: concussion
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME AFTER A HEAD INJURY
+
+The scan of your head did not show any new problem inside your skull. You have a concussion.
+
+YOUR MEDICINES
+- Acetaminophen (for headache): take 650 mg by mouth every 6 hours if you need it. Do not take more than 3000 mg in 24 hours.
+- Ondansetron (for nausea): take 4 mg by mouth every 8 hours if you need it.
+- Do not take ibuprofen, naproxen, or aspirin for 72 hours. They raise the risk of bleeding in your head.
+
+REST YOUR BODY AND YOUR BRAIN
+- Take it easy for 48 hours. Then slowly go back to your normal activities, as long as your symptoms allow it.
+- No screens for 24 hours. After that, limit your screen time to what feels okay.
+- Do not go back to sports, contact activities, or anything where you could fall until a doctor says it is okay. A second hit before you heal can be very dangerous.
+- Do not drive until you have no symptoms and have stopped taking any medicine that makes you sleepy.
+- Do not drink alcohol for 2 weeks.
+- No hard exercise until a doctor says it is okay.
+
+SLEEP
+- You can sleep as usual. No one needs to wake you every hour.
+- A responsible adult should stay with you for the first 24 hours.
+
+YOUR APPOINTMENTS
+- See your primary care doctor in 3 days.
+- See a brain specialist (neurology) in 2 weeks if you still have symptoms.
+
+GO BACK TO THE EMERGENCY DEPARTMENT RIGHT AWAY IF YOU HAVE:
+- A very bad headache, or one that keeps getting worse
+- Vomiting more than once
+- A seizure
+- Confusion, or you are very hard to wake up
+- Pupils that are different sizes, double vision, or slurred speech
+- New weakness or numbness
+- Clear fluid or blood coming from your nose or ears

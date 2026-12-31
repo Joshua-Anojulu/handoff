@@ -1,0 +1,30 @@
+# note: chf-exac
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+Your hospital stay and what to do at home
+
+You were in the hospital because your heart failure got worse and your body was holding too much fluid. We removed the extra fluid with a water pill medicine given through a vein. You now take it by mouth.
+
+Medicines:
+- Furosemide (a water pill): take 40 mg by mouth once a day, in the morning.
+- Metoprolol succinate (for your heart): take 25 mg by mouth once a day.
+- Lisinopril (for your heart and blood pressure): take 10 mg by mouth once a day.
+- Spironolactone (a water pill): take 25 mg by mouth once a day.
+- Potassium chloride (replaces potassium): take 20 mEq by mouth once a day with food.
+
+Do not take ibuprofen, naproxen, or any other NSAID pain medicine. They work against your water pills and could make your heart failure flare up again.
+
+Keep sodium (found in salt) under 2 grams a day. Drink no more than 1.5 liters of fluid a day. Weigh yourself every morning after you pee, and write the number down.
+
+Appointments:
+- Get a blood test (basic metabolic panel) in 5 days.
+- See your heart doctor (cardiology) in 7 days.
+- See your primary care doctor in 14 days.
+
+Call the heart failure clinic right away if you have:
+- Weight gain of more than 3 pounds in one day
+- More trouble breathing, or trouble breathing when you lie flat
+- Swelling in your legs that is getting worse
+- A racing or pounding heartbeat
+- Fainting, or feeling like you will faint
+
+Call 911 if you have chest pain or severe shortness of breath while resting.

@@ -1,0 +1,37 @@
+# note: dka
+# written by Claude (claude-opus-5-6), 31 December 2026, from the prompt in core/simplify.py
+GOING HOME WITH DIABETES
+
+You were in the hospital with diabetic ketoacidosis, a dangerous problem that comes from not having enough insulin. It is now gone. You are going home with insulin shots.
+
+INSULIN
+- Insulin glargine (your long-acting insulin): inject 18 units under the skin every night at bedtime. Take it every night, even if you are not eating.
+- Insulin lispro (your mealtime insulin): inject 6 units under the skin 3 times a day with meals. If you skip a meal, skip that dose.
+
+OTHER MEDICINES
+- Metformin (for diabetes): take 500 mg by mouth 2 times a day with food.
+- Lisinopril (for blood pressure): take 5 mg by mouth once a day.
+
+CHECKING YOUR BLOOD SUGAR
+- Prick your finger to check your blood sugar 4 times a day: before each meal and at bedtime.
+- If your blood sugar is over 250 mg/dL, test your pee for ketones.
+- Write down all your numbers. Bring them to every appointment.
+
+WHEN YOU ARE SICK
+- Do not skip your long-acting insulin, even if you are not eating.
+- Drink plenty of sugar-free fluids.
+- Check your blood sugar every 4 hours.
+
+YOUR APPOINTMENTS
+- Go to your diabetes class in 3 days.
+- See your diabetes doctor (endocrinology) in 7 days.
+- See your primary care doctor in 2 weeks.
+- Get a lab test (HbA1c) in 3 months.
+
+Call the diabetes team right away if you have:
+- Vomiting that does not stop
+- Blood sugar over 300 mg/dL two times in a row
+- Ketones in your pee
+- Blood sugar under 70 mg/dL that does not come up after you eat or drink something with sugar
+
+Call 911 if you become confused or very sleepy.
