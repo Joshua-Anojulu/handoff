@@ -16,10 +16,9 @@ Without an identity distinct from the value, a changed dose looks like one
 omission plus one fabrication, and the most dangerous failure mode disappears
 into the least dangerous counting.
 
-The field sets follow the spec's four families. Two refinements: `dose_max`
-exists because "1 to 2 tablets" collapsed to "2 tablets" doubles the floor, and
-`duration_note` exists because "until the bottle is finished" is an antibiotic
-instruction that no integer represents.
+Two fields need a word. `dose_max` exists because "1 to 2 tablets" collapsed to
+"2 tablets" doubles the floor, and `duration_note` exists because "until the
+bottle is finished" is an antibiotic instruction that no integer represents.
 """
 from __future__ import annotations
 

@@ -120,7 +120,7 @@ _FREQ_RULES: list[tuple[str, object]] = [
     (r"\bonce\s+(?:a|per|each)\s+day\b|\bonce\s+daily\b|\bone\s+time\s+(?:a|per|each)\s+day\b"
      r"|\bevery\s+day\b|\bq\.?d\.?\b|\bdaily\b|\beach\s+morning\b|\bevery\s+morning\b", "once daily"),
     (r"\bat\s+bedtime\b|\bbefore\s+bed\b|\bq\.?h\.?s\.?\b|\bnightly\b|\bevery\s+night\b", "at bedtime"),
-    (rf"\bonce\s+(?:a|per|each)\s+week\b|\bweekly\b|\bevery\s+week\b", "weekly"),
+    (r"\bonce\s+(?:a|per|each)\s+week\b|\bweekly\b|\bevery\s+week\b", "weekly"),
     (rf"\bevery\s+({NUM})\s+days?\b", lambda m: f"every {_fmt(m.group(1))} days"),
     (rf"\bevery\s+({NUM})\s+weeks?\b", lambda m: f"every {_fmt(m.group(1))} weeks"),
 ]
@@ -619,7 +619,6 @@ _FOLLOWUP_CUE = re.compile(
     r"|\bis\s+(?:required|indicated|needed|due|scheduled)\s+in\b", re.I)
 
 
-
 @lru_cache(maxsize=8192)
 def _roles(segment: str) -> tuple[str, ...]:
     return tuple(_drop_covered(matching_keys(FOLLOWUP_ROLES, segment), ROLE_SUBSUMES))
@@ -761,10 +760,6 @@ def _action(segment: str) -> str:
 
 def _drop_subsumed(found: list[str]) -> list[str]:
     return _drop_covered(found, SYMPTOM_SUBSUMES)
-
-
-def _symptoms(segment: str) -> list[str]:
-    return _drop_subsumed(matching_keys(SYMPTOMS, segment))
 
 
 @lru_cache(maxsize=8192)

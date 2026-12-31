@@ -40,10 +40,6 @@ class Round:
     readability: Readability
     constraints_given: list[str] = field(default_factory=list)
 
-    @property
-    def meets_grade(self) -> bool:
-        return self.readability.grade <= TARGET_GRADE
-
     def as_dict(self) -> dict:
         return {"round": self.index, "text": self.text,
                 "facts": self.facts.as_dict(), "diff": self.result.as_dict(),

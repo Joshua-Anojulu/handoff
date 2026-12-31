@@ -79,17 +79,15 @@ DISCHARGE_DRUGS = frozenset({
     "insulin degludec", "insulin glulisine", "nph insulin", "regular insulin",
     "metoprolol succinate", "metoprolol tartrate",
     "fluticasone-salmeterol", "fluticasone salmeterol",
-    "amoxicillin-clavulanate", "amoxicillin clavulanate",
-    "trimethoprim-sulfamethoxazole", "polyethylene glycol", "ferrous sulfate",
+    "amoxicillin clavulanate", "polyethylene glycol", "ferrous sulfate",
     "potassium chloride", "calcium carbonate", "folic acid", "vitamin d",
     "prenatal vitamin", "magnesium oxide",
     "levothyroxine", "prednisone", "methylprednisolone", "albuterol",
     "fluticasone", "montelukast", "pantoprazole", "omeprazole",
     "famotidine", "ondansetron", "promethazine", "docusate", "senna",
-    "polyethylene glycol", "bisacodyl", "enoxaparin", "apixaban",
+    "bisacodyl", "enoxaparin", "apixaban",
     "rivaroxaban", "warfarin", "clopidogrel", "atorvastatin", "simvastatin",
-    "sertraline", "escitalopram", "trazodone", "melatonin", "ferrous sulfate",
-    "potassium chloride", "vitamin d", "calcium carbonate", "folic acid",
+    "sertraline", "escitalopram", "trazodone", "melatonin",
 })
 
 DRUGS = FDA_DRUGS | DISCHARGE_DRUGS

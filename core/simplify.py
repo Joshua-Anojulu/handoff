@@ -16,7 +16,7 @@ first draft. If it did, the measurement would be circular: a rewrite generated
 from a list of facts cannot lose a fact on that list, and the fidelity score
 would be measuring the renderer rather than the rewrite. The fact set reaches a
 simplifier only on a repair round, and only as the specific discrepancies the
-verifier found, which is what the spec's repair step asks for.
+verifier found.
 """
 from __future__ import annotations
 
@@ -221,11 +221,9 @@ class GlossarySimplifier:
 
         Lines of the original whose facts the verifier reported missing are
         appended verbatim under a heading. It is a blunt fix, and it is honest
-        about being one: the loop converges, the facts come back, and the
-        readability score pays for it. The README reports that cost rather than
-        hiding it, because a repair strategy that trades reading level for
-        fidelity is a real engineering choice and the numbers should show which
-        way it went.
+        about being one: the loop converges, the facts come back, and plainness
+        pays for it, because the hospital's words come back with them. The
+        README says how much.
         """
         subjects = set()
         for message in constraints:
@@ -423,13 +421,11 @@ class LossySimplifier:
     def __init__(self, mutation: str = "halve_dose") -> None:
         self.mutation = mutation
         self._base = GlossarySimplifier()
-        self._rounds = 0
 
     def simplify(self, text: str, target_grade: float = 6.0,
                  constraints: list[str] | None = None) -> str:
         from .mutate import mutations_for
         rewrite = self._base.simplify(text, target_grade, constraints)
-        self._rounds += 1
         if constraints:
             # The repair round is where it behaves: told what it broke, it stops
             # breaking it.

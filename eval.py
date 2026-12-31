@@ -64,11 +64,6 @@ def share(part: int, whole: int) -> str:
 # ---------------------------------------------------------------------------
 # slips the checker did not choose
 
-# What the checker missed on the first eight notes was used to improve it. The
-# results on the other seven stayed unread until that was finished.
-TUNED_ON = 8
-
-
 def score_slips(notes: Texts, texts: Texts) -> dict:
     """Make every slip that fits in `texts`, one at a time, and count how many
     the checker notices when it compares each with its original note.
@@ -97,6 +92,8 @@ def score_slips(notes: Texts, texts: Texts) -> dict:
 def study_slips(notes: Texts) -> dict:
     now = {"notes": score_slips(notes, notes), "rewrites": score_slips(notes, load(REWRITES)),
            "letters": score_slips(notes, load(LETTERS))}
+    # What the checker missed on the first eight notes was used to improve it.
+    # The results on the other seven stayed unread until that was finished.
     first, held_out, letters = (json.loads((RESULTS / f"{name}.json").read_text())
                                 for name in ("first_run", "held_out_run", "letters_run"))
 
@@ -150,7 +147,7 @@ def study_sensitivity(notes: Texts) -> dict:
             found[mutation.name] += hit
             extra[mutation.name] += len(others)
             if not hit:
-                problems.append(f"  {name}: {mutation.detail}: not found")
+                problems.append(f"  {name}: {mutation.detail}: no {mutation.expectation.describe()}")
             problems += [f"  {name}: {mutation.detail}: also {item.message()}" for item in others]
 
     title("ERRORS PLANTED WHERE THE CHECKER LOOKS")
