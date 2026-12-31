@@ -19,8 +19,9 @@ number that says so.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from .extract import stated_in
 from .lines import Amount, Finder, Line, amounts_in, words_in
 from .schema import CRITICAL_VALUE_INDEX, VALUE_LABELS, Fact, FactSet
 from .vocab import ACTION_SEVERITY
@@ -233,6 +234,9 @@ def diff(original: FactSet, rewrite: FactSet) -> DiffResult:
                             note=fact.span, was_span=fact.span))
             continue
         for item in compare_facts(fact, after[key]):
+            item = replace(
+                item, was_span=stated_in(original, key, item.field, item.was) or item.was_span,
+                now_span=stated_in(rewrite, key, item.field, item.now) or item.now_span)
             (result.softenings if item.kind == "softening"
              else result.corruptions).append(item)
 

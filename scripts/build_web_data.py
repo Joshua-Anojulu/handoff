@@ -50,7 +50,7 @@ BUTTONS = {
     'a "not"': "Lose a \u201cnot\u201d",
     "how urgent": "Less urgent",
     "which medicine": "Swap a medicine",
-    "how often": "Less or more often",
+    "how often": "Change how often",
     "who to see": "Wrong clinic",
     "a whole sentence": "Drop a line",
 }

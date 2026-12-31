@@ -15,11 +15,12 @@ The studies, in the order that matters:
 `extraction`   compares what the checker reads with labels made by somebody
                who had not seen it.
 `loop`         runs rewrite, check and repair over all notes.
-`threshold`    shows why a word counts as rare.
+`reading`      measures how hard the texts are, and shows when a word is rare.
 
-`--simplifier` chooses who rewrites in the loop: `glossary` (a substitution
-table), `lossy` (the same with one planted error), `recorded` (fifteen rewrites
-from data/rewrites) or `claude` (the API, needs a key and costs money).
+`--simplifier` chooses who rewrites in the loop: `lossy` (a substitution table
+that makes one mistake in every first draft), `glossary` (the same without the
+mistake), `recorded` (fifteen rewrites from data/rewrites) or `claude` (the API,
+needs a key and costs money).
 """
 from __future__ import annotations
 
@@ -34,9 +35,9 @@ from core.diff import DiffResult, aggregate, diff
 from core.extract import assign_ordinals, extract
 from core.loop import LoopResult, run
 from core.mutate import MUTATION_NAMES, mutations_for
-from core.readability import HAVE_WORDFREQ, threshold_report
+from core.readability import HAVE_WORDFREQ, assess, threshold_report
 from core.schema import FactSet
-from core.simplify import DEFAULT_MODEL, SIMPLIFIERS, RecordedSimplifier
+from core.simplify import DEFAULT_MODEL, SIMPLIFIERS, GlossarySimplifier, RecordedSimplifier
 from core.slips import KIND_NAMES, slips
 from core.text import note_id, strip_metadata
 
@@ -117,7 +118,7 @@ def study_slips(notes: Texts) -> dict:
         f"{r['complaints_without_a_slip']:>14}" for r in now.values()))
 
     print("\nHow it got there (kept in data/results):")
-    print(f"{'':<46}{'noticed':>16}{'false alarms':>14}")
+    print(f"{'':<40}{'noticed':>22}{'false alarms':>14}")
     for label, row in (
             ("notes, before anything was fixed", first["notes"]["all"]),
             ("notes held out while fixing", held_out["notes"]["held_out"]),
@@ -125,7 +126,8 @@ def study_slips(notes: Texts) -> dict:
             ("rewrites used for fixing", held_out["rewrites"]["tuned_on"]),
             ("rewrites held out while fixing", held_out["rewrites"]["held_out"]),
             ("letters, written after it was finished", letters["letters"])):
-        print(f"{label:<46}{share(row['noticed'], row['slips']):>16}"
+        print(f"{label:<40}{row['noticed']:>8} of {row['slips']}"
+              f"{share(row['noticed'], row['slips']):>7}"
               f"{row['complaints_without_a_slip']:>9} of {row['instructions']}")
     print("\nToday's checker was improved on all fifteen rewrites, so no false alarm on them")
     print("proves nothing. The held-out rows and the letters say what to expect on new words.")
@@ -289,6 +291,26 @@ _REMARKS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# how hard a text is
+
+def study_reading(notes: Texts) -> dict:
+    versions = {"hospital": [text for _, text in notes],
+                "words swapped from a table": [GlossarySimplifier().simplify(text)
+                                               for _, text in notes],
+                "free rewrite": [text for _, text in load(REWRITES)]}
+    title("HOW HARD THE TEXTS ARE")
+    print(f"{'':<30}{'school grade':>14}{'rare words left unexplained':>30}")
+    out = {}
+    for name, texts in versions.items():
+        read = [assess(text) for text in texts]
+        out[name] = {"grade": round(sum(r.grade for r in read) / len(read), 2),
+                     "rare": sum(r.unexplained_count for r in read)}
+        print(f"{name:<30}{out[name]['grade']:>14}{out[name]['rare']:>30}")
+    print("\n" + threshold_report())
+    return out
+
+
 def save_rewrites(outcomes: list[LoopResult], folder: Path, writer: str) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for outcome in outcomes:
@@ -303,14 +325,14 @@ def save_rewrites(outcomes: list[LoopResult], folder: Path, writer: str) -> None
 
 # ---------------------------------------------------------------------------
 
-STUDIES = ("slips", "sensitivity", "extraction", "loop", "threshold")
+STUDIES = ("slips", "sensitivity", "extraction", "loop", "reading")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--study", choices=("all", *STUDIES), default="all")
-    parser.add_argument("--simplifier", choices=tuple(SIMPLIFIERS), default="glossary")
+    parser.add_argument("--simplifier", choices=tuple(SIMPLIFIERS), default="lossy")
     parser.add_argument("--rewrites", type=Path, default=REWRITES,
                         help="folder for --simplifier recorded (default: data/rewrites)")
     parser.add_argument("--save-rewrites", type=Path, metavar="FOLDER",
@@ -357,9 +379,8 @@ def main(argv: list[str] | None = None) -> int:
         out["loop"], outcomes = study_loop(notes, simplifier, args.target_grade, args.max_rounds)
         if args.save_rewrites:
             save_rewrites(outcomes, args.save_rewrites, simplifier.name)
-    if "threshold" in chosen:
-        title("WHEN A WORD COUNTS AS RARE")
-        print(threshold_report())
+    if "reading" in chosen:
+        out["reading"] = study_reading(notes)
 
     if args.json:
         args.json.write_text(json.dumps(out, indent=2), encoding="utf-8")

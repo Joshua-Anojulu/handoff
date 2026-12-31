@@ -971,6 +971,14 @@ def _sources(text: str, facts: FactSet) -> dict[str, set[tuple]]:
     return out
 
 
+def stated_in(facts: FactSet, key: tuple, field: str, value: object) -> str:
+    """The sentence that gives this value, when it is not the fact's own one:
+    "Do not exceed 6 tablets", next to the medicine it is about."""
+    read = {"daily ceiling": _max_per_day, "hold rule": _hold_rule}.get(field)
+    return next((sentence for sentence, keys in facts.sources.items()
+                 if read and value and key in keys and read(sentence) == value), "")
+
+
 def _belongs_to_medicine(segment: str) -> bool:
     return bool(_max_per_day(segment) or _hold_rule(segment)
                 or extract_duration(segment)[1] == "until finished"
