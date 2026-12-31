@@ -289,10 +289,14 @@ class IncompleteRewrite(RuntimeError):
 class ClaudeSimplifier:
     """Anthropic API simplifier.
 
+    This class has never been run. It needs a key, nothing in the test suite
+    or the offline evaluation reaches it, and no number in the README comes
+    from it. Everything below is a decision, not a measurement.
+
     The key is read from ANTHROPIC_API_KEY and never written to disk, logged,
     or included in any output file. Without a key this class raises on
     construction, which is why every test and the whole offline evaluation path
-    uses GlossarySimplifier or a recorded fixture instead.
+    uses GlossarySimplifier instead.
 
     Two settings that look like tuning and are actually correctness:
 
@@ -369,10 +373,11 @@ def rewrite_text(response) -> str:
 class RecordedSimplifier:
     """Replays saved model output so the model-backed path is testable offline.
 
-    Fixtures live in tests/fixtures/ and were produced by ClaudeSimplifier. They
-    are kept so that `pytest` needs no key and no network, and so the loop's
-    behaviour on genuinely model-written text is covered by tests rather than
-    only by the substitution baseline.
+    Nothing records fixtures yet, because ClaudeSimplifier has never been run,
+    so no caller in this repository uses this class. It is here for the run
+    that produces the first fixtures: `pytest` must keep working without a key
+    or a network, and the way to test the loop on genuinely model-written text
+    without either is to replay it.
     """
 
     name = "recorded"
