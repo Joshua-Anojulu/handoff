@@ -310,9 +310,15 @@ def _claimed(own: FactSet, there: Finder, other: FactSet, back: Finder) -> set[s
     for line in own.lines:
         if (place := there.find(line)).line:
             partners.setdefault(place.line.text, set()).add(line.text)
-    return {place.line.text for line in other.lines
-            if not line.heading and (place := back.find(line)).line
-            and partners.get(line.text, set()) <= {place.line.text}}
+    out = set()
+    for line in other.lines:
+        place = back.find(line)
+        if place.line and not line.heading and partners.get(line.text, set()) <= {place.line.text}:
+            # One sentence may have become two: "use your home oxygen all the
+            # time. Set it at 2 litres per minute."
+            out |= {part.text for part in place.group if part is place.line
+                    or part.words and 2 * len(part.words & line.words) >= len(part.words)}
+    return out
 
 
 def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
