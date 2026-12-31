@@ -123,8 +123,9 @@ _FREQ_RULES: list[tuple[str, object]] = [
 ]
 
 _PRN_RE = re.compile(
-    r"\bas\s+needed\b|\bif\s+needed\b|\bwhen\s+needed\b|\bp\.?r\.?n\.?\b"
-    r"|\bif\s+you\s+need\s+(?:it|them)\b|\bonly\s+if\b|\bas\s+required\b"
+    # Not "scheduled, not PRN", which says the opposite.
+    r"(?<!\bnot\s)(?:\bas\s+needed\b|\bif\s+needed\b|\bwhen\s+needed\b|\bp\.?r\.?n\.?\b"
+    r"|\bif\s+you\s+need\s+(?:it|them)\b|\bonly\s+if\b|\bas\s+required\b)"
     # "Take 17 g once a day if you are constipated" is "as needed" too, but
     # "even if you are not eating" is the opposite.
     r"|(?<!\beven\s)\bif\s+you\s+(?:are|have|feel|still\s+have|get)\b", re.I)
@@ -389,7 +390,12 @@ def _drug_windows(segment: str) -> tuple[tuple[str, str], ...]:
     next, so "take 500 mg of acetaminophen" and "acetaminophen 500 mg" both
     find their dose.
     """
-    matches = list(_DRUG_RE.finditer(segment))
+    matches = []
+    for match in _DRUG_RE.finditer(segment):
+        # "Insulin lispro (your mealtime insulin)" names one drug, not two.
+        if not any(earlier.group(1).lower().startswith(match.group(1).lower() + " ")
+                   for earlier in matches):
+            matches.append(match)
     out = []
     for index, match in enumerate(matches):
         start = matches[index - 1].end() if index else 0
@@ -439,8 +445,11 @@ def _max_per_day(segment: str) -> str:
 _HOLD_RULES: list[tuple[str, str]] = [
     (r"even\s+if\s+you\s+(?:are\s+not|do\s+not|don'?t|aren'?t)\s+eat",
      "take even if not eating"),
-    (r"even\s+if\s+you\s+(?:feel\s+better|are\s+better)", "take even if feeling better"),
+    (r"even\s+(?:if|when|once)\s+(?:you\s+(?:feel|are)\s+(?:better|well|fine)|symptoms\s+resolve)",
+     "take even if feeling better"),
     (r"(?:omit|skip|hold)\s+(?:the\s+|this\s+|your\s+)?dose\s+if\s+you\s+skip",
+     "omit if the meal is skipped"),
+    (r"if\s+you\s+(?:skip|miss)\s+(?:a|the|your|that)\s+meal,?\s+(?:skip|omit|do\s+not\s+take)",
      "omit if the meal is skipped"),
     (r"(?:omit|skip|hold)\s+(?:the\s+|this\s+|your\s+)?dose\s+if", "omit if"),
     (r"take\s+with\s+(?:a\s+meal|food)|with\s+(?:food|meals?)\b", "take with food"),
@@ -583,11 +592,6 @@ _FOLLOWUP_CUE = re.compile(
     # only the clinical form here a scheduled chest x-ray disappeared.
     r"|\bis\s+(?:required|indicated|needed|due|scheduled)\s+in\b", re.I)
 
-# "Contact your primary care physician within 1 week" is an appointment even
-# though it names none of the cues above. A contact verb plus a named role plus
-# a time window is enough, and all three are required so that "call the office
-# if you have a fever" stays a red flag.
-_CONTACT_CUE = re.compile(r"\b(?:contact|call|phone|telephone)\b", re.I)
 
 
 @lru_cache(maxsize=8192)
@@ -620,11 +624,11 @@ def extract_follow_ups(text: str) -> list[FollowUp]:
             # colon. It was producing an undated appointment with an unnamed
             # clinic in every note that uses that heading style.
             continue
-        if _FOLLOWUP_CUE.search(segment):
-            pass
-        elif _CONTACT_CUE.search(segment) and roles and window is not None:
-            pass
-        else:
+        # "Contact your primary care physician within 1 week" and "you need
+        # another chest x-ray in 6 weeks" name none of the cues. Somebody to see
+        # plus a time to see them is enough, and both are required, so that
+        # "call the office if you have a fever" stays a warning sign.
+        if not (_FOLLOWUP_CUE.search(segment) or roles and window is not None):
             continue
         if not roles:
             # A named clinician with no role word lands in one generic bucket,
@@ -840,7 +844,7 @@ _CONDITION_RULES: list[tuple[str, str]] = [
     (rf"while\s+(?:you\s+are\s+)?(?:still\s+)?(?:tak|us)\w*\s+(?:the\s+|your\s+|any\s+)?"
      rf"({_DRUG_ALTERNATION}|opioids?|narcotics?|pain\s+medicine|sedating\s+medication)",
      "while taking {0}"),
-    (r"\bunassisted\b", "unassisted"),
+    (r"\bunassisted\b|\bwithout\s+(?:any\s+)?help\b|\bon\s+your\s+own\b", "unassisted"),
     (r"\bunsupervised\b", "unsupervised"),
     (r"until\s+you\s+(?:are\s+symptom[\s-]free|have\s+no\s+(?:more\s+)?symptoms)",
      "until symptom free"),

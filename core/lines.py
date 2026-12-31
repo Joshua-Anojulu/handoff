@@ -78,7 +78,7 @@ class Line:
         """What the sentence is recognised by: words, numbers, its medicine."""
         marks = {("word", word) for word in self.words}
         marks |= {("amount", a.value, a.unit) for a in self.amounts}
-        marks |= {("drug", name) for name in self.drugs}
+        marks |= {(kind, name) for name in self.drugs for kind in ("drug", "about")}
         marks |= {("fact", key) for key in self.facts}
         if self.about and not self.drugs:
             marks.add(("about", self.about))      # "do not exceed 6 tablets"
@@ -154,6 +154,9 @@ sex sexual
 color colour
 tobacco smoke smoking cigarette nicotine
 exercise sport sports
+number value
+upset dyspepsia
+further another
 low lower decrease decreased less taper
 look appearance
 slow slowly gradual gradually graded
@@ -178,7 +181,7 @@ very too even still again once more most much many lot how what which who whom
 whose per via include includes including develop develops experience feel feels
 feeling give gives use using used put puts keep keeps kept make makes continue
 right away immediately now new one go goes going time times maintain contain
-containing amount amounts intake increasing despite long day days week weeks
+containing amount amounts intake increasing despite long pass day days week weeks
 hour hours month months minute minutes daily weekly hourly mg mcg meq ml g f c
 gram grams liter liters litre litres pound pounds unit units puff puffs next
 tomorrow
@@ -339,9 +342,13 @@ def _amounts(text: str) -> tuple[Amount, ...]:
 # A statement starts with what it is about ("The strips will come off"), an
 # order starts with a verb or a "no". A statement still counts when it allows
 # or demands something, or carries a number.
-_STATEMENT = re.compile(r"(?:an?|the|this|these|those|it|they|that|your|you|we|both|there)\b", re.I)
-_HAPPENED = re.compile(r"\b(?:was|were|has\s+been|have\s+been)\s+\w+ed\b|\b(?:admitted|achieved)\b"
-                       r"|^(?:diagnosis|procedure|treated|what\s+(?:you\s+have|happened))\b", re.I)
+_STATEMENT = re.compile(r"(?:an?|the|this|these|those|it|they|that|your|you|we|both|there)\b"
+                        r"|(?!you\b)\w+\s+(?:can|may|will)\b", re.I)
+_REASON = re.compile(r"\w+\s+(?:reduces?|lowers?|increases?|raises?|keeps?|causes?|impairs?|helps?)\b", re.I)
+_HAPPENED = re.compile(r"(?!no\b|do\b|avoid\b)(?:[\w-]+\s+){1,6}(?:is|are|was|were|has\s+been|have\s+been)\s+\w+ed\b"
+                       r"|.*\b(?:admitted|achieved|grew|showed)\b"
+                       r"|(?:diagnosis|procedure|treated|what\s+(?:you\s+have|happened))\b"
+                       r"|.*\sprescribed\.?$", re.I)
 _ASKS = re.compile(r"\b(?:should|must|need\s+to|permitted|allowed)\b|\byou\s+(?:may|can)\b", re.I)
 
 
@@ -359,7 +366,7 @@ def _read(sentence: str) -> dict:
         outside = outside[:a] + " " + outside[b:]
     amounts = _amounts(sentence)
     asks = bool(_ASKS.search(sentence))
-    states = _STATEMENT.match(sentence) and not amounts
+    states = (_STATEMENT.match(sentence) or _REASON.match(sentence)) and not amounts
     return dict(
         words=frozenset(_word_list(plain)), amounts=amounts,
         drugs=frozenset(name for name, _ in _drug_windows(sentence)),
@@ -369,7 +376,7 @@ def _read(sentence: str) -> dict:
         nots=frozenset(words[0] for words in scopes if words),
         under=frozenset(word for words in scopes for word in words),
         free=frozenset(_word_list(outside)),
-        tells=asks or not (states or _HAPPENED.search(sentence)))
+        tells=asks or not (states or _HAPPENED.match(sentence)))
 
 
 def _stems(*words: str) -> frozenset[str]:
@@ -438,6 +445,10 @@ class Place:
     marks: frozenset[tuple] = frozenset()
     group: tuple[Line, ...] = ()
 
+    def names(self, drug: str) -> bool:
+        """"Insulin" is named where insulin glargine is."""
+        return any(name == drug or name.startswith(drug + " ") for name in self.drugs)
+
     def has(self, amounts) -> bool:
         return all(any(a.agrees(b) for b in self.amounts) for a in amounts)
 
@@ -446,13 +457,17 @@ class Place:
         said without a "not" next to `line` itself."""
         only = line.nots - line.free - around - _VAGUE
         out = sorted(word for word in only
-                     if any(word in g.free - g.under for g in self.group))
+                     if any(g.tells and word in g.free - g.under for g in self.group))
         # In other words, and with no "not" at all: "put powder on the cut" for
         # "do not apply powder to the incision". Except where the "not" is about
         # stopping, because "do not skip it" and "keep taking it" are the same.
         if not out and not self.line.nots and not line.nots & _ENDING:
             out = sorted((line.under & self.line.free) - _VAGUE)[:1]
         return out
+
+
+# How much each kind of mark says about which sentence this is.
+_WEIGHT = {"word": 1, "amount": 1, "drug": 1, "about": 1, "fact": 1}
 
 
 class Finder:
@@ -478,9 +493,10 @@ class Finder:
         by. The rarer a word is in its own text, the more it says."""
         if line.text in self.found:
             return self.found[line.text]
-        weight = {mark: (2 if mark[0] == "drug" else 1) / max(self.count[mark], 1)
-                  for mark in line.marks}
-        enough = ENOUGH * sum(weight.values())
+        weight = {mark: _WEIGHT[mark[0]] / max(self.count[mark], 1) for mark in line.marks}
+        # A fact both readings know is a bonus. One the first reading missed
+        # over there is no reason to doubt the line.
+        enough = ENOUGH * sum(w for mark, w in weight.items() if mark[0] != "fact")
         best, rank = Place(), (0.0, 0)
         for place in self.places:
             whole = sum(weight[mark] for mark in weight.keys() & place.marks)
@@ -488,7 +504,7 @@ class Finder:
                 continue
             both = weight.keys() & place.line.marks
             same_not = bool(line.nots) == bool(place.line.nots)
-            if len(both) == 1 and len(place.line.marks) > 3:
+            if len(both) == 1 and min(both)[0] == "word" and len(place.line.marks) > 3:
                 continue      # "Use your legs" is not any line with a leg in it
             if not line.nots and line.words and line.words <= place.line.under:
                 continue      # "then remove it" is not "do not remove it"

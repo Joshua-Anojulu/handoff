@@ -320,7 +320,7 @@ def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
                     continue      # "each day" added to advice that named no pace
                 if not place.has([amount]):
                     note(ours.text, "number", **{side: str(amount)}, **spans)
-            for name in sorted(line.drugs - place.drugs):
+            for name in sorted(n for n in line.drugs if not place.names(n)):
                 note(ours.text, "name", **{side: name}, **spans)
             for which, said in line.clinics:
                 if which not in place.clinics and not words_in(said) <= place.words:
