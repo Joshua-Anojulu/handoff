@@ -4,13 +4,13 @@ Hospitals send people home with instructions that were written for other medical
 
 ![A web page with two sheets of paper. On the left sheet, the hospital's note says insulin glargine 18 units. On the right sheet, the plain version says 36 units. Between them stands a remark, tied to both sentences by a red line: the dose for insulin glargine changed from 18 to 36. Then a missing insulin line and the typed sentence "Skip it on weekends" are marked too.](docs/handoff.gif)
 
-The lines tie each remark to the words it is about. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", typed over the sentence that said to take it every night.
+Each remark is tied to the words it is about. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", typed over the sentence that said to take it every night.
 
-**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: a number, a "not", a medicine, a whole line. The checker notices 1,115 of them, 97%. When I first ran this test it was 79%, while my older test said 204 out of 204. [What was wrong with the older one](#the-test-that-could-not-fail).
+**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: a number, a "not", a medicine, a whole line. The checker notices 1,115 of them, 97%. When I first ran this test it was 79%, while my older test, which couldn't fail, [said 204 out of 204](#the-test-that-could-not-fail).
 
-**Where it fails.** It goes by words, so it trips over words it doesn't know. In seven letters that say the same thing in deliberately different words, it complained 82 times about lines that were fine.
+**Where it fails.** I had improved it on these very notes, though, and it goes by words it knows. On seven plain versions that I had kept aside it noticed 90% and complained about 37 lines that were fine. In seven letters that say the same in very different words, it complained 82 times for nothing.
 
-**What it is not.** A prototype, not medical advice. No clinician has looked at it, so don't use it on a real discharge note. All fifteen patients are invented. The part that asks Claude for a rewrite is written and tested, but **it has never been run against the real API**, so nothing here says how well a model does the rewriting.
+**What it is not.** A prototype, not medical advice. No clinician has looked at it, so don't use it on a real discharge note. All fifteen patients are invented. The plain versions here were written beforehand. The part that asks Claude for a new one has only talked to a stand-in so far, **never to the real thing**, so nothing here says how good its versions would be.
 
 ## Try it
 
@@ -19,7 +19,7 @@ git clone https://github.com/Joshua-Anojulu/handoff && cd handoff
 python3 -m http.server 8000      # then open http://localhost:8000/web/
 ```
 
-There is nothing to install. Press a button to make a slip, or type your own into the right-hand sheet. "One it misses" shows slips that get past the checker. The first time you type, the page fetches Python for the browser (6 MB, from cdn.jsdelivr.net). From then on the checker runs there, and nothing you type leaves your computer.
+You need git and Python, and nothing else. Press a button to make a slip, or type your own into the right-hand sheet. "One it misses" shows slips that get past the checker. The first time you type, the page fetches Python for the browser (6 MB, from cdn.jsdelivr.net). From then on the checker runs there, and nothing you type leaves your computer.
 
 ---
 
@@ -36,7 +36,7 @@ What is wrong goes back to whoever wrote the rewrite, three rounds at most (`cor
 
 ## What came out
 
-`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`. Two numbers it doesn't print: the 204 of the older test, and the 76 that stood between two versions.
+`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`.
 
 ### The test that could not fail
 
@@ -56,7 +56,7 @@ I improved the checker on what it missed here, so today's numbers flatter it. Th
 | in hospital wording | 398 of 514 | **500 of 514** | 0 | 0 |
 | in plain English | 347 of 563 | **509 of 563** | 45 | **37** |
 
-On the eight plain versions I did work with, the false alarms went from 42 to 0. On these seven they only went from 45 to 37. The word lists had learnt eight texts, not English.
+On the eight plain versions I did work with, the false alarms went from 42 to 0. On these seven they only went from 45 to 37. The word lists had learnt eight texts, not English. After that I worked on these seven too. That is why the first table has no false alarm left in it today, and why this one says more.
 
 The seven letters in `data/letters` came last. They got 111 complaints about 147 instructions, none of them deserved. Four causes were real bugs. One "never" in a sentence, for example, made its medicine vanish. With those fixed it was 76. Later changes to the checker brought a few back, and today 82 are left. I expect a model that is told to keep the form of the note, as the prompt does, to land somewhere between the rewrites and the letters. I don't know where.
 
@@ -84,7 +84,7 @@ Two measures, because the grade only counts syllables and sentence length: for i
 
 ### Does sending it back help?
 
-With one dose halved on purpose in every first draft, all fifteen were caught in the first round and right in the second. That is less than it sounds. The stand-in for a model makes its mistake only in the first draft, so the second one is right by itself. It answers a complaint by copying the hospital's own line back in, which costs plainness (110 rare words are left instead of 86) and would not have mended the dose: left with the mistake, none of the fifteen came right. So this shows that the loop notices, asks again and keeps the better draft. It doesn't show that a model would listen.
+With one dose halved on purpose in every first draft, all fifteen were caught in the first round and right in the second. That only shows that the loop notices, asks again and keeps the better draft, not that a model would listen. The stand-in for a model makes its mistake in the first draft alone, so the second one is right by itself. It also copies the hospital's own line back in, which costs plainness: 110 rare words are left instead of 86.
 
 ## Run the measurements
 
