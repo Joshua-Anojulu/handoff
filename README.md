@@ -2,7 +2,7 @@
 
 Hospitals send people home with instructions that were written for other medical staff. Putting them into plain English is the easy part. Handoff does the hard part: it compares the plain version with the original and shows what got lost, changed or made up on the way.
 
-![A web page with two sheets of paper. On the left sheet, the hospital's note says insulin glargine 18 units. On the right sheet, the plain version says 36 units. Between them stands a remark, tied to both sentences by a red line: the dose for insulin glargine changed from 18 to 36. Then a missing insulin line and the typed sentence "Skip it on weekends" are marked in the same way.](docs/handoff.gif)
+![A web page with two sheets of paper. On the left sheet, the hospital's note says insulin glargine 18 units. On the right sheet, the plain version says 36 units. Between them stands a remark, tied to both sentences by a red line: the dose for insulin glargine changed from 18 to 36. Then a missing insulin line and the typed sentence "Skip it on weekends" are marked too.](docs/handoff.gif)
 
 The lines tie each remark to the words it is about. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", typed over the sentence that said to take it every night.
 
@@ -30,13 +30,13 @@ No language model takes part in the checking. If one model graded another, the s
 1. **By meaning** (`core/extract.py`). Regular expressions and word lists turn a text into facts of four kinds: medicines, appointments, warning signs and bans. A fact has a name and values, so a halved dose is one changed value of the same medicine, and not one medicine lost and another invented. "BID" and "twice a day" are the same value. "Every 6 hours" and "four times a day" are not, on purpose: one of them means an alarm at 2 am.
 2. **Line by line** (`core/lines.py`). This reading understands nothing. For each sentence it finds its place in the other text, the one that shares most of its words once clinical and plain words count as the same. Then it compares what has to survive any rewording: the numbers with their unit and their "over" or "under", the names of medicines and clinics, and the "not".
 
-One instruction in five fits none of the four kinds ("weigh yourself each morning"). Only the second reading looks after those. It also double-checks the first: an appointment, a warning sign or a ban that seems to be missing is reported only if its words aren't on the matching line either.
+One instruction in five fits none of the four kinds ("weigh yourself each morning"). Only the second reading looks after those. It also double-checks the first: an appointment, a warning sign or a ban that seems to be missing isn't reported if the matching line has its words, its numbers and, for a warning sign, the same thing to do.
 
 What is wrong goes back to whoever wrote the rewrite, three rounds at most (`core/loop.py`). The loop keeps its best draft and not its last, and a note that still isn't right is marked for a person.
 
 ## What came out
 
-`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`. The 204 of the older test it doesn't print.
+`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`. Two numbers it doesn't print: the 204 of the older test, and the 76 that stood between two versions.
 
 ### The test that could not fail
 
@@ -115,7 +115,7 @@ It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The test
 
 ## What it can't do
 
-- It knows medicines by name, from the FDA's 205 names and 77 on a list made by hand. Of the 34 medicines in these notes, 30 are only on the second list, so the score for swapped medicines flatters it. Swap two that neither list knows, tamsulosin for finasteride, and it says nothing.
+- It knows medicines by name, from the FDA's 205 names and 77 on a list made by hand. Of the 34 medicines it reads in these notes, 30 are only on the second list, so the score for swapped medicines flatters it. Swap two that neither list knows, tamsulosin for finasteride, and it says nothing.
 - It compares words and doesn't understand sense. "Take it every night in the morning" is fine with it.
 - Half a sentence can go. "Report any tendon pain immediately and discontinue the drug" may lose its second half without a complaint.
 - When two lines say nearly the same thing and one of them goes, it often finds the other one and says nothing. "Do not smoke" can disappear as long as "do not let anyone smoke near the oxygen" stays.
