@@ -189,7 +189,7 @@ let turn = {};                          // which example each button shows next
 // The same Python files that eval.py measures, run in the browser by Pyodide.
 
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.5/full/';
-const MODULES = ['vocab', 'glossary', 'schema', 'lines', 'extract', 'diff', 'page'];
+const MODULES = ['vocab', 'glossary', 'schema', 'lines', 'extract', 'names', 'diff', 'page'];
 let loading = null, ready = false;
 
 function checker() {
@@ -218,24 +218,25 @@ function checker() {
 
 // ------------------------------------------------------------------- drawing
 
-// Wraps the sentences the findings point at. Sentences never overlap, and each
-// is marked once, with the most serious thing said about it.
+// Wraps the sentences the findings point at. Sentences never overlap. Each is
+// marked once, for the most serious thing said about it, and knows all of them.
 function marked(text, side, edit) {
   const spans = [];
   for (const kind of ['corruption', 'omission', 'fabrication'])
     shown.findings.forEach((finding, index) => {
       for (const sentence of finding.kind === kind ? finding[side] : []) {
-        const at = find(text, sentence, spans, edit);
-        if (at >= 0) spans.push({a: at, b: at + sentence.length, kind, index});
+        const at = find(text, sentence, spans, edit), there = text.indexOf(sentence);
+        if (at >= 0) spans.push({a: at, b: at + sentence.length, kind, index, of: [index]});
+        else if (there >= 0) spans.find(s => there < s.b && there + sentence.length > s.a).of.push(index);
       }
     });
   spans.sort((x, y) => x.a - y.a);
   let out = '', last = 0;
   const plain = (a, b) => withEdit(text, a, b, edit);
-  for (const {a, b, kind, index} of spans) {
+  for (const {a, b, kind, index, of} of spans) {
     const inside = edit ? plain(a, b)
       : withValue(text.slice(a, b), shown.findings[index].values[side === 'was' ? 0 : 1]);
-    out += plain(last, a) + `<mark class="${kind}" data-of="${index}">${inside}</mark>`;
+    out += plain(last, a) + `<mark class="${kind}" data-of="${of.join(' ')}">${inside}</mark>`;
     last = b;
   }
   return out + plain(last, text.length);
@@ -325,10 +326,11 @@ function draw() {
 // Puts each remark next to the lines it is about and draws the threads to them.
 // They end in the margins of the two sheets, never on the text.
 function place() {
-  const threads = $('threads'), desk = $('desk').getBoundingClientRect();
+  const threads = $('threads'), desk = $('desk').getBoundingClientRect(), room = $('remarks').parentElement;
   threads.innerHTML = '';
-  $('remarks').parentElement.style.minHeight = '';
-  if (getComputedStyle(threads).display === 'none') return;
+  // The room for the remarks stays as it is until its new height is known. Without it the page would be shorter for a
+  // moment and could scroll in the middle of the measuring.
+  if (getComputedStyle(threads).display === 'none') { room.style.minHeight = ''; return; }
   const column = document.querySelector('.margin').getBoundingClientRect();
   const edges = [$('original').getBoundingClientRect().right + 8, $('backdrop').getBoundingClientRect().left - 9];
   const middle = el => {
@@ -336,7 +338,7 @@ function place() {
     return el.className === 'gap' ? line.bottom + 5 : line.top + line.height / 2;
   };
   const rows = [...$('remarks').children].map((li, order) => {
-    const at = sheet => [...document.querySelectorAll(`${sheet} mark[data-of="${li.dataset.of}"]`)].map(middle);
+    const at = sheet => [...document.querySelectorAll(`${sheet} mark[data-of~="${li.dataset.of}"]`)].map(middle);
     const left = at('#original'), right = at('#backdrop');
     const slip = document.querySelector('#backdrop .gap, #backdrop .hit');
     if (!right.length && order === 0 && slip) right.push(middle(slip));
@@ -360,7 +362,7 @@ function place() {
     for (const y of left) thread(card.left, edges[0], y);
     for (const y of right) thread(card.right, edges[1], y);
   }
-  $('remarks').parentElement.style.minHeight = floor + 'px';
+  room.style.minHeight = floor + 'px';
 }
 
 const FAMILIES = {medication: 'Medicines', follow_up: 'Appointments', red_flag: 'Warning signs', restriction: 'Bans'};

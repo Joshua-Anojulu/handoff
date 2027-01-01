@@ -155,6 +155,8 @@ class FactSet:
     # Empty for the labels in data/gold, which are facts without a text.
     lines: list = field(default_factory=list)
     sources: dict = field(default_factory=dict)
+    text: str = ""
+    also: tuple = ()            # medicines no list has, read here as if one had
 
     def facts(self) -> list[Fact]:
         out: list[Fact] = []

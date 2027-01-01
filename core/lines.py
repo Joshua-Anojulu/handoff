@@ -181,7 +181,7 @@ right away immediately now new one go goes going time times maintain contain
 containing amount amounts intake increasing despite long pass day days week weeks
 hour hours month months minute minutes daily weekly hourly mg mcg meq ml g f c
 gram grams liter liters litre litres pound pounds unit units puff puffs next
-tomorrow
+tomorrow avoid
 """.split())
 
 
@@ -250,7 +250,7 @@ _UNITS = (
     (r"tablets?|pills?|capsules?", "tablets", 1), (r"cups?", "cups", 1),
     (r"pounds?|lbs?", "pounds", 1), (r"kilograms?|kgs?", "kilograms", 1),
     (r"(?:°\s*|degrees\s+)?f|fahrenheit", "F", 1),
-    (r"(?:°\s*|degrees\s+)?c|celsius", "C", 1), (r"pads?", "pads", 1),
+    (r"(?:°\s*|degrees\s+)?c|celsius", "C", 1), (r"pads?", "pads", 1), (r"%|percent", "%", 1),
     (r"min(?:ute)?s?", "minutes", 1), (r"h(?:ou)?rs?|h", "hours", 1),
     (r"(?:more\s+)?days?", "days", 1), (r"weeks?", "days", 7),
     (r"months?", "days", 30), (r"years?", "days", 365),
@@ -354,8 +354,8 @@ _ASKS = re.compile(r"\b(?:should|must|need\s+to|permitted|allowed)\b|\byou\s+(?:
 
 
 @lru_cache(maxsize=16384)
-def _read(sentence: str) -> dict:
-    from .extract import _drug_windows, _said           # the shared vocabulary
+def _read(sentence: str, also: tuple[str, ...] = ()) -> dict:
+    from .extract import _drug_windows, _said, plain_amounts         # the shared vocabulary
     from .vocab import FOLLOWUP_ROLES, matching_keys
     # The glossary first, or "intractable" would gain a "not" when it becomes
     # "that will not stop".
@@ -365,12 +365,12 @@ def _read(sentence: str) -> dict:
     outside = plain
     for a, b in reversed(spans):
         outside = outside[:a] + " " + outside[b:]
-    amounts = _amounts(sentence)
+    amounts = _amounts(plain_amounts(sentence, also))
     asks = bool(_ASKS.search(sentence))
     states = (_STATEMENT.match(sentence) or _REASON.match(sentence)) and not amounts
     return dict(
         words=frozenset(_word_list(plain)), amounts=amounts,
-        drugs=frozenset(name for name, _ in _drug_windows(sentence)),
+        drugs=frozenset(name for name, _ in _drug_windows(sentence, also)),
         clinics=tuple((role, _said(FOLLOWUP_ROLES, role, sentence))
                       for role in matching_keys(FOLLOWUP_ROLES, sentence)
                       if role not in ("lab", "imaging")),
@@ -401,7 +401,7 @@ def amounts_in(text: str) -> tuple[Amount, ...]:
 _SECOND = re.compile(r"(?:,|;)?\s+(?=(?:and\s+)?then\b)|;\s+|,\s+(?=and\s+(?:do\s+)?not\b)", re.I)
 
 
-def read_lines(text: str) -> list[Line]:
+def read_lines(text: str, also: tuple[str, ...] = ()) -> list[Line]:
     from .extract import _BULLET, _action, carried_actions, segments_with_lines
     rows = text.splitlines()
     whole = segments_with_lines(text)
@@ -412,7 +412,7 @@ def read_lines(text: str) -> list[Line]:
              for part in _SECOND.split(sentence) if re.search(r"[A-Za-z]", part)]
     out, about, about_row = [], "", -1
     for i, (row, sentence, part, action) in enumerate(parts):
-        seen = _read(part)
+        seen = _read(part, also)
         if seen["drugs"]:
             about, about_row = min(seen["drugs"]), row
         near = [j for j in (i - 1, i + 1) if 0 <= j < len(parts) and parts[j][0] == row]
@@ -429,7 +429,7 @@ def read_lines(text: str) -> list[Line]:
         # A sign under "Call 911 for:" asks for a call, whatever its grammar.
         asks = bool(_action(sentence)) or bool(action) and bullet
         out.append(Line(part, sentence, **{
-            **seen, "tells": not heading and (asks or seen["tells"] and _read(sentence)["tells"])},
+            **seen, "tells": not heading and (asks or seen["tells"] and _read(sentence, also)["tells"])},
                         heading=heading, action=action, near=tuple(near),
                         about=about if about_row == row else ""))
     return out

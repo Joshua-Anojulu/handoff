@@ -6,9 +6,9 @@ Hospitals send people home with instructions that were written for other medical
 
 Each remark is tied to the words it is about. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", typed over the sentence that said to take it every night.
 
-**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: a number, a "not", a medicine, a whole line. The checker notices 1,115 of them, 97%. When I first ran this test it was 79%, while my older test, which couldn't fail, [said 204 out of 204](#the-test-that-could-not-fail).
+**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: a number, a "not", a medicine, a whole line. The checker notices 1,117 of them, 98%. When I first ran this test it was 79%, while my older test, which couldn't fail, [said 204 out of 204](#the-test-that-could-not-fail).
 
-**Where it fails.** I had improved it on these very notes, though, and it goes by words it knows. On seven plain versions that I had kept aside it noticed 90% and complained about 37 lines that were fine. In seven letters that say the same in very different words, it complained 82 times for nothing.
+**Where it fails.** I had improved it on these very notes, though, and it goes by words it knows. On seven plain versions that I had kept aside it noticed 90% and complained 37 times about lines that were fine. In seven letters that say the same in very different words, it complained 84 times for nothing.
 
 **What it is not.** A prototype, not medical advice. No clinician has looked at it, so don't use it on a real discharge note. All fifteen patients are invented. The plain versions here were written beforehand. The part that asks Claude for a new one has only talked to a stand-in so far, **never to the real thing**, so nothing here says how good its versions would be.
 
@@ -36,7 +36,7 @@ What is wrong goes back to whoever wrote the rewrite, three rounds at most (`cor
 
 ## What came out
 
-`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`.
+`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`. Two numbers it doesn't print: the 204 of my first test and the 76 further down.
 
 ### The test that could not fail
 
@@ -46,8 +46,8 @@ The new test doesn't ask the checker (`core/slips.py`). It looks at the text alo
 
 | | slips noticed, first run | today | false alarms, first run | today |
 |---|---|---|---|---|
-| notes in hospital wording | 897 of 1,140 | **1,115 of 1,140** | 0 | 0 |
-| the same in plain English | 819 of 1,242 | **1,197 of 1,242** | 87 | 0 |
+| notes in hospital wording | 897 of 1,140 | **1,117 of 1,140** | 0 | 0 |
+| the same in plain English | 819 of 1,242 | **1,199 of 1,242** | 87 | 0 |
 
 I improved the checker on what it missed here, so today's numbers flatter it. That is why I didn't look at the results of seven notes until I was done:
 
@@ -58,7 +58,7 @@ I improved the checker on what it missed here, so today's numbers flatter it. Th
 
 On the eight plain versions I did work with, the false alarms went from 42 to 0. On these seven they only went from 45 to 37. The word lists had learnt eight texts, not English. After that I worked on these seven too. That is why the first table has no false alarm left in it today, and why this one says more.
 
-The seven letters in `data/letters` came last. They got 111 complaints about 147 instructions, none of them deserved. Four causes were real bugs. One "never" in a sentence, for example, made its medicine vanish. With those fixed it was 76. Later changes to the checker brought a few back, and today 82 are left. I expect a model that is told to keep the form of the note, as the prompt does, to land somewhere between the rewrites and the letters. I don't know where.
+The seven letters in `data/letters` came last. They got 111 complaints about 147 instructions, none of them deserved. Four causes were real bugs. One "never" in a sentence, for example, made its medicine vanish. With those fixed it was 76. Later changes to the checker brought a few back, and today 84 are left. I expect a model that is told to keep the form of the note, as the prompt does, to land somewhere between the rewrites and the letters. I don't know where.
 
 What still gets past it is mostly half a sentence: "no lifting, pushing, or pulling" without the "pushing". The older test is still there and has to stay perfect. It is at 287 of 287 now that it tries every place instead of two of each kind in each note.
 
@@ -97,10 +97,11 @@ pip install -r requirements.txt
 python eval.py                       # the results above
 python eval.py --study slips         # one of them: slips, sensitivity, extraction, loop, reading
 python -m pytest                     # the tests, about as long
+pip install playwright               # for tests/browser, which are skipped without it
 python scripts/build_web_data.py     # the examples on the page
 ```
 
-GitHub runs the tests and the measurements on every push to `main`. The results on this page are tested too: if the code changes one in the tables above, the test fails until the page says so. `scripts/check_vocab.py` goes through the table that swaps words and makes sure that a symptom, an activity, a clinic or what to do about it is still read as the same thing, a mistake I had made three times by hand. A wrong schedule ("BID" as "once a day") gets past that script, but not past the tests.
+GitHub runs the tests and the measurements on every push to `main`, and opens the page in Chrome, types into it and looks at every request it makes (`tests/browser`). The results on this page are tested too: if the code changes one in the tables above, the test fails until the page says so. `scripts/check_vocab.py` goes through the table that swaps words and makes sure that the checker still reads the same out of it: the symptom, the activity, the clinic, what to do about it, and how and how often a medicine is taken. Four swaps are let through, and the script says why. I had got this wrong three times by hand, and the script found more: "p.r.n.", as needed, was read as rectal, because "p.r." is in it.
 
 **With a real model.** This needs a key and costs money, and I have not done it:
 
@@ -111,11 +112,12 @@ python eval.py --study loop --simplifier claude --save-rewrites my-run
 python eval.py --study loop --simplifier recorded --rewrites my-run     # the same again, offline
 ```
 
-It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The tests send these requests through Anthropic's own package to a stand-in server. Until that test existed, the package had refused every request before sending it, and nothing had noticed. An answer that hits the length limit is an error and never a score. An answer that ends early for another reason, such as a full context window, is still scored as if it were whole. The key is read from the environment and written nowhere.
+It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The tests send these requests through Anthropic's own package to a stand-in server. Until that test existed, the package had refused every request before sending it, and nothing had noticed. An answer that isn't finished, for whatever reason, is an error and never a score. The key is read from the environment and written nowhere.
 
 ## What it can't do
 
-- It knows medicines by name, from the FDA's 205 names and 77 on a list made by hand. Of the 34 medicines it reads in these notes, 30 are only on the second list, so the score for swapped medicines flatters it. Swap two that neither list knows, tamsulosin for finasteride, and it says nothing.
+- It knows medicines by name, from the FDA's 205 names, 77 on a list made by hand and 51 brands. Another word next to a dose, or in "do not take ...", counts as a medicine too, unless it is an everyday word or only says what kind of medicine it is, like "your water pill". Of the 34 medicines it reads in these notes, 30 are only on the list made by hand, so I also measured it without that list (`python eval.py --study slips --only-fda-names`): 1,110 of the 1,140 slips instead of 1,117, and still no false alarm. Which names mean the same it only knows from the lists. If a note says Flomax and the plain version "tamsulosin (Flomax)", it complains.
+- In "stop tamsulosin 2 days before surgery" alone, with no dose anywhere, the name may turn into another that no list has.
 - It compares words and doesn't understand sense. "Take it every night in the morning" is fine with it.
 - Half a sentence can go. "Report any tendon pain immediately and discontinue the drug" may lose its second half without a complaint.
 - When two lines say nearly the same thing and one of them goes, it often finds the other one and says nothing. "Do not smoke" can disappear as long as "do not let anyone smoke near the oxygen" stays.

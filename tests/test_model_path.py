@@ -104,8 +104,12 @@ def test_a_repair_shows_the_model_its_own_draft_and_the_complaint(api):
     assert "The dose for insulin glargine changed from 18 to 9." in complaint["content"]
 
 
+HALF = REWRITE[:len(REWRITE) // 2]
+
+
 @pytest.mark.parametrize("text,stop", [
-    ("Take one pill a day. Call us if", "max_tokens"), ("", "refusal"), ("", "end_turn")])
+    (HALF, "max_tokens"), (HALF, "model_context_window_exceeded"), (HALF, "pause_turn"),
+    (HALF, None), ("", "refusal"), ("", "end_turn")])
 def test_an_unfinished_answer_is_an_error_and_never_a_score(api, text, stop):
     api.answers = [(text, stop)]
     with pytest.raises(IncompleteRewrite):

@@ -275,6 +275,9 @@ def test_rewrite_text_skips_thinking_blocks():
 @pytest.mark.parametrize("response", [
     _Response("max_tokens", _Block("thinking")),
     _Response("max_tokens", _Block("text", "Take one pill a day. Call us if")),
+    _Response("model_context_window_exceeded", _Block("text", "Take one pill a day. Call us if")),
+    _Response("pause_turn", _Block("text", "Take one pill a day. Call us if")),
+    _Response(None, _Block("text", "Take one pill a day. Call us if")),
     _Response("refusal"),
     _Response("end_turn", _Block("thinking")),
 ])

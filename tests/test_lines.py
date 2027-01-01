@@ -7,6 +7,7 @@ import pytest
 
 from core.diff import diff
 from core.extract import extract
+from core.vocab import BRAND_TO_GENERIC
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -40,7 +40,7 @@ NUMBER_WORDS = {
     "ninety": 90, "half": 0.5, "a half": 0.5, "one half": 0.5,
 }
 _NUM_WORD_RE = "|".join(sorted(NUMBER_WORDS, key=len, reverse=True))
-NUM = rf"(?:\d+(?:\.\d+)?|{_NUM_WORD_RE})"
+NUM = rf"(?:\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+(?:\.\d+)?|{_NUM_WORD_RE})"       # 5, 0.4, 50,000, half
 
 
 def parse_number(token: str) -> float | None:
@@ -48,7 +48,7 @@ def parse_number(token: str) -> float | None:
     if not token:
         return None
     try:
-        return float(token)
+        return float(token.replace(",", ""))
     except ValueError:
         return NUMBER_WORDS.get(token)
 
@@ -340,22 +340,36 @@ def is_negated(segment: str) -> bool:
 _DRUG_ALTERNATION = "|".join(
     re.escape(name) for name in
     sorted(set(DRUGS) | set(BRAND_TO_GENERIC), key=len, reverse=True))
-_DRUG_RE = re.compile(rf"\b({_DRUG_ALTERNATION})\b", re.I)
 
+
+def _drugs(also: tuple[str, ...] = ()) -> str:
+    """Every medicine on the lists, and `also` these, which `names.py` found."""
+    return "|".join([*map(re.escape, sorted(also, key=len, reverse=True)), _DRUG_ALTERNATION])
+
+
+@lru_cache(maxsize=512)
+def _drug_re(also: tuple[str, ...] = ()) -> re.Pattern:
+    return re.compile(rf"\b({_drugs(also)})\b", re.I)
+
+
+# "In your left eye." A note says OS, OD or OU for it, and AS, AD or AU for the ears, right behind the drops.
+_INTO = r"\b(?:in|into|to)\s+(?:(?:the|your|each|both|either|left|right|affected|other)\s+){1,3}"
+_DROPS = r"\b(?:drops?|gtts?)\s+"
 _ROUTES = {
-    "oral": (r"\bby\s+mouth\b", r"\borally\b", r"\bp\.?o\.?\b", r"\bswallow"),
+    "oral": (r"(?<!nothing )\bby\s+mouth\b", r"\borally\b", r"(?<!n\.)\bp\.?o\.?\b", r"\bswallow"),
     "sublingual": (r"\bunder\s+(?:the|your)\s+tongue\b", r"\bsublingual",
                    r"\bs\.?l\.?\b"),
     "topical": (r"\btopical", r"\bon\s+(?:the|your)\s+skin\b", r"\brub\s+(?:it|this)\s+on\b",
                 r"\bapply\s+(?:a\s+)?(?:thin\s+)?(?:layer|amount)\b"),
     "subcutaneous": (r"\bsubcutaneous", r"\bsub[\s-]?q\b", r"\bunder\s+the\s+skin\b",
                      r"\binject"),
-    "intravenous": (r"\bintravenous", r"\bi\.?v\.?\b", r"\bthrough\s+(?:the|your)\s+iv\b"),
-    "ophthalmic": (r"\bin\s+(?:the|your|each)\s+eye", r"\bophthalmic", r"\beye\s+drops?\b"),
-    "otic": (r"\bin\s+(?:the|your|each)\s+ear", r"\botic\b", r"\bear\s+drops?\b"),
+    "intravenous": (r"\bintravenous", r"\bi\.?v\.?\b", r"\bthrough\s+(?:the|your)\s+iv\b",
+                    r"\binto\s+(?:a|your)\s+vein\b"),
+    "ophthalmic": (rf"{_INTO}eyes?\b", r"\bophthalmic", r"\beye\s+drops?\b", rf"{_DROPS}(?-i:O[SDU])\b"),
+    "otic": (rf"{_INTO}ears?\b", r"\botic\b", r"\bear\s+drops?\b", rf"{_DROPS}(?-i:A[SDU])\b"),
     "inhaled": (r"\binhal", r"\bpuffs?\b", r"\bwith\s+(?:your|the)\s+inhaler\b"),
-    "nasal": (r"\bin\s+(?:each|the|your)\s+nostril", r"\bnasal", r"\bnose\s+spray\b"),
-    "rectal": (r"\brectal", r"\bp\.?r\.?\b", r"\bsuppositor"),
+    "nasal": (rf"{_INTO}nostrils?\b", r"\bnasal", r"\bnose\s+spray\b"),
+    "rectal": (r"\brectal", r"\bp\.?r\b(?!\.?n)", r"\bsuppositor", r"\bin\s+(?:the|your)\s+rectum\b"),
 }
 
 
@@ -373,9 +387,26 @@ _DOSE_RE = re.compile(
     rf"|({NUM})\s*({UNIT_RE})", re.I)
 
 
+# "1 tablet (500 mg)" is 500 mg. With two tablets nobody knows whether each has that or both together.
+_ONE = re.compile(rf"\b(?:1|one|an?)\s+(?:tablet|capsule|pill|caplet|tab|cap)\s*\(\s*({NUM}\s*(?:{UNIT_RE}))\s*\)", re.I)
+
+
+def plain_amounts(text: str, also: tuple[str, ...] = ()) -> str:
+    """Every number right in front of its unit: "1 warfarin tablet" becomes "1 tablet", and "1 tablet (500 mg)" 500 mg."""
+    between = rf"\b({NUM})\s+(?:{_drugs(also)})\s+(?=(?:{UNIT_RE})(?![a-z]))"
+    return _ONE.sub(r"\1", _between(between).sub(r"\1 ", text))
+
+
+@lru_cache(maxsize=512)
+def _between(pattern: str) -> re.Pattern:
+    return re.compile(pattern, re.I)
+
+
 @lru_cache(maxsize=8192)
 def _dose(text: str) -> tuple[float | None, float | None, str]:
-    for match in _DOSE_RE.finditer(text):
+    found = list(_DOSE_RE.finditer(text))
+    # "Timolol 0.5% 1 drop": how strong it is comes before how much of it.
+    for match in sorted(found, key=lambda m: normalise_unit(m.group(3) or m.group(5))[0] == "%"):
         if match.group(3):
             low, high, raw = match.group(1), match.group(2), match.group(3)
         else:
@@ -396,8 +427,11 @@ def canonical_drug(name: str) -> str:
     return BRAND_TO_GENERIC.get(key, key)
 
 
+_BRACKET = re.compile(r"\s*\(\s*")
+
+
 @lru_cache(maxsize=8192)
-def _drug_windows(segment: str) -> tuple[tuple[str, str], ...]:
+def _drug_windows(segment: str, also: tuple[str, ...] = ()) -> tuple[tuple[str, str], ...]:
     """Each drug in the segment with the slice of text that belongs to it.
 
     A drug owns the text from the end of the previous drug to the start of the
@@ -405,15 +439,22 @@ def _drug_windows(segment: str) -> tuple[tuple[str, str], ...]:
     find their dose.
     """
     matches = []
-    for match in _DRUG_RE.finditer(segment):
+    for match in _drug_re(also).finditer(segment):
         # "Insulin lispro (your mealtime insulin)" names one drug, not two.
         if not any(earlier.group(1).lower().startswith(match.group(1).lower() + " ")
                    for earlier in matches):
             matches.append(match)
     out = []
     for index, match in enumerate(matches):
-        start = matches[index - 1].end() if index else 0
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(segment)
+        first = last = index
+        # "Lantus (insulin glargine): inject 18 units." If no list has one of
+        # the two, both get the dose, because nobody knows if they are the same.
+        while also and last + 1 < len(matches) and _BRACKET.fullmatch(segment, matches[last].end(), matches[last + 1].start()):
+            last += 1
+        while also and first and _BRACKET.fullmatch(segment, matches[first - 1].end(), matches[first].start()):
+            first -= 1
+        start = matches[first - 1].end() if first else 0
+        end = matches[last + 1].start() if last + 1 < len(matches) else len(segment)
         out.append((canonical_drug(match.group(1)), segment[start:end]))
     return tuple(out)
 
@@ -428,11 +469,13 @@ _MED_CUE = re.compile(
     # scripts/check_vocab.py.
     r"|\bmedicine|\bprescription\b|\bwritten\s+here\b|\bput\s+ice\b", re.I)
 
+_TAKES = re.compile(r"(?:then\s+)?(?:take|inject|inhale|swallow|chew|use|put|apply|place|spray)\b", re.I)
+
 # A ceiling on a PRN drug. "Do not exceed 6 tablets in 24 hours" is the
 # instruction that stops someone taking a safe dose eight times, and it sits in
 # its own sentence after the drug line, so it needs the carry below.
-_MAX_PER_DAY = re.compile(
-    rf"(?:do\s+not\s+exceed|(?:do\s+not|don'?t|never)\s+(?:take|use|have)\s+more\s+than"
+_MAX_PER_DAY = re.compile(      # a whole word, or Zithromax 250 mg sets a limit
+    rf"\b(?:do\s+not\s+exceed|(?:do\s+not|don'?t|never)\s+(?:take|use|have)\s+more\s+than"
     rf"|(?:not?|never)\s+more\s+than|never\s+(?:above|over)|at\s+most|maximum\s+(?:of\s+)?"
     rf"|max\s+(?:of\s+)?|up\s+to\s+a\s+maximum\s+of|limit\s+(?:yourself\s+)?to)"
     rf"\s*({NUM})\s*({UNIT_RE})?"
@@ -496,11 +539,16 @@ def _better_hold(existing: str, candidate: str) -> bool:
     return bool(candidate) and _HOLD_RANK.get(candidate, 1) > _HOLD_RANK.get(existing, 0)
 
 
-def extract_medications(text: str) -> list[Medication]:
+def extract_medications(text: str, also: tuple[str, ...] = ()) -> list[Medication]:
     out: dict[str, Medication] = {}
     recent, recent_line = "", -1
+    named, named_line = "", -1
     for line_no, segment in segments_with_lines(text):
-        ceiling, windows = _max_per_day(segment), _drug_windows(segment)
+        ceiling, windows = _max_per_day(segment), _drug_windows(segment, also)
+        if not windows and line_no == named_line and _TAKES.match(segment) \
+                and _dose(plain_amounts(segment))[0] is not None \
+                and (named not in out or out[named].dose is None):
+            windows = ((named, segment),)     # "Warfarin is your blood thinner. Take 5 mg once a day."
         if not windows:
             # A sentence that names no medicine belongs to the one before it on
             # the same line. Not simply to the most recent one: with that looser
@@ -514,9 +562,11 @@ def extract_medications(text: str) -> list[Medication]:
         # than 6 tablets in 24 hours".
         negated = is_negated(segment)
         has_cue = bool(_MED_CUE.search(segment))
+        named, named_line = windows[-1][0], line_no
         for name, window in windows:
-            dose, dose_max, unit = _dose(_NEGATION.split(window)[0] if negated else window)
-            if negated and (dose is None or _under_a_not(segment, name)):
+            amounts = plain_amounts(window, also)
+            dose, dose_max, unit = _dose(_NEGATION.split(amounts)[0] if negated else amounts)
+            if negated and (dose is None or _under_a_not(segment, name, also)):
                 if ceiling and name in out and not out[name].max_per_day:
                     out[name] = replace(out[name], max_per_day=ceiling)
                 continue
@@ -566,10 +616,10 @@ def _carry(med: Medication, segment: str, ceiling: str) -> Medication:
     return med
 
 
-def _under_a_not(segment: str, drug: str) -> bool:
+def _under_a_not(segment: str, drug: str, also: tuple[str, ...]) -> bool:
     """Is this medicine what the sentence forbids?"""
     ban = _NEGATION.search(segment) or _BARE_NO.search(segment)
-    return ban is None or drug in (name for name, _ in _drug_windows(segment[ban.start():]))
+    return ban is None or drug in (name for name, _ in _drug_windows(segment[ban.start():], also))
 
 
 def _merge_med(first: Medication, second: Medication) -> Medication:
@@ -862,8 +912,8 @@ _WAIT_RE = re.compile(
 # at all while taking oxycodone" has two limits and the second is the binding
 # one; four notes in the corpus are written this way.
 _CONDITION_RULES: list[tuple[str, str]] = [
-    (rf"while\s+(?:you\s+are\s+)?(?:still\s+)?(?:tak|us)\w*\s+(?:the\s+|your\s+|any\s+)?"
-     rf"({_DRUG_ALTERNATION}|opioids?|narcotics?|pain\s+medicine|sedating\s+medication)",
+    (r"while\s+(?:you\s+are\s+)?(?:still\s+)?(?:tak|us)\w*\s+(?:the\s+|your\s+|any\s+)?"
+     r"(DRUGS|opioids?|narcotics?|pain\s+medicine|sedating\s+medication)",
      "while taking {0}"),
     (r"\bunassisted\b|\bwithout\s+(?:any\s+)?help\b|\bon\s+your\s+own\b", "unassisted"),
     (r"\bunsupervised\b", "unsupervised"),
@@ -874,9 +924,9 @@ _CONDITION_RULES: list[tuple[str, str]] = [
 
 
 @lru_cache(maxsize=8192)
-def _condition(segment: str) -> str:
+def _condition(segment: str, also: tuple[str, ...] = ()) -> str:
     for pattern, template in _CONDITION_RULES:
-        match = re.search(pattern, segment, re.I)
+        match = re.search(pattern.replace("DRUGS", _drugs(also)), segment, re.I)
         if not match or not template:
             continue
         if match.groups():
@@ -885,7 +935,7 @@ def _condition(segment: str) -> str:
     return ""
 
 
-def extract_restrictions(text: str) -> list[Restriction]:
+def extract_restrictions(text: str, also: tuple[str, ...] = ()) -> list[Restriction]:
     out: dict[str, Restriction] = {}
     for segment in segments(text):
         negated = is_negated(segment)
@@ -907,12 +957,12 @@ def extract_restrictions(text: str) -> list[Restriction]:
 
         names = list(_activities(segment))
         covered = {alias.rstrip("*") for key in names for alias in ACTIVITIES[key]}
-        for drug, _ in _drug_windows(segment):
+        for drug, _ in _drug_windows(segment, also):
             # "Do not take ibuprofen" is already the `nsaids` restriction, so it
             # must not also become a separate "taking ibuprofen" one.
             if drug not in covered:
                 names.append(f"taking {drug}")
-        condition = _condition(segment)
+        condition = _condition(segment, also)
         for name in names:
             # A "while taking <drug>" clause does not constrain the drug it
             # names; "do not drive while taking oxycodone" restricts driving.
@@ -980,14 +1030,15 @@ def _belongs_to_medicine(segment: str) -> bool:
                 or _CARRIES_ON.match(segment))
 
 
-def extract(text: str) -> FactSet:
-    """The one entry point. Called on the original and on every rewrite."""
+def extract(text: str, also: tuple[str, ...] = ()) -> FactSet:
+    """The one entry point. Called on the original and on every rewrite. `also`
+    are medicines that no list has and that `names.py` found in the two texts."""
     facts = FactSet(
-        medications=sorted(extract_medications(text), key=lambda m: m.name),
+        medications=sorted(extract_medications(text, also), key=lambda m: m.name),
         follow_ups=sorted(extract_follow_ups(text), key=lambda f: (f.who, f.ordinal)),
         red_flags=sorted(extract_red_flags(text), key=lambda r: r.symptom),
-        restrictions=sorted(extract_restrictions(text), key=lambda r: r.activity),
-        lines=read_lines(text),
+        restrictions=sorted(extract_restrictions(text, also), key=lambda r: r.activity),
+        lines=read_lines(text, also), text=text, also=also,
     )
     facts.sources = _sources(text, facts)
     facts.lines = [replace(line, facts=frozenset(facts.sources.get(line.sentence, ())))

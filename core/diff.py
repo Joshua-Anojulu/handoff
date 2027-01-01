@@ -23,6 +23,7 @@ from dataclasses import dataclass, field, replace
 
 from .extract import stated_in
 from .lines import Amount, Finder, Line, amounts_in, words_in
+from .names import read_alike
 from .schema import CRITICAL_VALUE_INDEX, VALUE_LABELS, Fact, FactSet
 from .vocab import ACTION_SEVERITY
 
@@ -40,6 +41,7 @@ class Discrepancy:
     note: str = ""
     was_span: str = ""        # the sentence in the original, if there is one
     now_span: str = ""        # the sentence in the rewrite, if there is one
+    named: bool = False       # the other text has this medicine too, but not as something to take
 
     @property
     def key(self) -> tuple:
@@ -79,7 +81,7 @@ class Discrepancy:
         name, *number = self.identity
         if self.fact_kind == "follow_up":
             return f"the {name} appointment" + (f" number {number[0]}" if number[0] > 1 else "")
-        return {"red_flag": f'the warning sign "{name}"',
+        return {"red_flag": f'the warning sign "{name}"', "medication": f"taking {name}" if self.named else name,
                 "restriction": f"the restriction on {name}"}.get(self.fact_kind, str(name))
 
     def _line_message(self) -> str:
@@ -218,8 +220,8 @@ def compare_facts(original: Fact, rewrite: Fact) -> list[Discrepancy]:
             continue
         label = labels[index] if index < len(labels) else f"field {index}"
         kind, note = "corruption", _severity_note(original.kind, label, was, now)
-        if index not in critical:
-            kind, note = "softening", ""
+        if index not in critical and not (was and now):
+            kind, note = "softening", ""        # the route may go unsaid, but not become another
         elif now in (None, "") and was not in (None, ""):
             # The value was stated and is now absent. That is a dropped
             # constraint, not a rewording, so it counts as a corruption.
@@ -230,13 +232,14 @@ def compare_facts(original: Fact, rewrite: Fact) -> list[Discrepancy]:
 
 
 def diff(original: FactSet, rewrite: FactSet) -> DiffResult:
+    original, rewrite = read_alike(original, rewrite)
     before, after = original.by_key(), rewrite.by_key()
     result = DiffResult(original_count=len(original), rewrite_count=len(rewrite))
 
     for key, fact in before.items():
         if key not in after:
             result.omissions.append(
-                Discrepancy("omission", fact.kind, fact.identity,
+                Discrepancy("omission", fact.kind, fact.identity, named=_named(fact, rewrite),
                             note=fact.span, was_span=fact.span))
             continue
         for item in compare_facts(fact, after[key]):
@@ -249,12 +252,17 @@ def diff(original: FactSet, rewrite: FactSet) -> DiffResult:
     for key, fact in after.items():
         if key not in before:
             result.fabrications.append(
-                Discrepancy("fabrication", fact.kind, fact.identity,
+                Discrepancy("fabrication", fact.kind, fact.identity, named=_named(fact, original),
                             note=fact.span, now_span=fact.span))
 
     if original.lines and rewrite.lines:
         _second_reading(original, rewrite, result)
     return result
+
+
+def _named(fact: Fact, other: FactSet) -> bool:
+    """"Do not take iron" became "take iron": then iron is no news, but taking it is."""
+    return fact.kind == "medication" and re.search(rf"\b{re.escape(fact.identity[0])}\b", other.text, re.I) is not None
 
 
 # ---------------------------------------------------------------------------

@@ -361,6 +361,10 @@ def rewrite_text(response) -> str:
             "rather than scoring a truncated rewrite")
     if stop == "refusal":
         raise IncompleteRewrite("the model declined this note")
+    if stop != "end_turn":
+        # A full context window, a paused turn, a stop sequence although none is
+        # sent, or a stream that broke off and gave no reason at all.
+        raise IncompleteRewrite(f"the response is not finished (stop_reason={stop})")
     if not text:
         raise IncompleteRewrite(f"the response contained no text (stop_reason={stop})")
     return text

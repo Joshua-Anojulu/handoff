@@ -355,3 +355,16 @@ def test_vocab_aliases_do_not_match_inside_words(table):
 def test_segments_split_bullets_and_sentences():
     found = segments("- Take A. Take B.\n- Take C.\nHeading:")
     assert found == ["Take A.", "Take B.", "Take C.", "Heading:"]
+
+
+# --- how a medicine is taken ------------------------------------------------
+
+@pytest.mark.parametrize("said,route", [
+    ("p.r.n.", ""), ("prn", ""), ("p.r.", "rectal"), ("PR", "rectal"), ("in the rectum", "rectal"),
+    ("p.o.", "oral"), ("PO", "oral"), ("n.p.o.", ""), ("nothing by mouth", ""), ("by mouth only", "oral"),
+    ("IV", "intravenous"), ("into a vein", "intravenous"), ("into your vein", "intravenous"),
+])
+def test_the_way_of_taking_is_not_read_out_of_other_abbreviations(said, route):
+    """"p.r.n." means as needed. It has "p.r." in it, which means rectal."""
+    from core.extract import _route
+    assert _route(f"Ondansetron 4 mg {said}") == route

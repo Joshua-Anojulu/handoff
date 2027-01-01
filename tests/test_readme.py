@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from core.diff import diff  # noqa: E402
 from core.extract import extract  # noqa: E402
+from core.vocab import BRAND_TO_GENERIC, DISCHARGE_DRUGS, FDA_DRUGS  # noqa: E402
 from eval import main  # noqa: E402
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -41,7 +43,7 @@ def test_the_headline(measured):
     notes = measured["slips"]["notes"]
     first = stored("first_run")["notes"]["all"]
     says(f"in {notes['slips']:,} ways",
-         f"notices {notes['noticed']:,} of them, {100 * notes['noticed'] // notes['slips']}%",
+         f"notices {notes['noticed']:,} of them, {round(100 * notes['noticed'] / notes['slips'])}%",
          f"first ran this test it was {round(100 * first['noticed'] / first['slips'])}%",
          f"it complained {measured['slips']['letters']['complaints_without_a_slip']} times")
 
@@ -129,3 +131,17 @@ def test_smaller_statements():
     assert syllables("anticoagulant") < syllables("responsibility")
     names = (ROOT / "data" / "drug_names.txt").read_text(encoding="utf-8").splitlines()
     says(f"{sum(not line.startswith('#') for line in names)} names from the FDA")
+
+
+def test_what_is_left_without_the_names_i_added(measured, tmp_path):
+    out = tmp_path / "results.json"
+    subprocess.run([sys.executable, ROOT / "eval.py", "--study", "slips", "--only-fda-names", "--json", out],
+                   check=True, capture_output=True)
+    fewer, all_names = json.loads(out.read_text())["slips"]["notes"], measured["slips"]["notes"]
+    assert fewer["complaints_without_a_slip"] == 0
+    says(f"{of(fewer).replace(' of ', ' of the ')} slips instead of {all_names['noticed']:,}, and still no false alarm",
+         f"from the FDA's {len(FDA_DRUGS)} names, {len(DISCHARGE_DRUGS)} on a list made by hand "
+         f"and {len(BRAND_TO_GENERIC)} brands")
+    read = {med.name for path in (ROOT / "data" / "notes").glob("*.txt")
+            for med in extract(path.read_text(encoding="utf-8")).medications}
+    says(f"Of the {len(read)} medicines it reads in these notes, {len(read - FDA_DRUGS)} are only on the list made by hand")

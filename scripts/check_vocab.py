@@ -22,6 +22,9 @@ phrase resolves to a canonical value in one of the extractor's tables, the
 replacement must resolve to the same value. Not to no value, and not to a
 different one.
 
+The same goes for how, how often and how long a medicine is taken. That part
+found that "p.r.n.", as needed, was read as rectal, because "p.r." is in it.
+
     python scripts/check_vocab.py          report, exit 1 on any mismatch
 """
 from __future__ import annotations
@@ -35,7 +38,7 @@ from core.extract import (_CONDITIONAL, _FOLLOWUP_CUE, _MED_CUE,  # noqa: E402
                           _NEGATION)
 from core.glossary import (ABBREVIATIONS, ABBREVIATIONS_UPPER, GLOSSES,  # noqa: E402
                            PHRASES, WORDS)
-from core.extract import _drop_subsumed  # noqa: E402
+from core.extract import _drop_subsumed, extract  # noqa: E402
 from core.vocab import (ACTIONS, ACTIVITIES, FOLLOWUP_ROLES, SYMPTOMS,  # noqa: E402
                         matching_keys)
 
@@ -68,6 +71,21 @@ ALLOWED = {
     # exclude it would cost more real matches than it saves.
     ("deep breathing exercises", "slow deep breaths"),
 }
+
+
+# These say nothing about how to take a medicine, and only look like it on the
+# line of one. No note has them there.
+ALLOWED_ON_A_MEDICINE = {
+    "crepitus": "a crackling under the skin is a finding, not an injection",
+    "bronchodilator": "the plain word names the inhaler",
+    "ingest": "swallow says by mouth, which ingest leaves open",
+}
+
+
+def _as_taken(phrase: str) -> list[tuple]:
+    """How a medicine with this phrase behind its dose is read."""
+    facts = extract(f"- Warfarin 5 mg {phrase}.").by_key().values()
+    return [fact.value for fact in facts if fact.kind == "medication"]
 
 
 def _resolve(phrase: str) -> dict[str, tuple[str, ...]]:
@@ -134,6 +152,17 @@ def main() -> int:
                     f"being read as an instruction")
             elif before:
                 checked += 1
+
+    plain = _as_taken("")
+    for label, source, replacement in pairs:
+        was, now = _as_taken(source), _as_taken(replacement)
+        if was == now == plain or source in ALLOWED_ON_A_MEDICINE:
+            continue
+        checked += 1
+        if was != now:
+            problems.append(
+                f"  {label}: {source!r} -> {replacement!r}\n"
+                f"    behind a dose: {was} becomes {now}")
 
     # The glosses are additive, so the only risk is a gloss that introduces a
     # canonical value the original text did not carry.

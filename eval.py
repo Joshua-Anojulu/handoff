@@ -3,6 +3,8 @@
 
     python eval.py                      all studies, offline, no key needed
     python eval.py --study slips        one study
+    python eval.py --study slips --only-fda-names
+                                        the same without the names I added myself
     python eval.py --json results.json  machine-readable
 
 The studies, in the order that matters:
@@ -30,6 +32,11 @@ import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
+
+from core import vocab
+
+if "--only-fda-names" in sys.argv:      # before the other modules read the lists
+    vocab.DRUGS, vocab.DISCHARGE_DRUGS, vocab.BRAND_TO_GENERIC = vocab.FDA_DRUGS, frozenset(), {}
 
 from core.diff import DiffResult, aggregate, diff
 from core.extract import assign_ordinals, extract
@@ -343,6 +350,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="for --simplifier claude (default: %(default)s)")
     parser.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"),
                         help="for --simplifier claude; the model's default if left out")
+    parser.add_argument("--only-fda-names", action="store_true",
+                        help="take away the medicines on the list made by hand, and the brands")
     parser.add_argument("--json", type=Path, help="write the results here too")
     args = parser.parse_args(argv)
 
