@@ -2,11 +2,11 @@
 
 Hospitals send people home with instructions that were written for other medical staff. Putting them into plain English is the easy part. Handoff does the hard part: it compares the plain version with the original and shows what got lost, changed or made up on the way.
 
-![A web page with two sheets of paper. On the left sheet, the hospital's note says insulin glargine 18 units. On the right sheet, the plain version says 36 units. A red line joins the two numbers through a remark: the dose for insulin glargine changed from 18 to 36. Then a missing insulin line and the typed sentence "Skip it on weekends" are marked in the same way.](docs/handoff.gif)
+![A web page with two sheets of paper. On the left sheet, the hospital's note says insulin glargine 18 units. On the right sheet, the plain version says 36 units. Between them stands a remark, tied to both sentences by a red line: the dose for insulin glargine changed from 18 to 36. Then a missing insulin line and the typed sentence "Skip it on weekends" are marked in the same way.](docs/handoff.gif)
 
-Each line leads from the hospital's words through a remark to the plain version. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and a sentence typed into the page: "Skip it on weekends."
+The lines tie each remark to the words it is about. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", typed over the sentence that said to take it every night.
 
-**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: every number, every "not", every medicine, every line. The checker notices 1,115 of them, 97%. When I first ran this test it was 79%, while my older test said 204 out of 204. [What was wrong with the older one](#the-test-that-could-not-fail).
+**How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: a number, a "not", a medicine, a whole line. The checker notices 1,115 of them, 97%. When I first ran this test it was 79%, while my older test said 204 out of 204. [What was wrong with the older one](#the-test-that-could-not-fail).
 
 **Where it fails.** It goes by words, so it trips over words it doesn't know. In seven letters that say the same thing in deliberately different words, it complained 82 times about lines that were fine.
 
@@ -19,7 +19,7 @@ git clone https://github.com/Joshua-Anojulu/handoff && cd handoff
 python3 -m http.server 8000      # then open http://localhost:8000/web/
 ```
 
-There is nothing to install. Press a button to make a slip, or type your own into the right-hand sheet. "One it misses" shows slips that get past the checker. The first time you type, the page fetches Python for the browser (6 MB). From then on the checker runs there, and nothing you type leaves your computer.
+There is nothing to install. Press a button to make a slip, or type your own into the right-hand sheet. "One it misses" shows slips that get past the checker. The first time you type, the page fetches Python for the browser (6 MB, from cdn.jsdelivr.net). From then on the checker runs there, and nothing you type leaves your computer.
 
 ---
 
@@ -30,19 +30,19 @@ No language model takes part in the checking. If one model graded another, the s
 1. **By meaning** (`core/extract.py`). Regular expressions and word lists turn a text into facts of four kinds: medicines, appointments, warning signs and bans. A fact has a name and values, so a halved dose is one changed value of the same medicine, and not one medicine lost and another invented. "BID" and "twice a day" are the same value. "Every 6 hours" and "four times a day" are not, on purpose: one of them means an alarm at 2 am.
 2. **Line by line** (`core/lines.py`). This reading understands nothing. For each sentence it finds its place in the other text, the one that shares most of its words once clinical and plain words count as the same. Then it compares what has to survive any rewording: the numbers with their unit and their "over" or "under", the names of medicines and clinics, and the "not".
 
-One instruction in five fits none of the four kinds ("weigh yourself each morning"). Only the second reading looks after those. It also double-checks the first: a fact that seems to be missing is reported only if its line can't be found either.
+One instruction in five fits none of the four kinds ("weigh yourself each morning"). Only the second reading looks after those. It also double-checks the first: an appointment, a warning sign or a ban that seems to be missing is reported only if its words aren't on the matching line either.
 
 What is wrong goes back to whoever wrote the rewrite, three rounds at most (`core/loop.py`). The loop keeps its best draft and not its last, and a note that still isn't right is marked for a person.
 
 ## What came out
 
-`python eval.py` prints the numbers in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`.
+`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`. The 204 of the older test it doesn't print.
 
 ### The test that could not fail
 
 My first test planted 204 errors, and the checker found all of them. That was worth very little, because the test picked its targets from what the checker had already read. Both potassium doses in these notes are in mEq, a unit that was missing from a table. The checker never saw them, so the test never broke them, and a doubled dose of potassium would have passed.
 
-The new test doesn't ask the checker (`core/slips.py`). It looks at the text alone and makes every slip of eleven kinds that fits, one at a time. Only sentences that tell the patient nothing to do are left out, and `data/not_instructions.txt` lists them, picked by hand. The plain versions in `data/rewrites` are free rewrites of the fifteen notes.
+The new test doesn't ask the checker (`core/slips.py`). It looks at the text alone and makes every slip of eleven kinds that fits, one at a time. Left out are the sentences that tell the patient nothing to do, picked by hand (`data/not_instructions.txt` lists them), and six half sentences in the notes that only explain or stress, such as ", however minor" after "Any head injury". The plain versions in `data/rewrites` are free rewrites of the fifteen notes.
 
 | | slips noticed, first run | today | false alarms, first run | today |
 |---|---|---|---|---|
@@ -58,9 +58,9 @@ I improved the checker on what it missed here, so today's numbers flatter it. Th
 
 On the eight plain versions I did work with, the false alarms went from 42 to 0. On these seven they only went from 45 to 37. The word lists had learnt eight texts, not English.
 
-The seven letters in `data/letters` came last. They got 111 complaints about 147 instructions, none of them deserved. Four causes were real bugs. One "never" in a sentence, for example, made its medicine vanish. With those fixed, 82 are left. A model that is told to keep the form of the note, as the prompt does, will land somewhere between the rewrites and the letters. I don't know where.
+The seven letters in `data/letters` came last. They got 111 complaints about 147 instructions, none of them deserved. Four causes were real bugs. One "never" in a sentence, for example, made its medicine vanish. With those fixed it was 76. Later changes to the checker brought a few back, and today 82 are left. I expect a model that is told to keep the form of the note, as the prompt does, to land somewhere between the rewrites and the letters. I don't know where.
 
-What still gets past it is mostly half a sentence: "no lifting, pushing, or pulling" without the "pushing". The older test is still there and has to stay perfect. It is at 287 of 287 now that it tries every place instead of two in each note.
+What still gets past it is mostly half a sentence: "no lifting, pushing, or pulling" without the "pushing". The older test is still there and has to stay perfect. It is at 287 of 287 now that it tries every place instead of two of each kind in each note.
 
 ### Does it read correctly?
 
@@ -80,11 +80,11 @@ Round 2 was made after the first round had changed what the checker looks for, s
 | school grade (Flesch-Kincaid) | 8.57 | 7.22 | 4.53 |
 | rare words left unexplained | 183 | 86 | 37 |
 
-Two measures, because the grade only counts syllables and sentence length: for it, "anticoagulant" is easier than "responsibility". A word is rare below 3.0 on the Zipf scale of everyday English. Names of medicines are not counted, because the only way to avoid them is not to name the medicine.
+Two measures, because the grade only counts syllables and sentence length: for it, "anticoagulant" is easier than "responsibility". A word is rare below 3.0 on the Zipf scale of everyday English. Names of medicines are not counted, because the only way to avoid them is not to name the medicine. Three slip in all the same, cefazolin among them.
 
 ### Does sending it back help?
 
-With one dose halved on purpose in every first draft, all fifteen were caught in the first round and right in the second. The offline rewriter can only repair by copying the hospital's own line back in, and that costs plainness: 110 rare words are left instead of 86. All this shows that the loop works. It doesn't show that a model would listen.
+With one dose halved on purpose in every first draft, all fifteen were caught in the first round and right in the second. That is less than it sounds. The stand-in for a model makes its mistake only in the first draft, so the second one is right by itself. It answers a complaint by copying the hospital's own line back in, which costs plainness (110 rare words are left instead of 86) and would not have mended the dose: left with the mistake, none of the fifteen came right. So this shows that the loop notices, asks again and keeps the better draft. It doesn't show that a model would listen.
 
 ## Run the measurements
 
@@ -94,13 +94,13 @@ Python 3.9 or newer.
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
-python eval.py                       # every number above
+python eval.py                       # the results above
 python eval.py --study slips         # one of them: slips, sensitivity, extraction, loop, reading
 python -m pytest                     # the tests, about as long
 python scripts/build_web_data.py     # the examples on the page
 ```
 
-GitHub runs the tests and the measurements on every push to `main`. The numbers on this page are tested too: if the code changes one, the test fails until the page says so. `scripts/check_vocab.py` makes sure that no entry of the table that swaps words changes what the checker reads, a mistake I had made three times by hand.
+GitHub runs the tests and the measurements on every push to `main`. The results on this page are tested too: if the code changes one in the tables above, the test fails until the page says so. `scripts/check_vocab.py` goes through the table that swaps words and makes sure that a symptom, an activity, a clinic or what to do about it is still read as the same thing, a mistake I had made three times by hand. A wrong schedule ("BID" as "once a day") gets past that script, but not past the tests.
 
 **With a real model.** This needs a key and costs money, and I have not done it:
 
@@ -111,10 +111,11 @@ python eval.py --study loop --simplifier claude --save-rewrites my-run
 python eval.py --study loop --simplifier recorded --rewrites my-run     # the same again, offline
 ```
 
-It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The tests send these requests through Anthropic's own package to a stand-in server. Until that test existed, the package had refused every request before sending it, and nothing had noticed. An answer that was cut off is an error and never a score. The key is read from the environment and written nowhere.
+It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The tests send these requests through Anthropic's own package to a stand-in server. Until that test existed, the package had refused every request before sending it, and nothing had noticed. An answer that hits the length limit is an error and never a score. An answer that ends early for another reason, such as a full context window, is still scored as if it were whole. The key is read from the environment and written nowhere.
 
 ## What it can't do
 
+- It knows medicines by name, from the FDA's 205 names and 77 on a list made by hand. Of the 34 medicines in these notes, 30 are only on the second list, so the score for swapped medicines flatters it. Swap two that neither list knows, tamsulosin for finasteride, and it says nothing.
 - It compares words and doesn't understand sense. "Take it every night in the morning" is fine with it.
 - Half a sentence can go. "Report any tendon pain immediately and discontinue the drug" may lose its second half without a complaint.
 - When two lines say nearly the same thing and one of them goes, it often finds the other one and says nothing. "Do not smoke" can disappear as long as "do not let anyone smoke near the oxygen" stays.
