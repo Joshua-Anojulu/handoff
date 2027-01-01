@@ -24,7 +24,7 @@ _DOSE = re.compile(
     rf"(?P<unit>{_WEIGHED}|{_COUNTED}|g|grams?|ml|%)(?![\w/])", re.I)
 # "Take 1 tamsulosin capsule", but not "an allergy pill", "take 0.4 mg of tamsulosin", "take 10 mg cetirizine PO".
 _INSIDE = re.compile(rf"\b(?P<number>\d+|one|two|three|half)\s+(?P<name>[a-z][a-z-]+(?:\s+acid)?)\s+(?P<unit>{_SOLD})\b", re.I)
-_OF = re.compile(r"\s+(?:(?:tablets?|capsules?|pills?)\s+)?of\s+(?:your\s+|the\s+)?([a-z][a-z-]+(?:\s+[a-z]+)?)"
+_OF = re.compile(r"\s+(?:(?:tablets?|capsules?|pills?)\s+)?of\s+(?:your\s+|the\s+)?(?:(?:ER|XR|SR|DR|EC)\s+)?([a-z][a-z-]+(?:\s+[a-z]+)?)"
                  r"(?:\s*\(([^()]+)\))?", re.I)
 _BEHIND = re.compile(r"\s+([a-z][a-z-]+(?:\s+acid)?)\b", re.I)
 
@@ -33,6 +33,7 @@ _BEHIND = re.compile(r"\s+([a-z][a-z-]+(?:\s+acid)?)\b", re.I)
 _FORM = (r"(?:tablets?|tabs?|capsules?|caps?|caplets?|cream|gel|lotion|ointment|solution|syrup|suspension|liquid"
          r"|powder|spray|patch(?:es)?|drops?|lozenges?|inhaler|pen|vial|syringe|injection|shot|oral|nasal|nose|topical"
          r"|ophthalmic|otic|eye|ear|cough|skin|chewable|coated|enteric|extended|delayed|immediate|release|hcl"
+         r"|film|insert|(?:auto-?)?injector|pump|hfa|dpi|mdi"
          r"|er|xr|sr|ec|xl|cr|la|dr|ir|odt|sc|im)")
 _STRONG = rf"{NUM}\s*(?:{_WEIGHED}|g)\s*(?:/|per)\s*(?:\d+\s*)?ml"
 _TAKEN = "|".join(pattern for patterns in _ROUTES.values() for pattern in patterns)
@@ -65,15 +66,22 @@ above below beyond between within around nearly roughly exactly total maximum mi
 first second third last extra additional plus initial single double full usual current previous same dose doses
 morning evening night noon midday breakfast lunch dinner supper bedtime nausea itching constipation heartburn
 nightly orally subcutaneously scheduled needed tonight today once twice whole half partial bearing
+monday tuesday wednesday thursday friday saturday sunday weekday weekend
 water juice milk broth liquids fluids soda coffee salt protein calories carbohydrate carbohydrates carbs fiber fibre
 fat cholesterol caffeine alcohol blood saline liquid powder food meat fish fruit forget miss finish need
 bath baths shower showers stairs part risks chances anything nothing both these those them nsaid nsaids
+wear melt dissolve breathe press change repeat film insert auto-injector autoinjector injector
+flush snack bolus feed feeding drain cover wash gargle rinse soak rub inject clean except grapefruit
 """.split())
 
 
 # "Do not take tamsulosin or iron." A ban names medicines without a dose.
 _BAN = re.compile(r"\b(?:do\s+not|don'?t|never|avoid|stop)\s+(?:take|taking)\s+([^.;:()]+)", re.I)
 _LAST = re.compile(r"\s(?:while|when|if|unless|until|within|before|after|during|for|with|without|as|because|in|on|at)\b", re.I)
+
+
+# "Diverticulitis: 25 g of fiber a day" is no medicine.
+_ILLNESS = re.compile(r"(?:itis|osis|emia|aemia|opathy|uria|algia|plasty|ectomy|ostomy|scopy)$")
 
 
 def _everyday(word: str) -> bool:
@@ -92,7 +100,7 @@ def _name(text: str, kinds: bool = False) -> str:
     name, before = found[-1], found[-2] if found[1:] else ""
     if name in _SALT or before == "vitamin" and re.fullmatch(r"[a-k]\d{0,2}", name):
         return f"{before} {name}" if before and not _everyday(before) else ""     # "calcium citrate"
-    if (len(name) < 4 or _everyday(name) or _stem(name) in _KIND and not kinds or not name.replace("-", "").isalpha()
+    if (len(name) < 4 or _ILLNESS.search(name) or _everyday(name) or _stem(name) in _KIND and not kinds or not name.replace("-", "").isalpha()
             or _stem(name) in _CANON or _plain(name) != name):
         return ""
     return name
@@ -139,7 +147,7 @@ def unlisted(text: str) -> dict[str, tuple[bool, frozenset]]:
                 continue                        # the dose belongs to a medicine that we know
             name, certain = _in_front(before), bool(often and re.fullmatch(f"{_WEIGHED}|{_COUNTED}", dose["unit"], re.I))
             if not name and (of := _OF.match(behind)):
-                name = "" if _drug_re().search(of[0]) else _behind(*of.groups())
+                name = "" if _drug_re().search(behind[:of.end() + 20]) else _behind(*of.groups())
             elif not name and (next_to := _BEHIND.match(behind)) and not _drug_re().search(next_to[0]):
                 name, certain = _name(next_to[1]), False
             note(name, certain, _dose(dose[0]))
@@ -166,17 +174,18 @@ def _salts(text: str) -> dict[str, set[str]]:
 def read_alike(original: FactSet, rewrite: FactSet) -> tuple[FactSet, FactSet]:
     """Both texts again, if one of them has such a name. It has to stand in the other text too, or another one has to
     stand there with the same dose, or there has to be no doubt. Otherwise it may be a word that we don't know."""
-    if not (original.text and rewrite.text):
+    before, after = original.written, rewrite.written
+    if not (before and after):
         return original, rewrite                # the labels are facts without a text
-    here, there = unlisted(original.text), unlisted(rewrite.text)
-    gone = {name for name in here if not _says(rewrite.text, name)}
-    new = {name for name in there if not _says(original.text, name)}
+    here, there = unlisted(before), unlisted(after)
+    gone = {name for name in here if not _says(after, name)}
+    new = {name for name in there if not _says(before, name)}
     names = (here.keys() | there.keys()) - gone - new
-    gone = {name for name in gone if not _by_its_other_name(rewrite.text, name, original.text)}
-    new = {name for name in new if not _by_its_other_name(original.text, name, rewrite.text)}
+    gone = {name for name in gone if not _by_its_other_name(after, name, before)}
+    new = {name for name in new if not _by_its_other_name(before, name, after)}
     names |= {name for name in gone if here[name][0] or any(here[name][1] & there[other][1] for other in new)}
     names |= {name for name in new if there[name][0] or any(there[name][1] & here[other][1] for other in gone)}
-    was, now = _salts(original.text), _salts(rewrite.text)
+    was, now = _salts(before), _salts(after)
     for name in was.keys() & now.keys():
         if was[name] != now[name]:
             names |= {f"{name} {salt}" for salt in was[name] | now[name]}

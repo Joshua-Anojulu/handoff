@@ -21,8 +21,10 @@ import re
 from dataclasses import replace
 from functools import lru_cache
 
-from .lines import read_lines
+from .amounts import AT_BEDTIME, ONCE_A_DAY, ONE_WEEKDAY, WITH_EACH_MEAL
+from .lines import ON_HOLD, parts_of, read_lines
 from .schema import FactSet, FollowUp, Medication, RedFlag, Restriction
+from .shorthand import written_out
 from .vocab import (ACTION_SEVERITY, ACTIONS, ACTIVITIES, BRAND_TO_GENERIC,
                     DRUGS, FOLLOWUP_ROLES, ROLE_SUBSUMES, SYMPTOM_SUBSUMES, SYMPTOMS,
                     alias_pattern, matching_keys)
@@ -72,7 +74,7 @@ UNIT_ALIASES = [
     (r"milliliters?|millilitres?|\bmls?\b|\bcc\b", "mL", 1.0),
     (r"tablespoons?|\btbsp\b", "mL", 15.0),
     (r"teaspoons?|\btsp\b", "mL", 5.0),
-    (r"\bunits?\b", "unit", 1.0),
+    (r"\b(?:international\s+)?units?\b|\bi\.?u\b", "unit", 1.0),
     (r"tablets?|pills?|capsules?|caplets?|\btabs?\b|\bcaps?\b", "tablet", 1.0),
     (r"puffs?|inhalations?", "puff", 1.0),
     (r"drops?|\bgtts?\b", "drop", 1.0),
@@ -110,30 +112,42 @@ _FREQ_RULES: list[tuple[str, object]] = [
      lambda m: f"every {_fmt(m.group(1))} hours"),
     (rf"\bq\.?\s*({NUM})\s*h\b", lambda m: f"every {_fmt(m.group(1))} hours"),
     (r"\bevery\s+other\s+day\b|\bq\.?o\.?d\.?\b", "every other day"),
-    (r"\bfour\s+times?\s+(?:a|per|each)\s+day\b|\b4\s*(?:x|times?)\s*(?:a|per|each)?\s*day\b|\bq\.?i\.?d\.?\b",
-     "four times daily"),
-    (r"\bthree\s+times?\s+(?:a|per|each)\s+day\b|\b3\s*(?:x|times?)\s*(?:a|per|each)?\s*day\b|\bt\.?i\.?d\.?\b",
-     "three times daily"),
-    (r"\btwice\s+(?:a|per|each)\s+day\b|\btwice\s+daily\b|\btwo\s+times?\s+(?:a|per|each)\s+day\b"
-     r"|\b2\s*(?:x|times?)\s*(?:a|per|each)?\s*day\b|\bb\.?i\.?d\.?\b"
-     r"|\bmorning\s+and\s+(?:night|evening|bedtime)\b", "twice daily"),
+    (r"\b(?:four|4)\s*(?:x|times?)\s*(?:(?:a|per|each)?\s*day|daily)\b|\bq\.?i\.?d\.?\b", "four times daily"),
+    (r"\b(?:three|3)\s*(?:x|times?)\s*(?:(?:a|per|each)?\s*day|daily)\b|\bt\.?i\.?d\.?\b", "three times daily"),
+    (r"\b(five|5|six|6)\s*(?:x|times?)\s*(?:(?:a|per|each)?\s*day|daily)\b", lambda m: f"{_fmt(m.group(1))} times daily"),
+    (WITH_EACH_MEAL, "three times daily"),
+    (r"\btwice\s+(?:a|per|each)\s+day\b|\btwice\s+daily\b"
+     r"|\b(?:two|2)\s*(?:x|times?)\s*(?:(?:a|per|each)?\s*day|daily)\b|\bb\.?i\.?d\.?\b"
+     r"|\b(?:in\s+the\s+)?morning\s+and\s+(?:in\s+the\s+|at\s+)?(?:night|evening|bedtime)\b", "twice daily"),
     (r"\bonce\s+(?:a|per|each)\s+day\b|\bonce\s+daily\b|\bone\s+time\s+(?:a|per|each)\s+day\b"
-     r"|\bevery\s+day\b|\bq\.?d\.?\b|\bdaily\b|\beach\s+morning\b|\bevery\s+morning\b", "once daily"),
-    (r"\bat\s+bedtime\b|\bbefore\s+bed\b|\bq\.?h\.?s\.?\b|\bnightly\b|\bevery\s+night\b", "at bedtime"),
-    (r"\bonce\s+(?:a|per|each)\s+week\b|\bweekly\b|\bevery\s+week\b", "weekly"),
+     r"|\bevery\s+day\b|\bq\.?d\.?\b|\bdaily\b|\b(?:each|every)\s+(?:morning|evening)\b"
+     rf"|{ONCE_A_DAY}", "once daily"),
+    (rf"{AT_BEDTIME}|\bq\.?h\.?s\.?\b|\bnightly\b|\bevery\s+night\b", "at bedtime"),
+    (rf"\b(twice)\s+(?:(?:a|per|each)\s+week|weekly)\b|\b({NUM})\s+times\s+(?:a|per|each)\s+week\b",
+     lambda m: f"{'2' if m.group(1) else _fmt(m.group(2))} times weekly"),
+    (r"\bonce\s+(?:a|per|each)\s+week\b|\bweekly\b|\bevery\s+week\b"
+     rf"|{ONE_WEEKDAY}", "weekly"),
     (rf"\bevery\s+({NUM})\s+days?\b", lambda m: f"every {_fmt(m.group(1))} days"),
     (rf"\bevery\s+({NUM})\s+weeks?\b", lambda m: f"every {_fmt(m.group(1))} weeks"),
 ]
 
+# Not "scheduled, not PRN", which says the opposite.
+_AS_NEEDED = (r"(?<!\bnot\s)(?:\bas\s+needed\b|\bif\s+needed\b|\bwhen\s+needed\b|\bp\.?r\.?n\.?\b"
+              r"|\b(?:if|when)\s+you\s+need\s+(?:it|them)\b|\bonly\s+if\b|\bas\s+required\b)")
+_SYMPTOM = (r"(?:(?:you|your\s+child|he|she)\s+)?(?:wheezes?|coughs?|hurts?|itch(?:es)?"
+            r"|feels?\s+(?:sick|pain|anxious|dizzy|nauseous)"
+            r"|(?:have|has|gets?)\s+(?:an?\s+)?(?:pain|headache|trouble|fever|nausea|cramps?|itching)"
+            r"|(?:are|is)\s+(?:short\s+of\s+breath|in\s+pain|anxious|wheezing|constipated))"
+            r"|(?:the\s+)?(?:pain|panic|it)\s+(?:is|hits|hurts|starts)")
 _PRN_RE = re.compile(
-    # Not "scheduled, not PRN", which says the opposite.
-    r"(?<!\bnot\s)(?:\bas\s+needed\b|\bif\s+needed\b|\bwhen\s+needed\b|\bp\.?r\.?n\.?\b"
-    r"|\bif\s+you\s+need\s+(?:it|them)\b|\bonly\s+if\b|\bas\s+required\b)"
+    _AS_NEEDED + rf"|\b(?:only\s+)?when\s+(?:{_SYMPTOM})\b"
     # "You may take it, every 8 hours at most" leaves it to the person.
-    r"|\byou\s+(?:may|can)\s+take\b"
+    r"|\b(?:you|your\s+child|he|she)\s+(?:may|can)\s+(?:take|have|use|get)\b"
     # "Take 17 g once a day if you are constipated" is "as needed" too, but
     # "even if you are not eating" is the opposite.
-    r"|(?<!\beven\s)\bif\s+you\s+(?:are|have|feel|still\s+have|get)\b", re.I)
+    r"|(?<!\beven\s)\bif\s+(?:you|he|she|it|your\s+(?:child|baby|son|daughter)(?:'s\s+\w+)?"
+    r"|your\s+(?:fever|temperature|pain|headache|cough|stomach))\s+(?:still\s+)?"
+    r"(?:are|is|have|has|feels?|gets?|hurts?|cannot|can'?t)\b", re.I)
 
 
 def _fmt(token: str) -> str:
@@ -153,6 +167,8 @@ def normalise_frequency(text: str) -> str:
         if match and match.start() < position:
             position = match.start()
             found = result(match) if callable(result) else result
+    if found == "once daily" and re.search(rf"{AT_BEDTIME}|\bq\.?h\.?s\b|\bnightly\b|\bevery\s+night\b", text, re.I):
+        found = "at bedtime"                    # "every evening before you go to sleep", "once a day at bedtime"
     if _PRN_RE.search(text):
         found = f"{found} as needed".strip() if found else "as needed"
     return found
@@ -175,9 +191,10 @@ _UNTIL_EVENT_RULES: list[tuple[str, str]] = [
     (r"until\s+(?:your\s+|the\s+)?(?:stitches|staples|sutures)\s+"
      r"(?:are\s+|have\s+|come\s+|been\s+)*(?:out|removed|taken\s+out)", "until staples out"),
     (r"until\s+(?:your\s+|the\s+)?(?:follow[\s-]?up|next\s+visit|next\s+appointment"
-     r"|appointment|clinic\s+visit|recheck)", "until follow-up"),
-    (r"until\s+(?:(?:your|a|the)\s+)?(?:surgeon|doctor|provider|clinician|nurse)\s+"
-     r"(?:says|tells\s+you|clears\s+you|gives\s+the\s+ok|says\s+it\s+is\s+ok)"
+     r"|appointment|clinic\s+visit|recheck)|until\s+(?:you\s+are\s+)?(?:seen|rechecked)\b"
+     r"|until\s+(?:your\s+|the\s+)?(?:[\w-]+\s+){1,3}(?:checks?|sees?|has\s+seen)\s+you\b", "until follow-up"),
+    (r"until\s+(?:(?:your|a|the)\s+)?(?:[\w-]+\s+)?(?:surgeon|doctor|provider|clinician|nurse|specialist)\s+"
+     r"(?:says|tells\s+you|clears\s+you|gives\s+the\s+ok|says\s+it\s+is\s+ok|has\s+(?:said|cleared|told\s+you))"
      r"|until\s+(?:you\s+are\s+)?cleared", "until cleared"),
     (r"until\s+(?:the\s+|your\s+)?(?:incisions?|wounds?|cuts?|it|they)\s+"
      r"(?:(?:is|are|has|have|fully|completely)\s+)*(?:healed|closed)", "until healed"),
@@ -238,13 +255,13 @@ def _numeric_duration(text: str) -> tuple[int | None, str]:
                rf"\s*(?:to|-|–)?\s*(?:{NUM})?\s*(day|week|month|year|hour)s?")
     match = re.search(pattern, text, re.I)
     if not match:
-        match = re.search(rf"\b({NUM})\s+more\s+(day|week|month)s?\b", text, re.I)
+        match = re.search(rf"\b({NUM})\s+more\s+(day|week|month)s?\b|\b({NUM})[\s-]+(day|week|month)\s+course\b", text, re.I)
     if not match:
         return None, ""
-    count = parse_number(match.group(1))
+    count, period = (group for group in match.groups() if group)
+    count, period = parse_number(count), period.lower()
     if count is None:
         return None, ""
-    period = match.group(2).lower()
     if period == "hour":
         # "scheduled for 72 hours, then PRN" is a three-day course.
         return _int_or_none(count / 24) or None, ""
@@ -282,6 +299,18 @@ def extract_window(text: str) -> int | None:
 _BULLET = re.compile(r"^\s*(?:[-*•·]|\d+[.)])\s+")
 
 
+# A full stop, or a semicolon in front of another order: "keep it dry; shower after 2 days".
+_NEW_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])"
+                           r"|(?<=;)\s+(?=(?:(?i:call|return|go|come|stop|avoid|do|hold|no|see|take|may|you|cover|keep|shower|bring))\b)")
+
+
+def _pieces(line: str) -> list[str]:
+    """The sentences of a line. A heading stays whole."""
+    line = _BULLET.sub("", line).strip()
+    found = [line] if line.endswith(":") else re.split(_NEW_SENTENCE, line)
+    return [piece.strip() for piece in found if piece.strip()]
+
+
 @lru_cache(maxsize=256)
 def segments_with_lines(text: str) -> tuple[tuple[int, str], ...]:
     """Split into the units that carry one instruction each, keeping the line.
@@ -295,19 +324,26 @@ def segments_with_lines(text: str) -> tuple[tuple[int, str], ...]:
     q8h PRN. Do not exceed 3000 mg per day."), so the carry can be restricted to
     the line rather than reaching back to whatever drug came last.
     """
-    out = []
-    for index, line in enumerate(text.splitlines()):
-        line = _BULLET.sub("", line).strip()
-        if not line:
-            continue
-        if line.endswith(":"):
-            out.append((index, line))
-            continue
-        for piece in re.split(r"(?<=[.!?])\s+(?=[A-Z(])", line):
-            piece = piece.strip()
-            if piece:
-                out.append((index, piece))
-    return tuple(out)
+    return tuple((index, piece) for index, line in enumerate(text.splitlines()) for piece in _pieces(line))
+
+
+@lru_cache(maxsize=256)
+def without_shorthand(text: str) -> tuple[str, dict[str, str]]:
+    """The text with its shorthand written out, and how each sentence of that stood there before."""
+    out, before = [], {}
+    for line in text.splitlines():
+        old = [] if line.lstrip().startswith("#") else _pieces(line)
+        new = [written_out(piece) for piece in old]
+        start = (_BULLET.match(line) or re.match(r"\s*", line)).end()
+        written = line[:start] + " ".join(new)
+        if new != old and _pieces(written) == new:
+            line = written
+            for now, was in zip(new, old):
+                parts, halves = parts_of(now), parts_of(was)
+                before.update(zip(parts, halves) if len(parts) == len(halves) else ((part, was) for part in parts))
+                before[now] = was
+        out.append(line)
+    return "\n".join(out), before
 
 
 def segments(text: str) -> list[str]:
@@ -316,21 +352,28 @@ def segments(text: str) -> list[str]:
 
 _NEGATION = re.compile(
     r"\b(?:do\s+not|don'?t|never|avoid|refrain\s+from|abstain|stay\s+away"
-    r"|stop\s+(?:taking|using)|hold\s+(?:your|the|all)|no\s+longer\s+take"
+    r"|stop\s+(?:taking|using)|hold\s+(?:your|the|all)|no\s+longer\s+take|except(?!\s+(?:for\s+|on\s+)?\d|\s+on\b)"
+    rf"|{ON_HOLD}"
     r"|should\s+not|must\s+not|cannot|can'?t|hold\s+off"
     # "Wait 2 weeks before driving" is a restriction and the words between
     # "wait" and "before" are the duration, so the pattern has to span them.
     r"|wait\b[^.;]{0,30}?\bbefore\b|wait\s+(?:to|until)"
     r"|skip|not\s+at\s+all|nothing\s+by|nothing\s+to\s+eat"
     r"|(?:stay|steer|keep)\s+(?:well\s+)?(?:clear|out)\s+of|give\s+up"
-    r"|keep\s+[^.;]{1,40}?\s+away\s+from|leave\s+[^.;]{1,30}?\s+alone)\b", re.I)
-_BARE_NO = re.compile(r"(?:^|[:;,]\s*)no\s+(?!longer)", re.I)
+    r"|no\s+one|nobody|keep\s+(?:[^.;]{1,40}?\s+)?(?:away\s+from|off)|leave\s+[^.;]{1,30}?\s+alone)\b", re.I)
+_BARE_NO = re.compile(r"(?:^|[:;,]\s*|\bwith\s+|\bso\s+)no\s+(?!longer)", re.I)
+# "If you cannot sleep, take one" forbids nothing, and neither does "do not stop taking it".
+_NO_BAN = re.compile(r"\b(?:if|when)\s+(?:you|he|she|your\s+(?:child|baby|son|daughter))\s+"
+                     r"(?:cannot|can'?t|do(?:es)?\s+not|do(?:es)?n'?t|are\s+not|aren'?t|is\s+not|isn'?t)\b[^,;.]*"
+                     r"|\b(?:do\s+not|don'?t|never)\s+(?:[a-z]+ly\s+)?"
+                     r"(?:stop|skip|miss|omit|withhold|hold|leave\s+out|discontinue|quit|forget)\b", re.I)
 _LIMIT = re.compile(r"\b(?:limit|restrict|keep\s+(?:it\s+)?(?:to|under|below)"
                     r"|not?\s+more\s+than|no\s+(?:heavier|greater)\s+than|up\s+to)\b", re.I)
 
 
 @lru_cache(maxsize=8192)
 def is_negated(segment: str) -> bool:
+    segment = _NO_BAN.sub(" ", segment)
     return bool(_NEGATION.search(segment) or _BARE_NO.search(segment))
 
 
@@ -352,9 +395,7 @@ def _drug_re(also: tuple[str, ...] = ()) -> re.Pattern:
     return re.compile(rf"\b({_drugs(also)})\b", re.I)
 
 
-# "In your left eye." A note says OS, OD or OU for it, and AS, AD or AU for the ears, right behind the drops.
 _INTO = r"\b(?:in|into|to)\s+(?:(?:the|your|each|both|either|left|right|affected|other)\s+){1,3}"
-_DROPS = r"\b(?:drops?|gtts?)\s+"
 _ROUTES = {
     "oral": (r"(?<!nothing )\bby\s+mouth\b", r"\borally\b", r"(?<!n\.)\bp\.?o\.?\b", r"\bswallow"),
     "sublingual": (r"\bunder\s+(?:the|your)\s+tongue\b", r"\bsublingual",
@@ -365,8 +406,8 @@ _ROUTES = {
                      r"\binject"),
     "intravenous": (r"\bintravenous", r"\bi\.?v\.?\b", r"\bthrough\s+(?:the|your)\s+iv\b",
                     r"\binto\s+(?:a|your)\s+vein\b"),
-    "ophthalmic": (rf"{_INTO}eyes?\b", r"\bophthalmic", r"\beye\s+drops?\b", rf"{_DROPS}(?-i:O[SDU])\b"),
-    "otic": (rf"{_INTO}ears?\b", r"\botic\b", r"\bear\s+drops?\b", rf"{_DROPS}(?-i:A[SDU])\b"),
+    "ophthalmic": (rf"{_INTO}eyes?\b", r"\bophthalmic", r"\beye\s+drops?\b"),
+    "otic": (rf"{_INTO}ears?\b", r"\botic\b", r"\bear\s+drops?\b"),
     "inhaled": (r"\binhal", r"\bpuffs?\b", r"\bwith\s+(?:your|the)\s+inhaler\b"),
     "nasal": (rf"{_INTO}nostrils?\b", r"\bnasal", r"\bnose\s+spray\b"),
     "rectal": (r"\brectal", r"\bp\.?r\b(?!\.?n)", r"\bsuppositor", r"\bin\s+(?:the|your)\s+rectum\b"),
@@ -391,10 +432,22 @@ _DOSE_RE = re.compile(
 _ONE = re.compile(rf"\b(?:1|one|an?)\s+(?:tablet|capsule|pill|caplet|tab|cap)\s*\(\s*({NUM}\s*(?:{UNIT_RE}))\s*\)", re.I)
 
 
+# "From 300 mg to 600 mg", "up from 300 mg", "instead of 300 mg": that one is over.
+_OLD = re.compile(rf"\b(?:from\s+{NUM}\s*(?:{UNIT_RE})\s*(?:to\b|,)"
+                  rf"|(?:(?:up|down|changed?|increased?|decreased?|raised?|lowered?|reduced?)\s+from|instead\s+of)"
+                  rf"\s+{NUM}\s*(?:{UNIT_RE}))", re.I)
+# "Half of a 60 mg extended-release tablet."
+_HALF = re.compile(r"\bhalf\s+(?=[^.;,()]{1,60}?\s(tablet|pill|capsule|patch)\b)", re.I)
+
+
 def plain_amounts(text: str, also: tuple[str, ...] = ()) -> str:
     """Every number right in front of its unit: "1 warfarin tablet" becomes "1 tablet", and "1 tablet (500 mg)" 500 mg."""
-    between = rf"\b({NUM})\s+(?:{_drugs(also)})\s+(?=(?:{UNIT_RE})(?![a-z]))"
-    return _ONE.sub(r"\1", _between(between).sub(r"\1 ", text))
+    between = (rf"\b((?:{NUM}\s*(?:to|-|\u2013|or)\s*)?{NUM})\s+(?:[a-z]+-[a-z]+\s+)?(?:{_drugs(also)})\s+"
+               rf"(?:(?:DS|XR|ER|SR|XL|CR|EC|[a-z]+-release|chewable|coated)\s+)*(?=(?:{UNIT_RE})(?![a-z]))")
+    text = _between(between).sub(r"\1 ", text)
+    counted = rf"\b(take|give|swallow|chew)\s+(one|two|three|four|[1-4])\s+(?=(?:{_drugs(also)})\b(?!\s*(?:\d|{UNIT_RE})))"
+    text = _between(counted).sub(r"\1 \2 tablet ", text)             # "take one prenatal vitamin"
+    return _ONE.sub(r"\1", _HALF.sub(r"half \1 ", text))
 
 
 @lru_cache(maxsize=512)
@@ -402,9 +455,12 @@ def _between(pattern: str) -> re.Pattern:
     return re.compile(pattern, re.I)
 
 
+_STRENGTHS = re.compile(r"(?<![\d/.])\d+(?:\.\d+)?/\d+(?:\.\d+)?\s*(?:mcg|mg)\b", re.I)      # "250/50 mcg" is how strong it is
+
+
 @lru_cache(maxsize=8192)
 def _dose(text: str) -> tuple[float | None, float | None, str]:
-    found = list(_DOSE_RE.finditer(text))
+    found = list(_DOSE_RE.finditer(_STRENGTHS.sub(" ", text)))
     # "Timolol 0.5% 1 drop": how strong it is comes before how much of it.
     for match in sorted(found, key=lambda m: normalise_unit(m.group(3) or m.group(5))[0] == "%"):
         if match.group(3):
@@ -420,6 +476,27 @@ def _dose(text: str) -> tuple[float | None, float | None, str]:
                 round(top * factor, 4) if top is not None else None,
                 unit)
     return None, None, ""
+
+
+_IN_MG = {"g": 1000, "mcg": 0.001}
+
+
+def in_mg(dose: float | None, most: float | None, unit: str) -> tuple:
+    """"1 g" and "1,000 mg" are one dose."""
+    by = _IN_MG.get(unit, 1)
+    return (dose and round(dose * by, 6), most and round(most * by, 6), "mg" if unit in _IN_MG else unit)
+
+
+_AT_MOST = re.compile(rf"\b(?:max(?:imum)?(?:\s+of)?|at\s+most|(?:not?|never|do\s+not\s+take)\s+more\s+than|up\s+to"
+                      rf"|do\s+not\s+exceed|limit(?:\s+to)?)\s*{NUM}\s*(?:{UNIT_RE})", re.I)
+
+
+def _all_doses(text: str) -> frozenset:
+    """Each amount that says how much to take: "20 mg tabs, 2 tabs" has two. A limit is none of them."""
+    text, out = _AT_MOST.sub(" ", _OLD.sub(" ", text)), set()
+    for match in _DOSE_RE.finditer(text):
+        out.add(in_mg(*_dose(match.group())))
+    return frozenset(out)
 
 
 def canonical_drug(name: str) -> str:
@@ -469,7 +546,17 @@ _MED_CUE = re.compile(
     # scripts/check_vocab.py.
     r"|\bmedicine|\bprescription\b|\bwritten\s+here\b|\bput\s+ice\b", re.I)
 
-_TAKES = re.compile(r"(?:then\s+)?(?:take|inject|inhale|swallow|chew|use|put|apply|place|spray)\b", re.I)
+# "Take 5 mg", "On Mondays, take 5 mg", "You can do this every 8 hours", "Each shot is 40 mg".
+_TAKES = re.compile(
+    r"(?:(?:on|at|in|for|every|each|once|twice|with|after|before|if|when)\b.{1,80}?\s|.{1,80}?[,:]\s+|then\s+|now\s+)?"
+    r"(?:you\s+(?:can\s+|may\s+|should\s+|must\s+|now\s+|need\s+to\s+)*)?"
+    r"(?:take|inject|inhale|swallow|chew|use|put|apply|place|spray|wear|breathe\s+in|drink\s+(?:it|this)|do\s+(?:it|this)"
+    r"|repeat\s+(?:it|this))\b"
+    r"|(?:the|your|each|one)\s+(?:dose|shot|injection|tablet|pill|capsule|patch|puff|drop|one)\s+(?:is|has|contains|stays|remains)\b"
+    r"|days?\s+\d+(?:\s*(?:-|to|through)\s*\d+)?\s*[:,]\s+(?:take|use|inject)\b", re.I)
+# The second step of a plan that doesn't say "then": "For the next five days, take 20 mg."
+_NEXT = re.compile(rf"for\s+the\s+(?:next|following)\s+{NUM}\s+(?:day|week|month)s?\b"
+                   rf"|days?\s+[2-9]\s*(?:-|to|through)\s*\d+\s*[:,]", re.I)
 
 # A ceiling on a PRN drug. "Do not exceed 6 tablets in 24 hours" is the
 # instruction that stops someone taking a safe dose eight times, and it sits in
@@ -501,18 +588,20 @@ def _max_per_day(segment: str) -> str:
 # DKA note must be taken even when the person is not eating; the bolus insulin
 # must be skipped when the meal is.
 _HOLD_RULES: list[tuple[str, str]] = [
-    (r"even\s+if\s+you\s+(?:are\s+not|do\s+not|don'?t|aren'?t)\s+eat",
+    (r"even\s+if\s+(?:you\s+)?(?:are\s+|do\s+)?(?:not|don'?t|aren'?t)\s+eat",
      "take even if not eating"),
-    (r"even\s+(?:if|when|once)\s+(?:you\s+(?:feel|are)\s+(?:better|well|fine)|symptoms\s+resolve)",
+    (r"even\s+(?:if|when|once)\s+(?:(?:you\s+)?(?:feel(?:ing)?|are)\s+(?:better|well|fine)|symptoms\s+resolve)",
      "take even if feeling better"),
-    (r"(?:omit|skip|hold)\s+(?:the\s+|this\s+|your\s+)?dose\s+if\s+you\s+skip",
+    (r"(?:omit|skip|hold)\s+(?:the\s+|this\s+|your\s+)?dose\s+if\s+you\s+skip"
+     r"|(?:omit|skip|hold)\s+(?:(?:the\s+|this\s+|that\s+|your\s+)?dose\s+)?if\s+(?:you\s+are\s+)?not\s+eating"
+     r"|if\s+you\s+(?:are\s+not\s+(?:eating|going\s+to\s+eat)|do(?:\s+not|n'?t)\s+eat),?\s+(?:skip|omit|hold|do\s+not\s+take)",
      "omit if the meal is skipped"),
     (r"if\s+you\s+(?:skip|miss)\s+(?:a|the|your|that)\s+meal,?\s+(?:skip|omit|do\s+not\s+take)",
      "omit if the meal is skipped"),
-    (r"(?:omit|skip|hold)\s+(?:the\s+|this\s+|your\s+)?dose\s+if", "omit if"),
-    (r"take\s+with\s+(?:a\s+meal|food)|with\s+(?:food|meals?)\b", "take with food"),
-    (r"on\s+an\s+empty\s+stomach|with\s+no\s+food", "take on an empty stomach"),
-    (r"do\s+not\s+double", "do not double a missed dose"),
+    (r"(?:omit|skip|hold)\s+(?:the\s+|this\s+|your\s+)?dose\s+if|leave\s+(?:the|this|that|your)\s+dose\s+out\s+if", "omit if"),
+    (r"with\s+(?:(?:a|your|each|every|the|all|some|of|three|3)\s+)*(?:food|meals?|something\s+to\s+eat)\b", "take with food"),
+    (r"(?:on\s+)?(?:an\s+)?empty\s+stomach|with\s+no\s+food", "take on an empty stomach"),
+    (r"do\s+not\s+(?:double|take\s+two\s+doses)", "do not double a missed dose"),
 ]
 
 
@@ -542,13 +631,24 @@ def _better_hold(existing: str, candidate: str) -> bool:
 def extract_medications(text: str, also: tuple[str, ...] = ()) -> list[Medication]:
     out: dict[str, Medication] = {}
     recent, recent_line = "", -1
-    named, named_line = "", -1
+    named, named_line = set(), -1
+    about: dict[int, set[str]] = {}
+    for line_no, segment in segments_with_lines(text):
+        about.setdefault(line_no, set()).update(name for name, _ in _drug_windows(segment, also))
     for line_no, segment in segments_with_lines(text):
         ceiling, windows = _max_per_day(segment), _drug_windows(segment, also)
-        if not windows and line_no == named_line and _TAKES.match(segment) \
-                and _dose(plain_amounts(segment))[0] is not None \
-                and (named not in out or out[named].dose is None):
-            windows = ((named, segment),)     # "Warfarin is your blood thinner. Take 5 mg once a day."
+        # "Take 15 mg on Sunday and never take it daily" has an order in front of its "not".
+        order = _NEGATION.split(segment)[0] if is_negated(segment) else segment
+        # "Warfarin is your blood thinner. Take 5 mg once a day." Or the other way round. With two medicines on a line
+        # it has to be the only one of the sentence before.
+        one = about[line_no] if len(about[line_no]) == 1 else named if named_line == line_no else set()
+        if windows:
+            named, named_line = {name for name, _ in windows}, line_no
+        if not windows and len(one) == 1 and _TAKES.match(order) and (order == segment or _all_doses(order)):
+            (name,) = one
+            further = name in out and (_CARRIES_ON.match(segment) or _NEXT.match(segment) and out[name].dose is not None)
+            if not further and (_all_doses(segment) or normalise_frequency(segment) not in ("", "as needed")):
+                windows = ((name, segment),)
         if not windows:
             # A sentence that names no medicine belongs to the one before it on
             # the same line. Not simply to the most recent one: with that looser
@@ -562,10 +662,9 @@ def extract_medications(text: str, also: tuple[str, ...] = ()) -> list[Medicatio
         # than 6 tablets in 24 hours".
         negated = is_negated(segment)
         has_cue = bool(_MED_CUE.search(segment))
-        named, named_line = windows[-1][0], line_no
         for name, window in windows:
             amounts = plain_amounts(window, also)
-            dose, dose_max, unit = _dose(_NEGATION.split(amounts)[0] if negated else amounts)
+            dose, dose_max, unit = _dose(_OLD.sub(" ", _NEGATION.split(amounts)[0] if negated else amounts))
             if negated and (dose is None or _under_a_not(segment, name, also)):
                 if ceiling and name in out and not out[name].max_per_day:
                     out[name] = replace(out[name], max_per_day=ceiling)
@@ -592,7 +691,7 @@ def extract_medications(text: str, also: tuple[str, ...] = ()) -> list[Medicatio
                 max_per_day=ceiling, then_dose=then_dose,
                 then_frequency=then_freq, then_duration_days=then_days,
                 then_duration_note=then_note, hold_rule=_hold_rule(window),
-                span=segment.strip())
+                amounts=_all_doses(plain_amounts(head, also)), span=segment.strip())
             existing = out.get(name)
             out[name] = candidate if existing is None else _merge_med(existing, candidate)
             recent, recent_line = name, line_no
@@ -608,12 +707,24 @@ def _carry(med: Medication, segment: str, ceiling: str) -> Medication:
         med = replace(med, hold_rule=rule)            # "Omit the dose if you skip the meal."
     if _UNTIL_FINISHED.search(segment) and not med.duration_note:
         med = replace(med, duration_note="until finished")   # "Complete the full course."
-    if _CARRIES_ON.match(segment) and not (
-            med.then_dose or med.then_frequency or med.then_duration_note):
-        dose, frequency, days, note = extract_second_phase(segment)      # "Then stop."
+    later = _CARRIES_ON.match(segment) or _NEXT.match(segment)
+    if re.search(_AS_NEEDED, segment, re.I) and not later and not _action(segment):       # but not "call if needed"
+        med = replace(med, frequency=_how_often(med.frequency, "as needed", segment))
+    if later and not (med.then_dose or med.then_frequency or med.then_duration_note):
+        dose, frequency, days, note = extract_second_phase(      # "Then stop."
+            segment if _CARRIES_ON.match(segment) else f"then {segment}")
         med = replace(med, then_dose=dose, then_frequency=frequency,
                       then_duration_days=days, then_duration_note=note)
     return med
+
+
+def _how_often(first: str, second: str, span: str) -> str:
+    """Two sentences may share it: "If it hurts, take one. You can do this every 8 hours." Or the other way round, but
+    then it has to be said outright, because "take it with food if you feel sick" is no "as needed"."""
+    pace = second.removesuffix("as needed").strip()
+    if pace and first == "as needed" or second == "as needed" and first and re.search(_AS_NEEDED, span, re.I):
+        return f"{pace or first.removesuffix('as needed').strip()} as needed".strip()
+    return first or second
 
 
 def _under_a_not(segment: str, drug: str, also: tuple[str, ...]) -> bool:
@@ -627,13 +738,16 @@ def _merge_med(first: Medication, second: Medication) -> Medication:
     mention rather than letting a later partial restatement overwrite a full one."""
     def pick(a, b):
         return a if a not in (None, "") else b
+    was, now = (in_mg(med.dose, med.dose_max, med.unit) for med in (first, second))
+    if was[0] and now[0] and was[2] == now[2] and was != now:    # "Take 10 mg on Sundays for 3 weeks" is another order
+        return replace(first, amounts=first.amounts | second.amounts)
     return Medication(
         name=first.name,
         dose=pick(first.dose, second.dose),
         dose_max=pick(first.dose_max, second.dose_max),
         unit=pick(first.unit, second.unit),
         route=pick(first.route, second.route),
-        frequency=pick(first.frequency, second.frequency),
+        frequency=_how_often(first.frequency, second.frequency, second.span),
         duration_days=pick(first.duration_days, second.duration_days),
         duration_note=pick(first.duration_note, second.duration_note),
         max_per_day=pick(first.max_per_day, second.max_per_day),
@@ -642,7 +756,7 @@ def _merge_med(first: Medication, second: Medication) -> Medication:
         then_duration_days=pick(first.then_duration_days, second.then_duration_days),
         then_duration_note=pick(first.then_duration_note, second.then_duration_note),
         hold_rule=pick(first.hold_rule, second.hold_rule),
-        span=first.span)
+        amounts=first.amounts | second.amounts, span=first.span)
 
 
 # ---------------------------------------------------------------------------
@@ -669,6 +783,9 @@ _FOLLOWUP_CUE = re.compile(
     r"|\bis\s+(?:required|indicated|needed|due|scheduled)\s+in\b", re.I)
 
 
+_SAME_VISIT = re.compile(r"\bat\s+(?:that|this|the\s+same)\s+(?:visit|appointment|time)\b", re.I)
+
+
 @lru_cache(maxsize=8192)
 def _roles(segment: str) -> tuple[str, ...]:
     return tuple(_drop_covered(matching_keys(FOLLOWUP_ROLES, segment), ROLE_SUBSUMES))
@@ -682,7 +799,8 @@ def _drop_covered(found: list[str], covers: dict[str, tuple[str, ...]]) -> list[
 
 def extract_follow_ups(text: str) -> list[FollowUp]:
     seen: dict[tuple[str, int | None], tuple[str, str]] = {}
-    for segment in segments(text):
+    last, last_line = None, -1
+    for line_no, segment in segments_with_lines(text):
         if is_negated(segment) or segment.rstrip().endswith(":"):
             # A bare section header ("Follow-up:") announces appointments; it is
             # not one itself.
@@ -693,6 +811,9 @@ def extract_follow_ups(text: str) -> list[FollowUp]:
             # invented an undated appointment from every such sentence.
             continue
         window = extract_window(segment)
+        if window is None and line_no == last_line and _SAME_VISIT.search(segment):
+            window = last
+        last, last_line = window, line_no
         roles = _roles(segment)
         if len(segment.split()) <= 3 and window is None and not roles:
             # A standalone section heading, "FOLLOW-UP" on its own line with no
@@ -710,11 +831,22 @@ def extract_follow_ups(text: str) -> list[FollowUp]:
             # the same bucket the rewrite's "your doctor" lands in. Without this
             # a name-to-role simplification would score as a false error.
             roles = ("clinic",)
-        for role in roles:
+        for role, window in _windows(segment, roles, window):
             seen.setdefault((role, window),
                             (segment.strip(), _said(FOLLOWUP_ROLES, role, segment)))
     return assign_ordinals([(role, window, span, said)
                             for (role, window), (span, said) in seen.items()])
+
+
+def _windows(segment: str, roles: tuple[str, ...], window: int | None) -> list[tuple[str, int | None]]:
+    """"See your family doctor in one week and the heart doctor in two" has a date for each. Every one of them has to
+    stand behind its name, or nobody knows whose it is."""
+    starts = sorted((match.start(), role) for role in roles
+                    if role in FOLLOWUP_ROLES and (match := alias_pattern(tuple(FOLLOWUP_ROLES[role])).search(segment)))
+    ends = [start for start, _ in starts[1:]] + [len(segment)]
+    own = {role: extract_window(segment[start:end]) for (start, role), end in zip(starts, ends)}
+    return [(role, own[role]) for role in roles] if len(own) == len(roles) > 1 and all(own.values()) else [
+        (role, window) for role in roles]
 
 
 def _said(table: dict, key: str, segment: str) -> str:
@@ -794,9 +926,12 @@ _URGENCY = re.compile(
     r"|\bwithout\s+delay\b|\burgent", re.I)
 
 
+_A_NAME = re.compile(r"\bcall(?:ed|s)?\s+(?:this|that|it)\b(?!\s+(?:number|phone|line|office|clinic))", re.I)
+
+
 @lru_cache(maxsize=8192)
 def _action(segment: str) -> str:
-    found = matching_keys(ACTIONS, segment)
+    found = matching_keys(ACTIONS, _A_NAME.sub(" ", segment))       # "We call that a clot" asks for no call
     if not found:
         return ""
     best = max(found, key=lambda a: ACTION_SEVERITY[a])
@@ -912,8 +1047,9 @@ _WAIT_RE = re.compile(
 # at all while taking oxycodone" has two limits and the second is the binding
 # one; four notes in the corpus are written this way.
 _CONDITION_RULES: list[tuple[str, str]] = [
-    (r"while\s+(?:you\s+are\s+)?(?:still\s+)?(?:tak|us)\w*\s+(?:the\s+|your\s+|any\s+)?"
-     r"(DRUGS|opioids?|narcotics?|pain\s+medicine|sedating\s+medication)",
+    (r"while\s+(?:you\s+are\s+)?(?:still\s+)?(?:(?:tak|us)\w*|on)\s+(?:the\s+|your\s+|any\s+|strong\s+)*"
+     r"(DRUGS|(?:opioids?|narcotics?)(?:\s+pain\s+(?:medicines?|medications?|pills?))?|pain\s+(?:medicines?|medications?|pills?)"
+     r"|sedating\s+medication)",
      "while taking {0}"),
     (r"\bunassisted\b|\bwithout\s+(?:any\s+)?help\b|\bon\s+your\s+own\b", "unassisted"),
     (r"\bunsupervised\b", "unsupervised"),
@@ -930,7 +1066,8 @@ def _condition(segment: str, also: tuple[str, ...] = ()) -> str:
         if not match or not template:
             continue
         if match.groups():
-            return template.format(canonical_drug(match.group(1)).lower())
+            drug = canonical_drug(match.group(1))
+            return template.format("pain medicine" if re.match(r"(?:opioid|narcotic|pain)", drug) else drug)
         return template
     return ""
 
@@ -1027,18 +1164,20 @@ def stated_in(facts: FactSet, key: tuple, field: str, value: object) -> str:
 def _belongs_to_medicine(segment: str) -> bool:
     return bool(_max_per_day(segment) or _hold_rule(segment)
                 or extract_duration(segment)[1] == "until finished"
-                or _CARRIES_ON.match(segment))
+                or _CARRIES_ON.match(segment) or _NEXT.match(segment))
 
 
 def extract(text: str, also: tuple[str, ...] = ()) -> FactSet:
     """The one entry point. Called on the original and on every rewrite. `also`
     are medicines that no list has and that `names.py` found in the two texts."""
+    given = text
+    text, before = without_shorthand(text)
     facts = FactSet(
         medications=sorted(extract_medications(text, also), key=lambda m: m.name),
         follow_ups=sorted(extract_follow_ups(text), key=lambda f: (f.who, f.ordinal)),
         red_flags=sorted(extract_red_flags(text), key=lambda r: r.symptom),
         restrictions=sorted(extract_restrictions(text, also), key=lambda r: r.activity),
-        lines=read_lines(text, also), text=text, also=also,
+        lines=read_lines(text, also), text=given, written=text, before=before, also=also,
     )
     facts.sources = _sources(text, facts)
     facts.lines = [replace(line, facts=frozenset(facts.sources.get(line.sentence, ())))

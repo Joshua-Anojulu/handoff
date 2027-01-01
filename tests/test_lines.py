@@ -7,7 +7,7 @@ import pytest
 
 from core.diff import diff
 from core.extract import extract
-from core.vocab import BRAND_TO_GENERIC
+from core.lines import words_in
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -35,6 +35,52 @@ def complaints(original: str, rewrite: str) -> list[str]:
 ])
 def test_other_words_for_the_same_thing_are_fine(original, rewrite):
     assert complaints(original, rewrite) == []
+
+
+@pytest.mark.parametrize("one,other", [line.split(" = ") for line in """
+remain upright = sit up or stand
+stay upright = sit up or stand
+upright = sit up or stand
+low residue diet = low fiber diet
+low-residue diet = low-fiber diet
+oxygen continuously = oxygen all the time
+continuous oxygen = oxygen all the time
+oxygen around the clock = oxygen all the time
+crutches at all times = crutches all the time
+your pulse = your heart rate
+neutropenic = white blood cells are low
+neutropenia = low white blood cells
+throw out the rest = discard the rest
+throw away the rest = discard the rest
+avoid face and axillae = avoid face and armpits
+the left axilla = the left armpit
+to catch up = to compensate
+clean with normal saline = cleanse with salt water
+rinse with saline = rinse with salt water
+BRAT diet = bland food
+bland diet = bland food
+for insomnia = for trouble sleeping
+if you cannot sleep = if you have trouble sleeping
+if you can't sleep = if you have trouble sleeping
+TED hose = compression stockings
+tight stockings = support stockings
+walk as tolerated = walk as you feel able
+rotate sites = use a different spot each time
+rotate injection sites = use a different spot each time
+rotate the site = use a different spot each time
+anaphylaxis = a severe allergic reaction
+fever or rigors = fever or shaking chills
+leave it open to air = leave it uncovered
+before you use the bathroom = before you go to the bathroom
+it will drop off = it will come off
+advance diet as tolerated = go back to your usual food step by step as your stomach allows
+advance your diet as tolerated = go back to your usual food step by step as your stomach allows
+refrigerate it = keep it in the fridge
+recheck it = test it again
+insert nothing = push nothing in
+""".strip().splitlines()])
+def test_what_other_people_say_for_it(one, other):
+    assert words_in(one) == words_in(other)
 
 
 def test_an_explanation_may_come_and_go():
@@ -151,6 +197,15 @@ def test_a_lost_not_that_only_the_rewrite_leads_to():
     assert complaints(note, rewrite) == []
     assert complaints(note, rewrite.replace("Do not take two doses", "Take two doses")) == [
         'The "not" is gone from "Do not double a dose to compensate."']
+
+
+@pytest.mark.parametrize("was,now", [("Do not skip your", "Skip your"), ("you are not eating", "you are eating")])
+def test_a_lost_not_next_to_another_one(was, now):
+    """"Do not skip your insulin, even if you are not eating" has two, and each of them counts."""
+    note, rewrite = ((ROOT / "data" / folder / "dka.txt").read_text(encoding="utf-8") for folder in ("notes", "rewrites"))
+    line = "Do not skip your long-acting insulin, even if you are not eating."
+    assert complaints(note, rewrite) == [] and line in rewrite
+    assert complaints(note, rewrite.replace(line, line.replace(was, now)))
 
 
 def test_a_dropped_line_does_not_make_the_not_next_to_it_new():

@@ -17,7 +17,8 @@ The second question is the one that keeps the first honest. A detector that
 flags everything finds every planted error and is useless.
 
 Mutations edit prose, never the fact set, so the whole extract-diff path is
-under test rather than just the comparison.
+under test rather than just the comparison. They edit the note as the checker
+reads it, with its shorthand written out (`shorthand.py`).
 
 What this cannot measure: every mutation starts from a fact the extractor has
 read. An instruction it cannot read is never broken here. `core/slips.py` picks
@@ -28,7 +29,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .extract import extract
+from .extract import extract, without_shorthand
 from .schema import FactSet
 
 
@@ -483,6 +484,7 @@ def mutations_for(note_id: str, text: str) -> list[Mutation]:
     All of them. This used to stop after two of each kind, which left the later
     drugs of a long note untested without saying so.
     """
+    text = without_shorthand(text)[0]
     facts = extract(text)
     out: list[Mutation] = []
     for mutator in MUTATORS:

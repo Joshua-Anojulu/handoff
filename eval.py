@@ -12,6 +12,10 @@ The studies, in the order that matters:
 `slips`        breaks the notes everywhere they can be broken, one change at a
                time, without asking the checker what it can read. This is the
                test it can fail.
+`pairs`        compares single orders with plain versions of them, faithful ones
+               and ones with one thing wrong, by a writer who had not seen the
+               checker. --study pairs lists what it gets wrong on those I worked
+               with, and only counts on those kept aside.
 `sensitivity`  breaks only what the checker has read, and knows for each break
                which complaint is right. This is the test it must not fail.
 `extraction`   compares what the checker reads with labels made by somebody
@@ -50,7 +54,7 @@ from core.text import note_id, strip_metadata
 
 DATA = Path(__file__).resolve().parent / "data"
 NOTES, REWRITES, LETTERS = DATA / "notes", DATA / "rewrites", DATA / "letters"
-GOLD, RESULTS = DATA / "gold", DATA / "results"
+GOLD, RESULTS, PAIRS = DATA / "gold", DATA / "results", DATA / "pairs"
 
 Texts = list[tuple[str, str]]
 
@@ -142,6 +146,48 @@ def study_slips(notes: Texts) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# single orders, in the words of somebody who had not seen the checker
+
+def score_pairs(rows: list[dict]) -> tuple[dict, list[str]]:
+    count, wrong = Counter(), []
+    for row in rows:
+        said = [item.message() for item in diff(extract(f"- {row['note']}"), extract(f"- {row['plain']}")).errors]
+        faithful = row["kind"] == "faithful"
+        count["faithful" if faithful else "changed"] += 1
+        count["complained_about" if faithful else "noticed"] += bool(said)
+        if bool(said) == faithful:
+            wrong.append("\n".join(["", f"  {row['note']}", f"  {row['plain']}",
+                                    *([f"    {message}" for message in said] or [f"    missed: {row['what']}"])]))
+    return dict(count), wrong
+
+
+def study_pairs(details: bool) -> dict:
+    title("ORDERS IN THE WORDS OF SOMEBODY WHO HAD NOT SEEN THE CHECKER")
+    print("One line of a note and a plain version of it. Half of the plain versions or more")
+    print("are faithful, and a complaint about one of those is a false alarm. In the others")
+    print("one thing is wrong.\n")
+    print(f"{'':<34}{'false alarms':>16}{'mistakes noticed':>20}")
+    out, listed = {}, []
+    for name in ("worked_on", "kept_aside"):
+        out[name], wrong = score_pairs(json.loads((PAIRS / f"{name}.json").read_text(encoding="utf-8")))
+        if name == "worked_on":
+            listed = wrong
+    before = json.loads((RESULTS / "pairs_run.json").read_text())
+    for label, row in (("pairs I worked with, today", out["worked_on"]),
+                       ("pairs kept aside, today", out["kept_aside"]),
+                       ("  the same, before this work", before["before"]),
+                       ("  the same, right after it", before["after"])):
+        print(f"{label:<34}{row['complained_about']:>10} of {row['faithful']:<3}"
+              f"{row['noticed']:>13} of {row['changed']:<3}")
+    print("\nOnly the pairs kept aside say what to expect, because nobody looked at them while")
+    print("the checker was changed.")
+    if details:
+        print(f"\nWhat it still gets wrong on the pairs I worked with ({len(listed)}):")
+        print("\n".join(listed))
+    return out
+
+
+# ---------------------------------------------------------------------------
 # errors planted where the checker looks
 
 def study_sensitivity(notes: Texts) -> dict:
@@ -225,7 +271,7 @@ def study_extraction(notes: Texts, path: Path, label: str, details: bool) -> dic
     for family in (*sorted(set(count) - {"ALL"}), "ALL"):
         c = count[family]
         f1, equal = _f1(c["both"], c["only_ours"], c["only_labels"]), c["equal"] / c["both"]
-        rows[family] = {"f1": round(f1, 4), "same_value": round(equal, 4), **c}
+        rows[family] = {"f1": round(f1, 6), "same_value": round(equal, 6), **c}
         print(f"{family:<14}{c['both'] + c['only_labels']:>9}{c['both'] + c['only_ours']:>7}"
               f"{f1:>8.3f}{equal:>13.3f}")
     if details:
@@ -332,7 +378,7 @@ def save_rewrites(outcomes: list[LoopResult], folder: Path, writer: str) -> None
 
 # ---------------------------------------------------------------------------
 
-STUDIES = ("slips", "sensitivity", "extraction", "loop", "reading")
+STUDIES = ("slips", "pairs", "sensitivity", "extraction", "loop", "reading")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -375,6 +421,8 @@ def main(argv: list[str] | None = None) -> int:
     chosen = STUDIES if args.study == "all" else (args.study,)
     if "slips" in chosen:
         out["slips"] = study_slips(notes)
+    if "pairs" in chosen:
+        out["pairs"] = study_pairs(details=args.study == "pairs")
     if "sensitivity" in chosen:
         out["sensitivity"] = study_sensitivity(notes)
     if "extraction" in chosen:

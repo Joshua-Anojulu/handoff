@@ -32,6 +32,7 @@ class Fact:
     value: tuple              # what it says about it
     span: str = ""            # the source sentence, kept so every fact is checkable
     said: str = ""            # the words in it that named the fact
+    amounts: frozenset = frozenset()    # of a medicine: every amount that says how much to take
 
     @property
     def key(self) -> tuple:
@@ -68,6 +69,8 @@ class Medication:
     # instructions, and without this field the two facts were identical apart
     # from the drug name and the dose.
     hold_rule: str = ""
+    # "20 mg tabs, 2 tabs" and "two tablets, 20 mg each" are one dose. The value has room for the one that comes first.
+    amounts: frozenset = frozenset()
     span: str = ""
 
     def to_fact(self) -> Fact:
@@ -79,7 +82,7 @@ class Medication:
                      self.max_per_day, self.then_dose, self.then_frequency,
                      self.then_duration_days, self.then_duration_note,
                      self.hold_rule),
-                    self.span)
+                    self.span, amounts=self.amounts)
 
 
 @dataclass(frozen=True)
@@ -156,6 +159,8 @@ class FactSet:
     lines: list = field(default_factory=list)
     sources: dict = field(default_factory=dict)
     text: str = ""
+    written: str = ""           # the same without shorthand, which is what was read
+    before: dict = field(default_factory=dict)       # a sentence of that, and how it stands in the text
     also: tuple = ()            # medicines no list has, read here as if one had
 
     def facts(self) -> list[Fact]:

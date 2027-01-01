@@ -21,33 +21,15 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cached_property, lru_cache
 
-from .glossary import ABBREVIATIONS, ABBREVIATIONS_UPPER, PHRASES, WORDS
+from .amounts import NUMBER, SIDES, Amount, amounts_in
+from .glossary import ABBREVIATIONS, ABBREVIATIONS_UPPER, OTHER_WORDS, PHRASES, WORDS
 
 # A sentence counts as found when the other text has a place that shares at
 # least this share of its words, rare words counting more than common ones.
 ENOUGH = 0.5
-
-
-@dataclass(frozen=True)
-class Amount:
-    value: float
-    unit: str
-    side: str = ""            # ">" over, "<" under, "" neither
-    said: str = field(default="", compare=False)      # as the text has it
-
-    def agrees(self, other: "Amount") -> bool:
-        return (abs(self.value - other.value) < 1e-6 and self.unit == other.unit
-                and (not self.side or not other.side or self.side == other.side))
-
-    @property
-    def daily(self) -> bool:
-        return self.value == 1 and self.unit == "per day"
-
-    def __str__(self) -> str:
-        return self.said or f"{self.value:g} {self.unit}"
 
 
 @dataclass(frozen=True)
@@ -67,6 +49,9 @@ class Line:
     action: str = ""                      # what a warning sign here asks for
     about: str = ""                       # the medicine this line is about
     near: tuple[int, ...] = ()            # sentences it may have been split into
+    calls: str = ""                       # the same, if these words ask for it themselves
+    order: frozenset[tuple[str, str]] = frozenset()        # before or after what
+    lists: tuple[tuple[str, frozenset[str]], ...] = ()     # what a "not" forbids, one by one, if it is a list
     facts: frozenset[tuple] = frozenset() # what the first reading made of it
 
     @cached_property
@@ -79,6 +64,8 @@ class Line:
         marks |= {("fact", key) for key in self.facts}
         if self.about and not self.drugs:
             marks.add(("about", self.about))      # "do not exceed 6 tablets"
+        if self.calls:
+            marks.add(("calls", self.calls))      # "call 911 if it does not help"
         return tuple(sorted(marks, key=repr))
 
 
@@ -89,9 +76,11 @@ class Line:
 # clinical ones; these are the everyday choices a writer makes.
 _SAME = """
 doctor physician provider clinician prescriber
-medicine medication drug pill tablet therapy
+medicine medication drug pill tablet capsule caplet therapy
+help relief relieve
 cut incision wound
 bandage dressing
+stitch suture
 belly abdomen abdominal tummy
 poop stool bowel
 pee urine urinate urinating urinary void bladder
@@ -112,7 +101,7 @@ nose nasal nostril
 mouth oral orally
 tube cannula
 clot embolism
-raise elevate elevated raised
+raise elevate elevated raised prop
 walk ambulate walking
 soak submerge submersion
 leg extremity limb
@@ -120,9 +109,12 @@ sit seated sitting
 pain ache hurt sore painful
 bad severe badly
 worse worsen worsening
-talk speak speaking talking
-skip omit miss
+talk speak speaking talking consult
+skip omit miss hold
+wash bathe bathing
 often frequent frequently
+check test recheck retest
+insert push stick
 finish complete course
 stop discontinue quit cessation
 limit restrict
@@ -131,6 +123,7 @@ drink fluid hydration hydrate
 write record log
 allow permit let permitted allowed
 okay clear cleared
+full fully
 comfortable tolerate tolerated comfortably
 usual normal regular
 big large
@@ -147,7 +140,9 @@ see visit appointment follow
 surgery surgical surgeon operation
 begin start
 sugar glucose
-sex sexual
+sex sexual intercourse
+weight weigh
+leave stay remain
 color colour
 tobacco smoke smoking cigarette nicotine
 exercise sport sports
@@ -161,7 +156,10 @@ rest easy
 return back resume
 protect precaution precautions
 peel pull
-machine concentrator
+machine machinery concentrator
+refrigerate refrigerator refrigerated fridge
+beat rate
+milk dairy
 office service clinic team department
 crackling crepitus
 """
@@ -181,14 +179,15 @@ right away immediately now new one go goes going time times maintain contain
 containing amount amounts intake increasing despite long pass day days week weeks
 hour hours month months minute minutes daily weekly hourly mg mcg meq ml g f c
 gram grams liter liters litre litres pound pounds unit units puff puffs next
-tomorrow avoid
+tomorrow avoid don't doesn't can't won't isn't aren't passing please anything something everything however
+three four five six seven eight nine ten twelve
 """.split())
 
 
 def _stem(word: str) -> str:
     for suffix in ("ingly", "ing", "ies", "ed", "es", "ly", "s"):
         if (word.endswith(suffix) and len(word) - len(suffix) >= 3
-                and not word.endswith("eed")):
+                and not word.endswith("eed") and not (suffix == "s" and word.endswith("ss"))):
             word = word[:-len(suffix)]
             break
     if len(word) > 4 and word[-1] == word[-2] and word[-1] not in "aeiouls":
@@ -202,7 +201,7 @@ for _row in _SAME.strip().splitlines():
     for _word in _group:
         _CANON.setdefault(_stem(_word), _stem(_group[0]))
 
-_PLAIN = {**{k: v for k, v in PHRASES.items() if v}, **WORDS, **ABBREVIATIONS}
+_PLAIN = {**{k: v for k, v in PHRASES.items() if v}, **WORDS, **ABBREVIATIONS, **OTHER_WORDS}
 _PLAIN_RE = re.compile(r"(?<![A-Za-z0-9])("
                        + "|".join(re.escape(k) for k in sorted(_PLAIN, key=len, reverse=True))
                        + r")(?![A-Za-z0-9])", re.I)
@@ -216,8 +215,14 @@ def _plain(text: str) -> str:
     text = _PLAIN_RE.sub(lambda m: _PLAIN[m.group().lower()], text)
     text = re.sub(r"\b(\w+)[\s-]free\b(?!\s+of\b)", r"no \1", text)   # "symptom free"
     text = re.sub(r"\bfree\s+of\s+(\w+)", r"no \1", text)            # "free of fever"
-    return re.sub(r"\b(?:take|peel|pull)\s+(it|them|the\s+\w+)\s+off\b", r"remove \1",
-                  text, flags=re.I)
+    text = re.sub(r"\bleave\s+((?:[\w-]+\s+){1,4}?)(?:on|in\s+place|alone)\b", r"do not remove \1", text, flags=re.I)
+    text = re.sub(r"\b(?:stays?|remains?)\s+(?:on|in\s+place)(?=\s+(?:until|for)\b|\s*[.,;]|$)", "do not remove", text,
+                  flags=re.I)
+    # A limit is no ban: "do not take more than 5 doses" is "at most 5 doses".
+    text = re.sub(rf"\b(?:(?:do\s+not|don'?t|never)\s+(?:take|give|use|have|drink|eat|exceed)\s+(?:more\s+than\b)?"
+                  rf"|(?:no|not)\s+(?:more|greater|higher|longer|heavier)\s+than\b)(?=\s*{NUMBER}\b)", "at most", text, flags=re.I)
+    return re.sub(r"\b(?:take|peel|pull)(?:\s+(it|them|(?:the|your)\s+\w+))?\s+(?:off|out)\b",
+                  lambda m: f"remove {m[1] or ''}", text, flags=re.I)
 
 
 def _word_list(plain: str) -> list[str]:
@@ -232,109 +237,35 @@ def _word_list(plain: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# amounts
+# what a "not" governs
 
-_COUNT = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
-          "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12,
-          "once": 1, "twice": 2}
-_N = r"(?:\d+(?:,\d{3})*(?:\.\d+)?|" + "|".join(_COUNT) + r")"
-
-# (pattern after the number, canonical unit, factor). Hours that make whole
-# days, weeks and months are counted in days, so "72 hours" is "3 days".
-_UNITS = (
-    (r"mg/dl", "mg/dL", 1), (r"mmol/l", "mmol/L", 1),
-    (r"mcg|micrograms?", "mcg", 1), (r"mg|milligrams?", "mg", 1),
-    (r"meq", "mEq", 1), (r"g|grams?", "mg", 1000),
-    (r"ml|millilit(?:er|re)s?", "mL", 1), (r"lit(?:er|re)s?", "litres", 1),
-    (r"units?", "units", 1), (r"puffs?", "puffs", 1),
-    (r"tablets?|pills?|capsules?", "tablets", 1), (r"cups?", "cups", 1),
-    (r"pounds?|lbs?", "pounds", 1), (r"kilograms?|kgs?", "kilograms", 1),
-    (r"(?:°\s*|degrees\s+)?f|fahrenheit", "F", 1),
-    (r"(?:°\s*|degrees\s+)?c|celsius", "C", 1), (r"pads?", "pads", 1), (r"%|percent", "%", 1),
-    (r"min(?:ute)?s?", "minutes", 1), (r"h(?:ou)?rs?|h", "hours", 1),
-    (r"(?:more\s+)?days?", "days", 1), (r"weeks?", "days", 7),
-    (r"months?", "days", 30), (r"years?", "days", 365),
-)
-_PERIOD = {"minute": "minute", "hour": "hour", "hourly": "hour", "day": "day",
-           "daily": "day", "morning": "day", "night": "day", "nightly": "day",
-           "evening": "day", "week": "week", "weekly": "week", "month": "month"}
-_SHORT = {"QD": (1, "per day"), "BID": (2, "per day"), "TID": (3, "per day"),
-          "QID": (4, "per day"), "QHS": (1, "per day")}
-_EACH = r"(?:an?|per|each|every|in\s+(?:an?|one|any)|the\s+next)"
-
-_AMOUNT_RE = re.compile(
-    r"(?P<short>\b(?:QD|BID|TID|QID|QHS)\b)"
-    rf"|(?:\bq|\bevery\s+)(?P<gap>{_N})(?:\s*(?:-|to)\s*(?P<gap2>{_N}))?\s*(?P<gapunit>h(?:ours?)?|days?|weeks?)\b"
-    rf"|\b(?P<times>{_N})(?:\s+times)?\s+(?:{_EACH}\s+(?P<per>minute|hour|day|morning|night|evening|week|month)|(?P<ly>daily|weekly|hourly))\b"
-    rf"|\bin\s+(?:any\s+)?(?P<full>24\s+hours)\b"
-    rf"|(?P<edge>(?<![\d.])(?<![A-Za-z]){_N})\s*(?P<unit>"
-    + "|".join(pattern for pattern, _, _ in _UNITS) + r")(?![A-Za-z])"
-    rf"|\b{_EACH}\s+(?P<each>minute|hour|day|morning|night|evening|week|month)\b"
-    r"|\b(?P<plain>daily|weekly|hourly|nightly)\b|(?P<bed>\bat\s+bedtime\b)"
-    r"|\b(?:next\s+(?P<next>week|month)|(?P<soon>tomorrow))\b", re.I)
-
-_OVER = r"over|above|(?:more|greater|higher|longer|bigger|larger)\s+than|exceeds?|at\s+least|minimum(?:\s+of)?|after"
-_UNDER = (r"under|below|(?:less|fewer|lower)\s+than|falls?\s+below|at\s+most|up\s+to|maximum(?:\s+of)?"
-          r"|limit(?:\s+\w+){0,2}\s+to|restrict(?:\s+\w+){0,3}\s+to|within|before")
-_SIDE_RE = re.compile(rf"(?:\b(?P<over>{_OVER})|\b(?P<under>{_UNDER}))\s+$", re.I)
-_NOT_RE = re.compile(r"\b(?:do\s+not|does\s+not|don'?t|doesn'?t|will\s+not|won'?t|cannot|can'?t"
-                     r"|should\s+not|must\s+not|not|no|never|avoid|abstain\s+from|stay\s+away\s+from"
-                     r"|refrain\s+from|without|unable\s+to|prevents?|(?:keeps?|stops?)\s+you\s+from"
+# "Hold aspirin for 5 days", but not "hold it for pressure" or "hold metoprolol if your pulse is low".
+ON_HOLD = (r"hold\s+(?!(?:for|on|onto|still|it|them|off|the\s+dose|this\s+dose|that\s+dose)\b)"
+           r"(?![^.;]*\b(?:if|when|for\s+(?:a\s+)?(?:pulse|heart|top|blood|temperature))\b)")
+_NOT_RE = re.compile(rf"\b(?:(?P<stop>{ON_HOLD}|stop\s+(?:taking|using))"
+                     r"|do\s+not|does\s+not|don'?t|doesn'?t|will\s+not|won'?t|cannot|can'?t|should\s+not|must\s+not|not"
+                     r"|no\s+one|nobody|no|none|nothing|hold\s+off(?:\s+on)?|never|avoid"
+                     r"|abstain\s+(?:\w+ly\s+)?from|stay\s+away\s+(?:\w+ly\s+)?from|refrain\s+from|without"
+                     r"|except(?!\s+(?:for\s+|on\s+)?\d|\s+on\b)|unable\s+to|(?<!\bto\s)prevents?|(?:keeps?|stops?)\s+you\s+from"
                      r"|(?:stay|steer|keep)\s+(?:well\s+)?(?:clear|out)\s+of|give\s+up|leave(?=[^.;]*\balone\b)"
-                     r"|keep(?=[^.;]*\baway\s+from\b))\b",
+                     r"|keep(?=[^.;]*?\b(?:away\s+from|off|out\s+of)\b))\b",
                      re.I)
-_CLAUSE = re.compile(r"[,;:.()]|\b(?:until|unless|if|when|while|because|but|then|even)\b", re.I)
-
-
-def _number(token: str) -> float:
-    token = token.lower().replace(",", "")
-    return float(_COUNT[token]) if token in _COUNT else float(token)
+# "No driving, swimming, or climbing ladders" forbids all three.
+_LISTED = re.compile(r"(?:[^,;:.()]+,\s*)+[^,;:.()]*?\b(?:or|nor)\s+[^,;:.()]+", re.I)
+_ORDER = re.compile(r"(?:^|[,;:.])\s*(?:(?:and|so|then|but|you)\s+)*$", re.I)    # not "bruises with no cause, or black stool"
+_CLAUSE = re.compile(r"[,;:.()]|\b(?:until|unless|if|when|while|because|but|then|even|and\s+(?:should|must|may|will|can))\b", re.I)
 
 
 def _scopes(text: str) -> list[tuple[int, int]]:
     """The stretch of text each "not" governs: up to the end of its clause."""
     out = []
     for match in _NOT_RE.finditer(text):
-        end = _CLAUSE.search(text, match.end())
+        if match["stop"] and out and match.start() < out[-1][1]:
+            continue                    # "do not stop taking it"
+        listed = _ORDER.search(text, 0, match.start()) and _LISTED.match(text, match.end())
+        end = _CLAUSE.search(text, listed.end() if listed else match.end())
         out.append((match.end(), end.start() if end else len(text)))
     return out
-
-
-def _amounts(text: str) -> tuple[Amount, ...]:
-    scopes, out = _scopes(text), []
-    for m in _AMOUNT_RE.finditer(text):
-        g = m.groupdict()
-        if g["short"]:
-            value, unit = _SHORT[g["short"].upper()]
-        elif g["gap"]:
-            word = "days" if g["gapunit"].lower().startswith("d") else (
-                "weeks" if g["gapunit"].lower().startswith("w") else "hours")
-            value, unit = _number(g["gap2"] or g["gap"]), f"{word} apart"
-            if g["gap2"]:
-                out.append(Amount(_number(g["gap"]), unit, said=m.group()))
-        elif g["times"]:
-            value, unit = _number(g["times"]), "per " + _PERIOD[(g["per"] or g["ly"]).lower()]
-        elif g["next"] or g["soon"]:
-            value, unit = {"week": 7.0, "month": 30.0}.get((g["next"] or "").lower(), 1.0), "days"
-        elif g["full"] or g["bed"]:
-            value, unit = 1.0, "per day"
-        elif g["each"] or g["plain"]:
-            value, unit = 1.0, "per " + _PERIOD[(g["each"] or g["plain"]).lower()]
-        else:
-            value = _number(g["edge"])
-            unit, factor = next((name, by) for pattern, name, by in _UNITS
-                                if re.fullmatch(pattern, g["unit"], re.I))
-            value *= factor
-            if unit == "hours" and value % 24 == 0:
-                value, unit = value / 24, "days"
-        side = _SIDE_RE.search(text[:m.start()])
-        said = text[side.start() if side else m.start():m.end()].strip()
-        sign = "" if not side else ">" if side.group("over") else "<"
-        if sign and any(a <= side.start() < b or a <= m.start() <= b and side.start() <= a
-                        for a, b in scopes):
-            sign = "<" if sign == ">" else ">"      # "not more than" is "at most"
-        out.append(Amount(float(value), unit, sign, said))
-    return tuple(dict.fromkeys(out))
 
 
 # ---------------------------------------------------------------------------
@@ -343,14 +274,38 @@ def _amounts(text: str) -> tuple[Amount, ...]:
 # A statement starts with what it is about ("The strips will come off"), an
 # order starts with a verb or a "no". A statement still counts when it allows
 # or demands something, or carries a number.
-_STATEMENT = re.compile(r"(?:an?|the|this|these|those|it|they|that|your|you|we|both|there)\b"
+_STATEMENT = re.compile(r"(?:an?|some|most|many|the|this|these|those|it|they|that|your|you|we|both|there)\b"
                         r"|(?!you\b)\w+\s+(?:can|may|will)\b", re.I)
 _REASON = re.compile(r"\w+\s+(?:reduces?|lowers?|increases?|raises?|keeps?|causes?|impairs?|helps?)\b", re.I)
 _HAPPENED = re.compile(r"(?!no\b|do\b|avoid\b)(?:[\w-]+\s+){1,6}(?:is|are|was|were|has\s+been|have\s+been)\s+\w+ed\b"
                        r"|.*\b(?:admitted|achieved|grew|showed)\b"
                        r"|(?:diagnosis|procedure|treated|what\s+(?:you\s+have|happened))\b"
+                       r"|(?!during\b)[a-z]+ing\s+(?:[\w-]+\s+){0,4}[\w-]+[.:]$"       # "Moving about."
                        r"|.*\sprescribed\.?$", re.I)
 _ASKS = re.compile(r"\b(?:should|must|need\s+to|permitted|allowed)\b|\byou\s+(?:may|can)\b", re.I)
+
+
+def _order(plain: str) -> frozenset[tuple[str, str]]:
+    """"After the blood draw": {("after", "blood")}."""
+    return frozenset((m[1].lower(), words[0]) for m in re.finditer(r"\b(before|after)\s+([^,;:.()]+)", plain, re.I)
+                     if (words := _word_list(m[2])))
+
+
+def _each_ing(forbidden: list[str]) -> list[str]:
+    """"No driving, swimming, or climbing ladders": each of them is forbidden, and not only the first."""
+    items = [item for part in forbidden for item in re.split(r",|\bor\b|\bnor\b", part) if re.match(r"\s*\w+ing\b", item)]
+    return [words[0] for words in map(_word_list, items) if words]
+
+
+def _items(sentence: str) -> tuple[tuple[str, frozenset[str]], ...]:
+    """"No potassium supplements or salt substitutes" are two things. After "do not" the first one has a verb in it,
+    and that may become another one."""
+    out = []
+    for ban in _BAN.finditer(sentence):
+        found = [item.strip() for item in re.split(r",|\bor\b|\band\b|/", _WHY.split(ban[2])[0])]
+        if len(found) > 1:
+            out += found if ban[1].lower() in ("no", "without", "avoid") else found[1:]
+    return tuple((item, words) for item in out if (words := words_in(item)))
 
 
 @lru_cache(maxsize=16384)
@@ -365,25 +320,30 @@ def _read(sentence: str, also: tuple[str, ...] = ()) -> dict:
     outside = plain
     for a, b in reversed(spans):
         outside = outside[:a] + " " + outside[b:]
-    amounts = _amounts(plain_amounts(sentence, also))
+    read = plain_amounts(sentence, also)
+    amounts = amounts_in(read, _scopes(read))
     asks = bool(_ASKS.search(sentence))
-    states = (_STATEMENT.match(sentence) or _REASON.match(sentence)) and not amounts
+    states = (_STATEMENT.match(sentence) or _REASON.match(sentence)) and all(a.unit in SIDES for a in amounts)
     return dict(
         words=frozenset(_word_list(plain)), amounts=amounts,
         drugs=frozenset(name for name, _ in _drug_windows(sentence, also)),
         clinics=tuple((role, _said(FOLLOWUP_ROLES, role, sentence))
                       for role in matching_keys(FOLLOWUP_ROLES, sentence)
                       if role not in ("lab", "imaging")),
-        nots=frozenset(words[0] for words in scopes if words),
+        nots=frozenset([words[0] for words in scopes if words] + _each_ing([plain[a:b] for a, b in spans])),
         under=frozenset(word for words in scopes for word in words),
+        lists=_items(sentence),
         free=frozenset(_word_list(outside)),
-        tells=asks or not (states or _HAPPENED.match(sentence)))
+        tells=(asks or not (states or _HAPPENED.match(sentence))) and not sentence.endswith("?"),
+        order=_order(plain))
 
 
 def _stems(*words: str) -> frozenset[str]:
     return frozenset(_CANON.get(_stem(w), _stem(w)) for w in words)
 
 
+_BAN = re.compile(r"\b(do\s+not|don'?t|avoid|never|no|without)\s+([^.;:()]+)", re.I)
+_WHY = re.compile(r"\s(?:as|because|since|so|which|that|while|if|when|until|unless|for|with|during|after|before)\b", re.I)
 _ENDING = _stems("skip", "stop", "forget")
 _VAGUE = _stems("medicine", "take", "need")       # too common to pin a "not" on
 
@@ -392,13 +352,14 @@ def words_in(text: str) -> frozenset[str]:
     return frozenset(_word_list(_plain(text)))
 
 
-def amounts_in(text: str) -> tuple[Amount, ...]:
-    return _amounts(text)
-
-
 # "Keep it dry for 48 hours, then remove it" is two instructions, and so is
 # "do not smoke, and do not let anybody smoke near the oxygen".
-_SECOND = re.compile(r"(?:,|;)?\s+(?=(?:and\s+)?then\b)|;\s+|,\s+(?=and\s+(?:do\s+)?not\b)", re.I)
+_SECOND = re.compile(r"(?<!\bby)(?<!\buntil)(?<!\bbefore)(?<!\bsince)(?<!\bfrom)(?:,|;)?\s+(?=(?:and\s+)?then\b)|;\s+"
+                     r"|,\s+(?=and\s+(?:do\s+)?not\b|but\s+call\b)|\s+(?=and\s+(?:should|must)\s+not\b)", re.I)
+
+
+def parts_of(sentence: str) -> list[str]:
+    return [part for part in _SECOND.split(sentence) if re.search(r"[A-Za-z]", part)]
 
 
 def read_lines(text: str, also: tuple[str, ...] = ()) -> list[Line]:
@@ -409,13 +370,14 @@ def read_lines(text: str, also: tuple[str, ...] = ()) -> list[Line]:
     parts = [(row, sentence, part, action)
              for (row, sentence), (action, _) in zip(whole, actions)
              if not rows[row].lstrip().startswith("#")
-             for part in _SECOND.split(sentence) if re.search(r"[A-Za-z]", part)]
+             for part in parts_of(sentence)]
     out, about, about_row = [], "", -1
     for i, (row, sentence, part, action) in enumerate(parts):
         seen = _read(part, also)
         if seen["drugs"]:
             about, about_row = min(seen["drugs"]), row
-        near = [j for j in (i - 1, i + 1) if 0 <= j < len(parts) and parts[j][0] == row]
+        near = [j for j, other in enumerate(parts)
+                if j != i and other[0] == row and (abs(j - i) == 1 or other[1] == sentence)]
         if part.endswith(":"):
             # A heading and the list under it are one instruction.
             for j in range(i + 1, len(parts)):
@@ -430,7 +392,7 @@ def read_lines(text: str, also: tuple[str, ...] = ()) -> list[Line]:
         asks = bool(_action(sentence)) or bool(action) and bullet
         out.append(Line(part, sentence, **{
             **seen, "tells": not heading and (asks or seen["tells"] and _read(sentence, also)["tells"])},
-                        heading=heading, action=action, near=tuple(near),
+                        heading=heading, action=action, calls=_action(part), near=tuple(near),
                         about=about if about_row == row else ""))
     return out
 
@@ -454,7 +416,18 @@ class Place:
         return any(name == drug or name.startswith(drug + " ") for name in self.drugs)
 
     def has(self, amounts) -> bool:
-        return all(any(a.agrees(b) for b in self.amounts) for a in amounts)
+        return all(any(a.agrees(b) for b in self.amounts) or self._adds_up(a) for a in amounts)
+
+    def _adds_up(self, total: Amount) -> bool:
+        """"Two tablets, 20 mg each, 40 mg in all" is what "20 mg tabs, 2 tabs" says, and "18 mcg" what "18 mcg caps,
+        1 cap" says."""
+        if total.unit == "tablets" and total.value == 1:
+            units = {a.unit for a in self.amounts}
+            return "tablets" not in units and bool(units & {"mg", "units", "mEq"})
+        return total.unit in ("mg", "units") and any(
+            abs(count.value * each.value - total.value) < 1e-6
+            for count in self.amounts if count.unit == "tablets"
+            for each in self.amounts if each.unit == total.unit)
 
     def allows(self, line: Line, around: frozenset[str], same_word: bool = False) -> list[str]:
         """What `line` forbids and this place does not. `around` are the words
@@ -468,7 +441,8 @@ class Place:
         # every dose" are the same.
         if not out and not same_word and not self.line.nots:
             said = line.nots if line.nots & _ENDING else line.under
-            out = sorted((said & self.line.free) - _VAGUE)[:1]
+            # "With meals, hold if not eating" says "eating" both ways, so meeting it without a "not" means nothing.
+            out = sorted((said & self.line.free) - line.free - _VAGUE)[:1]
         return out
 
 
@@ -523,7 +497,8 @@ class Finder:
             both = [mark for mark in line.marks if mark in place.line.marks]
             sure = {kind for kind, *_ in both} & {"amount", "fact", "drug"} or (
                 ("about", line.about) in both and (len(both) > 1 or not line.words - _VAGUE))
-            if len(both) <= 2 and len(place.line.marks) > 3 * len(both) and not sure:
+            if len(both) <= 2 and len(place.line.marks) > 3 * len(both) and not sure \
+                    and not (_BAN.match(line.text) and len(line.under) > 1 and line.under <= place.line.under):
                 continue      # "Use your legs" is not any line with a leg in it
             if not line.nots and line.words and line.words <= place.line.under:
                 continue      # "then remove it" is not "do not remove it"

@@ -255,6 +255,40 @@ WORDS = {
     "verify": "check",
 }
 
+# What other writers say for the same thing. The checker reads these as one, and
+# the offline simplifier leaves them alone.
+OTHER_WORDS = {
+    "remain upright": "sit up or stand",
+    "stay upright": "sit up or stand",
+    "advance as tolerated": "go back to your usual food step by step",
+    "low residue": "low fiber", "low-residue": "low-fiber",
+    "continuously": "all the time", "continuous": "all the time", "around the clock": "all the time",
+    "pulse": "heart rate",
+    "neutropenic": "white blood cells are low", "neutropenia": "low white blood cells",
+    "open to air": "uncovered",
+    "on an empty stomach": "on an empty stomach",          # the plain word for it has a "no" in it
+    "use the bathroom": "urinate", "go to the bathroom": "urinate",
+    "drop off": "fall off", "come off": "fall off",
+    "throw away": "discard", "throw out": "discard",
+    "axillae": "armpits", "axilla": "armpit",
+    "to compensate": "to make up for it", "to catch up": "to make up for it",
+    "normal saline": "salt water", "saline": "salt water", "cleanse": "clean",
+    "brat diet": "bland food",
+    "insomnia": "trouble sleeping", "cannot sleep": "trouble sleeping", "can't sleep": "trouble sleeping",
+    "upright": "sit up or stand",
+    "ted hose": "compression stockings", "tight stockings": "compression stockings", "support stockings": "compression stockings",
+    **dict.fromkeys(("as you feel able", "as you are able", "as you can", "as comfortable"), "as much as you comfortably can"),
+    **dict.fromkeys(("can't catch your breath", "cannot catch your breath", "can't breathe", "cannot breathe", "short of breath",
+                     "hard to breathe", "hard time breathing"), "trouble breathing"),
+    "rotate sites": "use a different spot each time", "rotate the site": "use a different spot each time",
+    "rotate injection sites": "use a different spot each time",
+    "advance diet as tolerated": "go back to your usual food step by step as your stomach allows",
+    "advance your diet as tolerated": "go back to your usual food step by step as your stomach allows",
+    "anaphylaxis": "severe allergic reaction",
+    "rigors": "shaking chills",
+    "trough": "blood test",
+}
+
 # Terms a rewrite should define rather than replace, because the word itself is
 # worth the reader knowing. The gloss is inserted on first use.
 GLOSSES = {

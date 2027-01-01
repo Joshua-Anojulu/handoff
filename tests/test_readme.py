@@ -45,7 +45,30 @@ def test_the_headline(measured):
     says(f"in {notes['slips']:,} ways",
          f"notices {notes['noticed']:,} of them, {round(100 * notes['noticed'] / notes['slips'])}%",
          f"first ran this test it was {round(100 * first['noticed'] / first['slips'])}%",
-         f"it complained {measured['slips']['letters']['complaints_without_a_slip']} times")
+         "1,140 ways", "100 single instructions")
+    unseen = stored("pairs_run")["after"]
+    says(f"It noticed {unseen['noticed']} of the {unseen['changed']} mistakes",
+         f"complained about {unseen['complained_about']} of the {unseen['faithful']} that were fine")
+    assert unseen["changed"] - unseen["noticed"] == 3
+    says("One of the three it missed told a patient who has trouble swallowing to drink thin liquids instead of thick ones",
+         "once because a limit of 3 grams had become 3,000 milligrams")
+    rows = json.loads((ROOT / "data" / "pairs" / "kept_aside.json").read_text(encoding="utf-8"))
+    for kind, part, complaints in (("changed", "drink only thin liquids", 0), ("faithful", "more than 3,000 mg in 24 hours", 1)):
+        (row,) = [row for row in rows if row["kind"] == kind and part in row["plain"]]
+        assert len(diff(extract(f"- {row['note']}"), extract(f"- {row['plain']}")).errors) == complaints, row
+
+
+def test_the_instructions_kept_aside(measured):
+    """The first run on them counts. Today's has to be the same, or the table says too little."""
+    run, today = stored("pairs_run"), measured["pairs"]
+    before, after = run["before"], run["after"]
+    says(f"| mistakes noticed | {before['noticed']} of {before['changed']} | **{after['noticed']} of {after['changed']}** |",
+         f"| complaints about correct ones | {before['complained_about']} of {before['faithful']} | "
+         f"**{after['complained_about']} of {after['faithful']}** |")
+    assert today["kept_aside"] == after
+    worked = today["worked_on"]
+    says(f"On the {worked['faithful'] + worked['changed']} it notices {worked['noticed']} of {worked['changed']} mistakes "
+         f"and still complains about {worked['complained_about']} of {worked['faithful']} correct ones")
 
 
 def test_the_table_of_slips(measured):
@@ -73,7 +96,7 @@ def test_the_table_of_the_notes_kept_aside():
 def test_the_letters(measured):
     first = stored("letters_run")["letters"]
     says(f"{first['complaints_without_a_slip']} complaints about {first['instructions']} instructions",
-         f"{measured['slips']['letters']['complaints_without_a_slip']} are left")
+         f"today {measured['slips']['letters']['complaints_without_a_slip']} are left")
 
 
 def test_the_older_test_and_the_labels(measured):
@@ -101,11 +124,11 @@ def test_the_loop(measured):
 
 
 @pytest.mark.parametrize("quote,note,rewrite", [
-    ('"no lifting, pushing, or pulling" without the "pushing"',
-     "- No lifting, pushing, or pulling anything over 10 pounds.",
-     "- No lifting, or pulling anything over 10 pounds."),
-    ('"Take it every night in the morning" is fine with it',
-     "- Warfarin 5 mg PO QHS.", "- Warfarin: take 5 mg by mouth every night in the morning."),
+    ('"Keep the cast dry by soaking it in water" is fine with it',
+     "- Keep the cast dry.", "- Keep the cast dry by soaking it in water."),
+    ('"and wrap them in plastic afterward"',
+     "- Triamcinolone 0.1% cream to both elbows BID for 14 days.",
+     "- Rub triamcinolone 0.1% cream on both elbows twice a day for 14 days, and wrap them in plastic afterward."),
     ('"Report any tendon pain immediately and discontinue the drug" may lose its second half',
      "- Report any tendon pain immediately and discontinue the drug.",
      "- Report any tendon pain immediately."),
@@ -139,7 +162,8 @@ def test_what_is_left_without_the_names_i_added(measured, tmp_path):
                    check=True, capture_output=True)
     fewer, all_names = json.loads(out.read_text())["slips"]["notes"], measured["slips"]["notes"]
     assert fewer["complaints_without_a_slip"] == 0
-    says(f"{of(fewer).replace(' of ', ' of the ')} slips instead of {all_names['noticed']:,}, and still no false alarm",
+    assert fewer["noticed"] == all_names["noticed"]
+    says(f"the same {of(fewer).replace(' of ', ' of the ')} slips, and still no false alarm",
          f"from the FDA's {len(FDA_DRUGS)} names, {len(DISCHARGE_DRUGS)} on a list made by hand "
          f"and {len(BRAND_TO_GENERIC)} brands")
     read = {med.name for path in (ROOT / "data" / "notes").glob("*.txt")
