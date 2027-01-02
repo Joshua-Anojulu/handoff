@@ -4,6 +4,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    versioning-strategy: increase-if-necessary # "pytest>=8" stays as it is when pytest 9 comes out
   - package-ecosystem: github-actions
     directory: /
     schedule:

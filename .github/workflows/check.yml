@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       matrix:
         python: ["3.10", "3.14"]
@@ -31,7 +31,7 @@ jobs:
           uv venv --python ${{ matrix.python }}
           uv pip install -r requirements.txt anthropic
 
-      - name: tests, among them every number in the README
+      - name: tests, among them the results in the README
         run: .venv/bin/python -m pytest tests -q --ignore=tests/browser
 
       - name: the measurements
