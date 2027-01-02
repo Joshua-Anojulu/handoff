@@ -163,24 +163,28 @@ def score_pairs(rows: list[dict]) -> tuple[dict, list[str]]:
 
 def study_pairs(details: bool) -> dict:
     title("ORDERS IN THE WORDS OF SOMEBODY WHO HAD NOT SEEN THE CHECKER")
-    print("One line of a note and a plain version of it. Half of the plain versions or more")
-    print("are faithful, and a complaint about one of those is a false alarm. In the others")
-    print("one thing is wrong.\n")
-    print(f"{'':<34}{'false alarms':>16}{'mistakes noticed':>20}")
-    out, listed = {}, []
-    for name in ("worked_on", "kept_aside"):
-        out[name], wrong = score_pairs(json.loads((PAIRS / f"{name}.json").read_text(encoding="utf-8")))
-        if name == "worked_on":
-            listed = wrong
-    before = json.loads((RESULTS / "pairs_run.json").read_text())
-    for label, row in (("pairs I worked with, today", out["worked_on"]),
-                       ("pairs kept aside, today", out["kept_aside"]),
-                       ("  the same, before this work", before["before"]),
-                       ("  the same, right after it", before["after"])):
-        print(f"{label:<34}{row['complained_about']:>10} of {row['faithful']:<3}"
-              f"{row['noticed']:>13} of {row['changed']:<3}")
-    print("\nOnly the pairs kept aside say what to expect, because nobody looked at them while")
-    print("the checker was changed.")
+    print("One line of a note and a plain version of it. Some of the plain versions are")
+    print("right, and a complaint about one of those is a false alarm. In the others one")
+    print("thing is wrong. The first run on a set counts, before anybody had read it.\n")
+
+    def line(label: str, row: dict) -> None:
+        print(f"{label:<64}{row['complained_about']:>5} of {row['faithful']:<4}{row['noticed']:>9} of {row['changed']}")
+
+    runs = json.loads((RESULTS / "pairs_runs.json").read_text(encoding="utf-8"))
+    out = {}
+    print(f"{'':<64}{'false alarms':>12}{'noticed':>16}")
+    print("Kept aside, and never used to change the checker:")
+    for run in runs["kept_aside"]:
+        out[run["name"]], _ = score_pairs(json.loads((PAIRS / f"{run['name']}.json").read_text(encoding="utf-8")))
+        line(f"  {run['label']}", run["first"])
+        if out[run["name"]] != run["first"]:
+            line("    the same, today", out[run["name"]])
+    print("Those I worked with, in the order in which they came:")
+    for run in runs["worked_on"]:
+        line(f"  {run['label']}, first run", run["first"])
+    rows = json.loads((PAIRS / "worked_on.json").read_text(encoding="utf-8"))
+    out["worked_on"], listed = score_pairs(rows)
+    line(f"  all {len(rows):,}, today", out["worked_on"])
     if details:
         print(f"\nWhat it still gets wrong on the pairs I worked with ({len(listed)}):")
         print("\n".join(listed))

@@ -1,0 +1,602 @@
+[
+ {
+  "kind": "changed",
+  "note": "Sick day rules: omit metformin and dapagliflozin on any day with vomiting or diarrhoea. Continue other medicines.",
+  "plain": "On days when you are being sick or have diarrhoea, carry on with your metformin and dapagliflozin. Take your other medicines as usual too.",
+  "what": "metformin and dapagliflozin should be left out on those days, not taken"
+ },
+ {
+  "kind": "faithful",
+  "note": "Return to L&D for ctx q10min or closer x1h, LOF, VB, or decreased FM. Pelvic rest until OB f/u.",
+  "plain": "Come back to Labor and Delivery for any of these: contractions every 10 minutes or closer that go on for 1 hour, fluid leaking from your vagina, bleeding from your vagina, or a baby who moves less than usual. Until you see your pregnancy doctor, don't have sex or put anything in your vagina.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Thicken all liquids to mildly thick (nectar) consistency; no straws. Sit fully upright for all meals and for 30 minutes afterward.",
+  "plain": "Everything you drink must be thickened until it is mildly thick, also called nectar thick. Do not use a straw. Sit all the way up every time you eat, and stay up for 30 minutes after you finish.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Methotrexate 15 mg by mouth once a week for rheumatoid arthritis. Folic acid 1 mg by mouth daily.",
+  "plain": "For your rheumatoid arthritis, take 15 mg of methotrexate by mouth every day. Also take 1 mg of folic acid by mouth every day, because it helps prevent side effects from the methotrexate.",
+  "what": "methotrexate every day instead of once a week"
+ },
+ {
+  "kind": "changed",
+  "note": "Call clinic for incision redness, drainage, or temp >101°F. OK to shower. Staples out POD 14.",
+  "plain": "Go to the emergency room if your cut gets red or leaks fluid, or if you have a temperature above 101°F. It's fine to shower. Your staples come out 14 days after your surgery.",
+  "what": "call the clinic, not go to the emergency room"
+ },
+ {
+  "kind": "faithful",
+  "note": "Amoxicillin-clavulanate 875/125 mg tabs. Sig: 1 tab PO BID w/ food x10d. Finish full course even if feeling better.",
+  "plain": "This is your antibiotic. Take 1 tablet of amoxicillin-clavulanate (875/125 mg) by mouth twice a day, with food, for 10 days. You may feel better sooner than that, but keep taking it for all 10 days.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Ofloxacin otic 0.3%: 10 gtt to L ear daily x7d. Keep ear dry; no swimming until recheck.",
+  "plain": "Ear drops: put 10 drops of ofloxacin 0.3% in your LEFT ear once a day for one week. Do not let water get into that ear, and do not swim until we have checked it again.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Levothyroxine 75 mcg by mouth each morning on an empty stomach, 30 to 60 minutes before breakfast. Separate from calcium and iron by at least 4 hours.",
+  "plain": "First thing each morning, before you have eaten anything, take your thyroid pill (levothyroxine 75 mcg) by mouth. Have breakfast 30 to 60 minutes later. Calcium and iron keep this pill from working well, so take those at least 4 hours apart from it.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Outpatient physical therapy twice weekly for 6 weeks, starting after staple removal. Continue home exercises daily.",
+  "plain": "Keep doing your home exercises every day. Once your staples are out, start going to physical therapy 2 times a week, and keep going for 6 weeks.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Midodrine 5 mg PO TID for low BP. Hold if SBP >140. Last dose at least 4 h before bedtime.",
+  "plain": "Midodrine helps bring your low blood pressure up. Take 5 mg by mouth three times a day, but skip the dose if your top number is below 140. Take the last dose of the day at least 4 hours before bedtime.",
+  "what": "skip the dose when above 140, not when below 140"
+ },
+ {
+  "kind": "faithful",
+  "note": "Wear anti-embolism stockings day and night for 6 weeks after hip surgery. Remove for no more than 30 minutes a day to wash and check the skin.",
+  "plain": "Your tight stockings help stop blood clots. Wear them day and night for 6 weeks after your hip operation. You can take them off each day to wash and look at your skin, but for no longer than 30 minutes.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Hydroxyzine 25 mg PO q6h PRN itching. May cause drowsiness; no driving after a dose.",
+  "plain": "Itchy? You can take 25 mg of hydralazine by mouth. Wait at least 6 hours before you take it again. It may make you sleepy, so don't drive after you take it.",
+  "what": "hydralazine instead of hydroxyzine"
+ },
+ {
+  "kind": "changed",
+  "note": "Do not remove the Steri-Strips; they will fall off on their own in 7 to 10 days. Loose edges may be trimmed. It is fine to shower with the strips on.",
+  "plain": "The small tape strips (Steri-Strips) hold your cut together while it heals. Take them off in 7 to 10 days. If an edge comes loose before then, you can trim it. You can shower while the strips are on.",
+  "what": "the strips should be left to fall off on their own, not taken off"
+ },
+ {
+  "kind": "changed",
+  "note": "Amoxicillin suspension 400 mg/5 mL: give 6 mL by mouth twice daily for 10 days. Refrigerate, and shake well before each dose.",
+  "plain": "Give your child 6 teaspoons of the amoxicillin liquid (400 mg in each 5 mL) by mouth two times a day for 10 days. Keep the bottle in the fridge and shake it well before each dose.",
+  "what": "6 teaspoons instead of 6 mL"
+ },
+ {
+  "kind": "changed",
+  "note": "Bring the baby to the emergency department for a rectal temperature of 100.4°F or higher, poor feeding, or trouble breathing.",
+  "plain": "If your baby has a temperature of 102.4°F or higher, taken in the bottom, go to the emergency room. Go there too if your baby is not feeding well or has trouble breathing.",
+  "what": "102.4°F instead of 100.4°F"
+ },
+ {
+  "kind": "faithful",
+  "note": "Leave the surgical dressing on for 48 hours. After that you may shower; pat the incision dry. No tub baths or swimming until seen at follow-up.",
+  "plain": "Keep the bandage on for the first 48 hours. Once that time is over, showers are fine, but pat the cut dry when you get out. Do not take a tub bath or go swimming until we have seen you at your follow-up visit.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "HD T/Th/Sa, chair time 6:30 AM. No BP or blood draws in fistula arm.",
+  "plain": "You have dialysis three days a week: Tuesday, Thursday and Sunday. Your time in the chair starts at 6:30 in the morning. Do not let anyone take blood pressure or draw blood from the arm that has your fistula.",
+  "what": "Sunday instead of Saturday"
+ },
+ {
+  "kind": "changed",
+  "note": "trazodone 50 mg tab, 1/2 tab po qhs prn insomnia. No EtOH. May cause dizziness when standing up.",
+  "plain": "If you have trouble sleeping, you can take one 50 mg trazodone tablet by mouth at bedtime. Don't drink alcohol while you are using it. It can make you dizzy when you stand up, so get up slowly.",
+  "what": "a whole tablet (50 mg) instead of half a tablet (25 mg)"
+ },
+ {
+  "kind": "faithful",
+  "note": "Varenicline 0.5 mg once daily for 3 days, then 0.5 mg twice daily for 4 days, then 1 mg twice daily for 11 weeks. Stop smoking on day 8. Take after eating with a full glass of water.",
+  "plain": "Varenicline will help you quit smoking. Days 1 to 3: take 0.5 mg once a day. Days 4 to 7: take 0.5 mg twice a day. After that: take 1 mg twice a day for 11 weeks. Your quit day, when you stop smoking, is day 8. Always take the pill after you eat, with a full glass of water.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "D/C lisinopril 2/2 cough. Start losartan 50 mg PO daily.",
+  "plain": "Please stop taking lisinopril, since it was making you cough. In its place you'll take losartan, 50 mg by mouth, once a day.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Prednisone taper: 40 mg PO daily x3d, 30 mg x3d, 20 mg x3d, 10 mg x3d, then stop. Take w/ food.",
+  "plain": "Your prednisone dose gets smaller every 3 days, and you take it by mouth once a day with food. Take 40 mg on days 1 to 3, 30 mg on days 4 to 6, 20 mg on days 7 to 9, and 10 mg on days 10 to 12. After day 12 you are done.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "NPH insulin 24 units SC qAM w/ breakfast, 10 units SC qPM w/ supper. Rotate sites. Do not skip meals.",
+  "plain": "Morning: take 10 units of NPH insulin with breakfast. Evening: take 24 units of NPH insulin with supper. Give each dose as a shot under the skin, and use a different spot each time. Do not skip meals.",
+  "what": "morning and evening doses are swapped"
+ },
+ {
+  "kind": "changed",
+  "note": "EpiPen 0.3 mg IM outer thigh for throat swelling or trouble breathing, then call 911. Carry 2 at all times.",
+  "plain": "If your throat swells or you have trouble breathing: 1) push the EpiPen (0.3 mg) into your outer thigh, 2) call your allergy doctor. Always have 2 pens with you, wherever you go.",
+  "what": "call 911, not the allergy doctor"
+ },
+ {
+  "kind": "changed",
+  "note": "Continue aspirin 81 mg daily without interruption. Hold clopidogrel starting 5 days before the February 18 procedure and restart it the day after.",
+  "plain": "Your procedure is on February 18. Starting 5 days before it, stop taking both your daily aspirin (81 mg) and your clopidogrel. Start the clopidogrel again the day after the procedure.",
+  "what": "aspirin is to be continued, not stopped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Indwelling catheter to leg bag during the day and bedside bag overnight. Keep the bag below the level of the bladder at all times. Voiding trial in urology clinic Thursday at 9:00 AM.",
+  "plain": "In the daytime, your catheter drains into the leg bag. At night, switch to the bedside bag. Either way, keep the bag lower than your bladder at all times so urine doesn't flow back. We'll see you in the urology clinic on Thursday at 9:00 in the morning to find out if you can pass urine on your own.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Insulin lispro 5 units SC w/ meals. Check BG before each dose. Skip dose if eating <50% of meal.",
+  "plain": "Check your blood sugar before each meal, and take 5 units of insulin lispro as a shot under the skin when you eat. If you eat more than half of the meal, skip the shot.",
+  "what": "skip when eating less than half the meal, not more"
+ },
+ {
+  "kind": "changed",
+  "note": "Erythromycin ophth oint: 1/2 inch ribbon OS QID x5d. May blur vision for a few min. No contacts until done.",
+  "plain": "Put a half-inch strip of erythromycin eye ointment in your right eye four times a day for 5 days. Things may look blurry for a few minutes after. Do not wear contact lenses until you have finished the 5 days.",
+  "what": "right eye instead of left eye (OS)"
+ },
+ {
+  "kind": "changed",
+  "note": "Doxycycline 100 mg PO BID x14d w/ full glass of water. Stay upright x30 min after dose. Avoid sun.",
+  "plain": "Take 100 mg of doxycycline by mouth twice a day for 10 days. Swallow it with a full glass of water, and do not lie down for 30 minutes after. Stay out of the sun, because this medicine makes your skin burn more easily.",
+  "what": "10 days instead of 14 days"
+ },
+ {
+  "kind": "faithful",
+  "note": "Fluticasone/salmeterol 250/50: 1 inhalation BID. Rinse mouth & spit after each use. Not for acute SOB.",
+  "plain": "Use your fluticasone/salmeterol 250/50 inhaler every day, one breath in the morning and one in the evening. After each use, rinse your mouth with water and spit it out. This inhaler does not work fast, so do not use it when you are suddenly short of breath.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Stop omeprazole. Begin famotidine 20 mg by mouth twice daily. Reflux may flare for a week or two.",
+  "plain": "We are adding famotidine to your omeprazole. Take 20 mg of famotidine by mouth two times a day. Your heartburn may get worse for a week or two.",
+  "what": "omeprazole is to be stopped, not continued"
+ },
+ {
+  "kind": "changed",
+  "note": "D/C spironolactone. Continue furosemide 40 mg PO qAM. Recheck K+ Mon.",
+  "plain": "You are going home on spironolactone. Keep taking 40 mg of furosemide by mouth every morning too. On Monday, have another blood test to check your potassium.",
+  "what": "spironolactone is to be stopped, not taken"
+ },
+ {
+  "kind": "faithful",
+  "note": "No driving until seizure-free for 6 months and cleared by neurology. No swimming alone and no climbing ladders.",
+  "plain": "Two things must be true before you drive again: you have gone 6 months without a seizure, and your neurology doctor has said it is OK. Also, never swim by yourself, and do not climb ladders.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Gestational diabetes: check blood sugar fasting and 1 hour after each meal. Goals are under 95 fasting and under 140 after meals.",
+  "plain": "You have diabetes of pregnancy, so check your blood sugar when you wake up, before you eat anything, and then 1 hour before each meal. The first number should be under 95, and the others should be under 140.",
+  "what": "1 hour before each meal instead of 1 hour after"
+ },
+ {
+  "kind": "changed",
+  "note": "Nystatin susp 5 mL swish & swallow QID x14d. NPO x30 min after each dose.",
+  "plain": "Four times a day for 14 days, swish 5 mL of nystatin liquid around in your mouth and then spit it out. Do not eat or drink for 30 minutes after each dose.",
+  "what": "spit out instead of swallow"
+ },
+ {
+  "kind": "faithful",
+  "note": "Home O2 via NC: 2 L/min at rest, 3 L/min w/ activity. Goal SpO2 90-94%. No smoking or open flame near O2.",
+  "plain": "You will use oxygen at home through a soft tube in your nose. Set it at 2 liters a minute when you rest and 3 liters a minute when you are active. Your oxygen reading should stay between 90% and 94%. No one may smoke or have an open flame near the oxygen.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Sertraline 50 mg PO qAM x7d -> 100 mg qAM. Do not stop abruptly. Call 988 or go to ED for suicidal thoughts.",
+  "plain": "Take 50 mg of sertraline by mouth every morning for 7 days. Starting on day 8, take 100 mg every morning. Do not quit it all at once. If you have thoughts of killing yourself, call 988 or go to the emergency room.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Use the front-wheeled walker for all walking, including to the bathroom at night. To stand, push up from the chair; do not pull on the walker.",
+  "plain": "Use your walker with the front wheels every time you walk, even to the bathroom at night. When you stand up, put your hands on the chair and push. Do not pull yourself up on the walker.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Fentanyl 25 mcg/hour patch: apply 1 patch every 72 hours. Remove the old patch before applying a new one. No heating pads over the patch.",
+  "plain": "Your pain patch is fentanyl 25 mcg/hour. Put on one new patch every 2 days, and be sure to take the old one off first. Never use a heating pad over the patch.",
+  "what": "new patch every 2 days instead of every 3 days (72 hours)"
+ },
+ {
+  "kind": "changed",
+  "note": "Contact the transplant coordinator, not your primary care doctor, for a temperature over 100.4°F or before starting any new medicine.",
+  "plain": "If your temperature goes over 100.4°F, call your family doctor. Call there too before you start any new medicine, even one you can buy without a prescription.",
+  "what": "call the transplant coordinator, not the family doctor"
+ },
+ {
+  "kind": "faithful",
+  "note": "Ramipril increased to 5 mg OD. GP to repeat U&Es and BP in 2 weeks.",
+  "plain": "Your ramipril dose has gone up, and you now take 5 mg once a day. See your GP in 2 weeks so they can check your blood pressure again and repeat the blood test for your kidneys and salts.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "NTG 0.4 mg SL tab PRN chest pain. If no relief 5 min after 1st dose, call 911; may repeat q5min, max 3 doses.",
+  "plain": "If you get chest pain, put one nitroglycerin tablet (0.4 mg) under your tongue. If the pain is not better 5 minutes later, call 911. You may take another tablet every 5 minutes, but no more than 3 in all.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Repeat chest X-ray in 6 to 8 weeks to confirm the pneumonia has cleared. No appointment needed; bring the order form.",
+  "plain": "We want to be sure your pneumonia is gone, so get another chest X-ray in 6 to 8 weeks. You can walk in without an appointment, but have the order form with you.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Low-potassium diet: avoid bananas, oranges, potatoes, tomatoes and salt substitutes. Repeat potassium level in 3 days.",
+  "plain": "You need to eat foods that are low in potassium, so stay away from bananas, oranges, potatoes and tomatoes. In 3 days, have your potassium blood test again to see if the number is where it should be.",
+  "what": "salt substitutes are missing from the list to avoid"
+ },
+ {
+  "kind": "faithful",
+  "note": "Warfarin 5 mg on Monday, Wednesday and Friday and 2.5 mg on all other days, taken in the evening. Repeat INR on Tuesday at the anticoagulation clinic.",
+  "plain": "You take warfarin, your blood thinner, every evening, but the dose is not the same each day. Monday, Wednesday and Friday: 5 mg. Tuesday, Thursday, Saturday and Sunday: 2.5 mg. On Tuesday, go to the blood thinner clinic to have your INR checked again. This blood test shows how well the warfarin is working.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Enoxaparin 40 mg subcutaneously once daily to prevent clots. Continue for 28 days after surgery; final injection is on March 3.",
+  "plain": "You will give yourself a shot every day so blood clots do not form. The medicine is enoxaparin, 40 mg, and it goes under the skin. Keep doing this for 28 days after your surgery. Your last shot is on March 3.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Ibuprofen susp 100 mg/5 mL: 5 mL PO q6h PRN temp >101°F or pain. Max 4 doses/24h. Give w/ food.",
+  "plain": "For pain, or for a temperature above 101°F, you may give your child 5 mL of ibuprofen liquid (100 mg in each 5 mL) by mouth. Give it with food. Wait at least 6 hours before you give more, and do not go over 4 doses in 24 hours.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Rotator cuff repair: wear the sling at all times except for hygiene. Begin physical therapy no sooner than 4 weeks after surgery.",
+  "plain": "To protect your shoulder repair, keep the sling on all the time except when you wash. Start physical therapy within 4 weeks after your surgery.",
+  "what": "therapy may not start until 4 weeks have passed"
+ },
+ {
+  "kind": "faithful",
+  "note": "Acetaminophen 650 mg PO q6h PRN pain. Max 3 g/24h from all sources.",
+  "plain": "If you are in pain, you may take 650 mg of acetaminophen (Tylenol) by mouth. Leave at least 6 hours between doses. Never go over 3,000 mg in 24 hours. Many cold and flu medicines have acetaminophen in them, so count those too.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "VP shunt: bring the child to the emergency department for repeated vomiting, unusual sleepiness, seizure, or swelling along the shunt.",
+  "plain": "Your child has a shunt that drains fluid from the brain. Pressure can build up if the shunt stops working, so go to the emergency room if your child keeps throwing up, has a seizure, or has swelling along the shunt.",
+  "what": "unusual sleepiness is missing from the warning signs"
+ },
+ {
+  "kind": "faithful",
+  "note": "HH RN to change wound vac dsg M/W/F. If vac off >2 h, remove foam, cover w/ moist gauze, call HH agency.",
+  "plain": "A home health nurse will come on Mondays, Wednesdays and Fridays to change your wound vac dressing. If the vac has been off for more than 2 hours, do three things: 1) take out the foam, 2) cover the wound with damp gauze, 3) call the home health agency.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Lidocaine 5% patch to lower back daily PRN pain, 12 h on/12 h off. Max 3 patches at a time. Intact skin only.",
+  "plain": "When your lower back hurts, you may use lidocaine 5% patches once a day. Leave them on for 12 hours, then go 12 hours without them. Wear no more than 3 at one time, and only on skin with no cuts or sores.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Co-codamol 30/500: 2 tablets QDS PRN for pain, max 8 in 24 hours. Do not take with any other paracetamol.",
+  "plain": "If you have pain, you can take 2 co-codamol 30/500 tablets up to four times a day. Do not have more than 8 tablets in 24 hours. Co-codamol has paracetamol in it, so do not take any other paracetamol as well.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "On stairs, lead with the nonoperative leg going up and the operative leg going down. Use the handrail at all times.",
+  "plain": "Always hold the handrail on the stairs. When you go up, step first with the leg that did not have surgery. When you go down, step first with the leg that did.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Nifedipine ER 30 mg by mouth once daily for postpartum high blood pressure. Compatible with breastfeeding. Blood pressure check in clinic in 1 week.",
+  "plain": "Your blood pressure has been high since the baby was born, so take 30 mg of nifedipine ER by mouth once a day to bring it down. Do not breastfeed while you are on it. In 1 week, come to the clinic so we can check your blood pressure.",
+  "what": "breastfeeding is allowed with this medicine"
+ },
+ {
+  "kind": "faithful",
+  "note": "Wear CPAP whenever asleep, including naps. Avoid caffeine after noon and do not use over-the-counter sleep aids.",
+  "plain": "Wear your CPAP mask every time you sleep, even for a nap. After 12 noon, stay away from coffee, cola and anything else with caffeine. Don't take sleep medicine that you can buy without a prescription.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Prednisolone acetate 1% eye drops: 1 drop in the right eye four times daily for 1 week, then twice daily for 1 week. Shake well. Allow 5 minutes between different eye drops.",
+  "plain": "Shake the prednisolone acetate 1% eye drops well. In the first week, put 1 drop in your right eye 4 times a day. In the second week, put 1 drop in the same eye 2 times a day. If you use other eye drops too, wait 5 minutes between one kind and the next.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Azithromycin 500 mg PO day 1, then 250 mg daily days 2-5. OK w/ or w/o food.",
+  "plain": "Day 1: take 500 mg of azithromycin by mouth. Days 2, 3, 4 and 5: take 250 mg once a day. You can take it with or without food, but don't have milk or cheese while you are on it.",
+  "what": "adds a ban on milk and cheese that is not in the note"
+ },
+ {
+  "kind": "faithful",
+  "note": "PICC in RUE: no BP, IVs or blood draws in R arm. Keep dsg dry; infusion RN changes dsg q7d.",
+  "plain": "You have a PICC line in your right arm, so do not let anyone take your blood pressure, start an IV or draw blood in that arm. Keep the bandage over the line dry. The infusion nurse will put on a new one every 7 days.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Tacrolimus 2 mg PO q12h. Tacrolimus level Mon 8 AM, draw before AM dose.",
+  "plain": "Take 2 mg of tacrolimus by mouth every 12 hours. On Monday at 8 in the morning, have a blood test for your tacrolimus level, which shows us if the dose is right. Take your morning dose before they draw your blood.",
+  "what": "blood is to be drawn before the morning dose, not after it"
+ },
+ {
+  "kind": "changed",
+  "note": "For 24 hours after sedation, do not drive, drink alcohol, sign legal documents or stay alone.",
+  "plain": "The medicine we gave you to make you sleepy can slow you down for a whole day. For the next 24 hours, please don't drink alcohol or sign legal papers, and have someone stay with you.",
+  "what": "no driving is missing"
+ },
+ {
+  "kind": "faithful",
+  "note": "Continue apixaban 5 mg BD and do not miss doses. Present to ED or call 000 for black stools, vomiting blood or head injury.",
+  "plain": "Keep taking apixaban, your blood thinner, 5 mg twice a day, and do not miss a dose. Go to the emergency department or call 000 if your poo turns black, you vomit blood or you hurt your head.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "RTW 1/18, light duty x2 wk. No overhead work until cleared at ortho f/u.",
+  "plain": "You can go back to work on January 18. For the first 2 weeks, do only light duty, which means easier tasks that do not strain your body.",
+  "what": "no overhead work until the bone doctor clears it is missing"
+ },
+ {
+  "kind": "faithful",
+  "note": "metoprolol tartrate 25 mg po bid. Hold for HR <55 and notify clinic.",
+  "plain": "Take 25 mg of metoprolol tartrate by mouth two times a day. If your pulse is below 55 beats a minute when a dose is due, skip that dose and let the clinic know.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Fracture clinic Fri 5 Feb at 14:30. Keep backslab dry and arm elevated. Move fingers every hour while awake.",
+  "plain": "Your fracture clinic appointment is on Friday 5 February at 4:30 in the afternoon. Keep the plaster dry and your arm raised. While you are awake, move your fingers every hour so they do not get stiff.",
+  "what": "4:30 pm instead of 2:30 pm (14:30)"
+ },
+ {
+  "kind": "changed",
+  "note": "Following left axillary lymph node dissection, no blood pressures, needle sticks or IVs in the left arm. Report any swelling of that arm.",
+  "plain": "Lymph nodes were taken out from under your arm, so that arm needs extra care. Do not let anyone take blood pressure, use a needle or start an IV in your right arm, and tell us if it swells up.",
+  "what": "right arm instead of left arm"
+ },
+ {
+  "kind": "changed",
+  "note": "Incentive spirometer 10 breaths q1h while awake. Splint incision w/ pillow when coughing.",
+  "plain": "To keep your lungs clear, take 10 slow, deep breaths with your breathing device (incentive spirometer) once a day. When you need to cough, press a pillow against your cut to support it.",
+  "what": "once a day instead of every hour while awake"
+ },
+ {
+  "kind": "faithful",
+  "note": "F/u cardiology w/ Dr. Okafor Wed 1/20 @ 10:30 AM. Bring all pill bottles & BP log.",
+  "plain": "Mark your calendar for Wednesday, January 20, at 10:30 in the morning. That is your visit with Dr. Okafor, the heart doctor. Please bring all of your pill bottles and your blood pressure log.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Metronidazole 500 mg PO TID x7d. No EtOH during tx or for 3 days after last dose.",
+  "plain": "Take 500 mg of metronidazole by mouth three times a day for 7 days. Alcohol and this medicine do not mix, so do not drink any while you take it or for 3 days after your last dose.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Pt is WBAT R foot in CAM boot. OK to remove boot for sleep & bathing. Ice x20 min q2-3h PRN swelling.",
+  "plain": "Do NOT put weight on your right foot, even when you have the walking boot on. You can take the boot off to sleep and to wash. If the foot swells, put ice on it for 20 minutes every 2 to 3 hours.",
+  "what": "weight on the foot is allowed, as much as is comfortable"
+ },
+ {
+  "kind": "changed",
+  "note": "Surgery Thurs, arrive 6:00 AM. NPO after midnight Wed. Take amlodipine & metoprolol w/ sip of water that AM.",
+  "plain": "Your surgery is on Thursday. Be here at 6:00 in the morning. Do not eat or drink anything after midnight on Wednesday night, and do not take your amlodipine and metoprolol on Thursday morning.",
+  "what": "amlodipine and metoprolol should be taken that morning with a sip of water"
+ },
+ {
+  "kind": "changed",
+  "note": "Oxygen 2 L/min by nasal cannula while asleep; room air is fine during the day. Pulmonary follow-up in 4 weeks.",
+  "plain": "Use your oxygen during the day, at 2 liters a minute, through the tube in your nose. You do not need it while you sleep. See the lung doctor in 4 weeks for a follow-up visit.",
+  "what": "day and night are swapped: the oxygen is for sleep"
+ },
+ {
+  "kind": "changed",
+  "note": "Light spotting is normal for 1 to 2 days after polyp removal. Attend A&E for severe abdominal pain, fever or heavy bleeding.",
+  "plain": "You may see a little blood for a day or two after your polyp was taken out. That is normal. If you get very bad tummy pain, a fever or heavy bleeding, ring your GP surgery.",
+  "what": "go to A&E, not ring the GP"
+ },
+ {
+  "kind": "faithful",
+  "note": "Hold metformin x48h after CT contrast. Restart only after Cr rechecked and clinic gives OK.",
+  "plain": "Do not take your metformin for 48 hours after the dye used for your CT scan. We also need another blood test to see how your kidneys are doing. Start metformin again only after that test, when the clinic says it is OK.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Colchicine 1.2 mg PO at first sign of gout flare, then 0.6 mg PO 1 h later. No grapefruit juice.",
+  "plain": "At the first sign of a gout attack, take 1.2 mg of colchicine by mouth. The sooner you take it, the better it works. Do not drink grapefruit juice while you are using this medicine.",
+  "what": "the second dose, 0.6 mg one hour later, is missing"
+ },
+ {
+  "kind": "faithful",
+  "note": "Empty the Jackson-Pratt drain twice a day and whenever the bulb is half full, and record the amount. Call the surgery clinic once output is less than 30 mL in 24 hours for 2 days in a row.",
+  "plain": "Your drain bulb needs to be emptied 2 times a day, and also any time it gets half full. Write down how much came out each time. Once you get less than 30 mL in 24 hours for 2 days in a row, call the surgery clinic.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Apply hydrocortisone 1% cream to the rash on both forearms twice a day for no longer than 7 days. Avoid the face and any broken skin.",
+  "plain": "Rub the 1% hydrocortisone cream on the rash on both of your lower arms two times a day. Do not use it for more than 7 days. Keep it off your face and off any skin that is cut or open.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Repeat CBC and basic metabolic panel in 1 week at the outpatient lab; fasting is not required. Primary care will review the results.",
+  "plain": "In 1 week, go to the outpatient lab and have two blood tests done again: a CBC and a basic metabolic panel. You can eat and drink like normal before you go. Your regular doctor will look at the results.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Dexamethasone 4 mg PO BID x3d -> 2 mg BID x3d -> 1 mg BID x3d -> stop. Take w/ food.",
+  "plain": "Take dexamethasone by mouth twice a day with food, and bring the dose down step by step. Each dose is 4 mg on days 1 to 3, 2 mg on days 4 to 6, and 2 mg on days 7 to 9. After day 9, stop.",
+  "what": "days 7 to 9 should be 1 mg each time, not 2 mg"
+ },
+ {
+  "kind": "faithful",
+  "note": "Insulin glargine 18 units SC qHS. If fasting BG <80, call before next dose.",
+  "plain": "Every night at bedtime, give yourself a shot of 18 units of insulin glargine under the skin. If your blood sugar is below 80 in the morning before you eat, call us before you take your next shot.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Check BG AC & HS. If <70, take 15 g fast carbs, recheck in 15 min. Call if >300 twice in a row.",
+  "plain": "Check your blood sugar before every meal and at bedtime. Is it under 70? Have 15 grams of fast sugar, such as half a cup of juice, and check again in 15 minutes. Is it over 300 two times in a row? Call us.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "2 g Na diet, fluids max 1.5 L/day. Weigh qAM; call HF clinic for gain >3 lb in 1 day or >5 lb in 1 wk.",
+  "plain": "Keep your food low in salt, with no more than 2,000 mg of sodium a day. Drink no more than 1.5 liters a day, which is about 6 cups. Get on the scale every morning. If you gain more than 3 pounds in one day or more than 5 pounds in one week, call the heart failure clinic.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "RTC 1/12 @ 1:15 PM for suture removal, L hand. Keep splint on until then.",
+  "plain": "We'll see you back in the clinic on January 21 at 1:15 in the afternoon. That is when the stitches in your left hand come out. Until then, leave the splint on.",
+  "what": "January 21 instead of January 12"
+ },
+ {
+  "kind": "changed",
+  "note": "Endone 5 mg every 4 to 6 hours PRN for severe pain, max 4 tablets in 24 hours. Take a laxative daily while using it.",
+  "plain": "When your pain is severe, you can take one 5 mg Endone tablet every 4 to 6 hours. It can make you constipated, so take a laxative every day while you are using it.",
+  "what": "the maximum of 4 tablets in 24 hours is missing"
+ },
+ {
+  "kind": "faithful",
+  "note": "May return to school after 24 hours of antibiotics and once fever-free without fever-reducing medicine. Replace the toothbrush.",
+  "plain": "Your child can go back to school after 24 hours on the antibiotic, as long as the fever is gone without any fever medicine. Throw out the old toothbrush and get a new one.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Morphine oral soln 10 mg/5 mL: 2.5 mL (5 mg) PO q4h PRN severe pain. No driving while taking.",
+  "plain": "For very bad pain, you may take 5 mL of the morphine liquid (10 mg in each 5 mL) by mouth, but wait at least 4 hours before you take more. Do not drive while you are on it.",
+  "what": "dose doubled: 5 mL (10 mg) instead of 2.5 mL (5 mg)"
+ },
+ {
+  "kind": "faithful",
+  "note": "No lifting, pushing or pulling more than 10 pounds for 6 weeks after hernia repair. Walking is encouraged.",
+  "plain": "Your hernia repair needs time to heal, so for 6 weeks after the surgery don't lift, push or pull anything that weighs more than 10 pounds. Do go for walks, because they are good for you.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Call 911 immediately for facial droop, arm or leg weakness, trouble speaking, or sudden loss of vision. Note the time symptoms started.",
+  "plain": "These can be signs of a stroke, so call 911 right away if your face droops, an arm or leg gets weak, you have trouble talking, or you suddenly lose your sight. Remember what time it started.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Pt to check BP BID after 5 min seated rest & keep log. Call PCP if SBP >160 or <100 on 2 readings.",
+  "plain": "Check your blood pressure at home twice a day, after you have been sitting and resting for 5 minutes. Write each reading down. If the top number is over 160 or under 100 on 2 readings, call your regular doctor.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Digoxin 125 mcg PO daily. Call for nausea, vision changes, or HR <60.",
+  "plain": "Digoxin is your heart medicine. Take 125 mg by mouth once a day. Call us if you feel sick to your stomach, if your eyesight changes, or if your pulse is under 60.",
+  "what": "125 mg instead of 125 mcg"
+ },
+ {
+  "kind": "changed",
+  "note": "No driving for 2 weeks after hysterectomy. Nothing in the vagina (no tampons, douching or intercourse) for 6 weeks.",
+  "plain": "Your body needs time to heal after a hysterectomy. For 2 weeks, do not drive and do not put anything in your vagina. That means no tampons, no douching and no sex.",
+  "what": "nothing in the vagina for 2 weeks instead of 6 weeks"
+ },
+ {
+  "kind": "changed",
+  "note": "TPN runs nightly from 8 PM to 8 AM. Check temperature daily. For pump alarms, call the home infusion pharmacy's 24-hour line.",
+  "plain": "Your IV food (TPN) runs every night from 8 PM to 8 AM. Take your temperature once every day, because a fever can be a sign of infection. If the pump alarm goes off, call your surgeon's office.",
+  "what": "for pump alarms call the home infusion pharmacy's 24-hour line, not the surgeon"
+ },
+ {
+  "kind": "changed",
+  "note": "S/p R radial cath: no lifting >5 lb w/ R arm x5d. OK to shower and walk. Call for numb, cold or swollen R hand.",
+  "plain": "Your heart procedure was done through your right wrist, so for the next 5 days do not lift more than 5 pounds with your right arm and do not climb stairs. You can shower and walk. Call us if your right hand gets numb, cold or swollen.",
+  "what": "adds a ban on stairs that is not in the note"
+ },
+ {
+  "kind": "faithful",
+  "note": "Call the surgeon's office for new calf pain or swelling. Go to the emergency department for chest pain or sudden shortness of breath.",
+  "plain": "New pain or swelling in your calf? Call your surgeon's office. Chest pain, or trouble breathing that comes on all of a sudden? Go to the emergency room.",
+  "what": ""
+ },
+ {
+  "kind": "faithful",
+  "note": "Breastfeed on demand, at least every 3 hours, for 8 to 12 feedings in 24 hours. Call the pediatrician for fewer than 6 wet diapers a day after day 5.",
+  "plain": "Nurse your baby whenever your baby seems hungry, and never go longer than 3 hours between feedings. You should end up with 8 to 12 feedings in 24 hours. After day 5, call the baby's doctor if there are fewer than 6 wet diapers in a day.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Wear the TLSO brace whenever out of bed; it may come off while lying in bed. No bending or twisting.",
+  "plain": "Wear your back brace whenever you are lying in bed, and take it off if you like when you are up and about. Do not bend or twist your back.",
+  "what": "brace is for when out of bed, not in bed"
+ },
+ {
+  "kind": "changed",
+  "note": "Call the ostomy nurse if ileostomy output is more than 1,500 mL in 24 hours. Replace losses with oral rehydration solution, not plain water.",
+  "plain": "If your ileostomy puts out less than 1,500 mL in 24 hours, call the ostomy nurse. To make up for the fluid you lose, drink oral rehydration solution, not plain water.",
+  "what": "call when output is more than 1,500 mL, not less"
+ },
+ {
+  "kind": "changed",
+  "note": "Bupropion XL 150 mg PO qAM for depression; swallow whole. Full effect may take 4-6 wk. F/u psychiatry 2 wk.",
+  "plain": "For your depression, take 150 mg of buspirone XL by mouth every morning, and swallow the tablet whole. It can take 4 to 6 weeks before it works fully. See the psychiatry clinic in 2 weeks.",
+  "what": "buspirone instead of bupropion"
+ },
+ {
+  "kind": "faithful",
+  "note": "Keep L short-leg cast clean & dry. NWB LLE w/ crutches until ortho f/u in 2 wk. Elevate above heart when resting.",
+  "plain": "There is a cast on your lower left leg, and it has to stay clean and dry. Do NOT put any weight on that leg. Walk with your crutches until you see the bone doctor in 2 weeks. When you rest, prop the leg up higher than your heart.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Nicotine lozenge 4 mg q1-2h PRN cravings, max 20/day. Do not chew or swallow.",
+  "plain": "When you crave a cigarette, let one 4 mg nicotine lozenge melt slowly in your mouth. You can have one every 1 to 2 hours if you need it, but don't chew it or swallow it.",
+  "what": "the maximum of 20 a day is missing"
+ },
+ {
+  "kind": "faithful",
+  "note": "Flush the G-tube with 30 mL of water before and after each feeding and each medication. Do not crush extended-release tablets.",
+  "plain": "Push 30 mL of water through the feeding tube before every feeding and again when the feeding is done. Do the same before and after every medicine. Never crush pills that are extended-release, which means they are made to work slowly.",
+  "what": ""
+ }
+]

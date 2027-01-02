@@ -1,0 +1,88 @@
+{
+ "what": "First runs on single instructions and plain versions of them, written by Claudes that had not seen the checker. Nobody had read a set before its first run. 'before' is the version before the work that 'first' came out of.",
+ "kept_aside": [
+  {
+   "name": "kept_aside",
+   "label": "100 pairs",
+   "date": "2027-01-01",
+   "before": {
+    "faithful": 50,
+    "complained_about": 38,
+    "changed": 50,
+    "noticed": 35
+   },
+   "first": {
+    "faithful": 50,
+    "complained_about": 16,
+    "changed": 50,
+    "noticed": 47
+   }
+  },
+  {
+   "name": "kept_aside_2",
+   "label": "100 more, worded more freely",
+   "date": "2027-01-02",
+   "before": {
+    "faithful": 50,
+    "complained_about": 38,
+    "changed": 50,
+    "noticed": 45
+   },
+   "first": {
+    "faithful": 50,
+    "complained_about": 32,
+    "changed": 50,
+    "noticed": 47
+   }
+  },
+  {
+   "name": "kept_aside_3",
+   "label": "100 instructions, each about another kind of fact",
+   "date": "2027-01-02",
+   "before": {
+    "faithful": 100,
+    "complained_about": 77,
+    "changed": 100,
+    "noticed": 80
+   },
+   "first": {
+    "faithful": 100,
+    "complained_about": 74,
+    "changed": 100,
+    "noticed": 79
+   }
+  }
+ ],
+ "worked_on": [
+  {
+   "label": "200 pairs",
+   "date": "2027-01-01",
+   "first": {
+    "faithful": 110,
+    "complained_about": 81,
+    "changed": 90,
+    "noticed": 81
+   }
+  },
+  {
+   "label": "160 pairs",
+   "date": "2027-01-01",
+   "first": {
+    "faithful": 100,
+    "complained_about": 87,
+    "changed": 60,
+    "noticed": 58
+   }
+  },
+  {
+   "label": "120 instructions, each about another kind of fact",
+   "date": "2027-01-02",
+   "first": {
+    "faithful": 120,
+    "complained_about": 45,
+    "changed": 120,
+    "noticed": 78
+   }
+  }
+ ]
+}

@@ -1,6 +1,0 @@
-{
-  "what": "data/pairs/kept_aside.json: 100 single orders and plain versions of them, written by a Claude that had not seen the checker. Nobody looked at them before this run.",
-  "date": "2027-01-01",
-  "before": {"faithful": 50, "complained_about": 38, "changed": 50, "noticed": 35},
-  "after": {"faithful": 50, "complained_about": 16, "changed": 50, "noticed": 47}
-}

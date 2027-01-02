@@ -2,24 +2,30 @@
 
 Hospitals send people home with instructions that were written for other medical staff. Putting them into plain English is the easy part. Handoff does the hard part: it compares the plain version with the original and shows what got lost, changed or made up on the way.
 
+**[Try it in your browser](https://joshua-anojulu.github.io/handoff/web/)**
+
 ![A web page with two sheets of paper. On the left sheet, the hospital's note says insulin glargine 18 units. On the right sheet, the plain version says 36 units. Between them stands a remark, tied to both sentences by a red line: the dose for insulin glargine changed from 18 to 36. Then a missing insulin line and the typed sentence "Skip it on weekends" are marked too.](docs/handoff.gif)
 
 Each remark is tied to the words it is about. The slips are there on purpose: a doubled dose of insulin, a line that went missing, and "Skip it on weekends", typed over the sentence that said to take it every night.
 
 **How good is it?** I broke fifteen notes in 1,140 ways, one change at a time: a number, a "not", a medicine, a whole line. The checker notices 1,120 of them, 98%. When I first ran this test it was 79%, while my older test, which couldn't fail, [said 204 out of 204](#the-test-that-could-not-fail).
 
-**Where it fails.** I had improved it on these very notes, though. So I also tried it on 100 single instructions that it had never met, half of them put into plain English correctly and half with one mistake. It noticed 47 of the 50 mistakes. One of the three it missed told a patient who has trouble swallowing to drink thin liquids instead of thick ones. And it complained about 16 of the 50 that were fine, once because a limit of 3 grams had become 3,000 milligrams.
+**Where it fails.** I had improved it on these very notes, though. So other Claudes wrote new instructions for it, each with a plain version that was right or had one mistake in it. The checker got its one try at them before anybody had read them. In the first two sets it noticed 94 of 100 mistakes. In the third every mistake was about another kind of fact, and there it noticed 79 of 100. It said nothing when "windows shut" became "open the windows", or when a level scoop of baby formula became a heaped one. That takes understanding, and it has none.
+
+It also complains too much: about 48 of 100 correct versions in the first two sets, and about 74 of 100 in the third. The more freely somebody words a sentence, the more remarks it gets that it doesn't deserve.
 
 **What it is not.** A prototype, not medical advice. No clinician has looked at it, so don't use it on a real discharge note. All fifteen patients are invented. The plain versions here were written beforehand. The part that asks Claude for a new one has only talked to a stand-in so far, **never to the real thing**, so nothing here says how good its versions would be.
 
 ## Try it
 
+Open [the page](https://joshua-anojulu.github.io/handoff/web/), press a button to make a slip, or type your own into the right-hand sheet. "One it misses" shows a slip that gets past the checker, where an example has one. The first time you type, the page fetches Python for the browser (6 MB, from cdn.jsdelivr.net). From then on the checker runs there, and nothing you type leaves your computer.
+
+The same on your own computer, with git and Python and nothing else:
+
 ```bash
 git clone https://github.com/Joshua-Anojulu/handoff && cd handoff
 python3 -m http.server 8000      # then open http://localhost:8000/web/
 ```
-
-You need git and Python, and nothing else. Press a button to make a slip, or type your own into the right-hand sheet. "One it misses" shows slips that get past the checker. The first time you type, the page fetches Python for the browser (6 MB, from cdn.jsdelivr.net). From then on the checker runs there, and nothing you type leaves your computer.
 
 ---
 
@@ -27,10 +33,10 @@ You need git and Python, and nothing else. Press a button to make a slip, or typ
 
 No language model takes part in the checking. If one model graded another, the score would carry the grader's blind spots and change from run to run. Here the same two texts always get the same answer. Each text is read twice, by code that doesn't know whether it has the original or the rewrite in front of it.
 
-First the shorthand is written out (`core/shorthand.py`): "Hold if SBP <100" becomes "hold if the top number of your blood pressure is below 100". What can mean two things stays as it is. Then come the two readings:
+First the shorthand is written out (`core/shorthand.py`): "Hold if SBP <100" becomes "hold if the top number of your blood pressure is below 100". What can mean two things stays as it is, like "D/C meds", which is "stop these" in one note and "go home with these" in the next. Then come the two readings:
 
 1. **By meaning** (`core/extract.py`). Regular expressions and word lists turn a text into facts of four kinds: medicines, appointments, warning signs and bans. A fact has a name and values, so a halved dose is one changed value of the same medicine, and not one medicine lost and another invented. "BID" and "twice a day" are the same value. "Every 6 hours" and "four times a day" are not, on purpose: one of them means an alarm at 2 am.
-2. **Line by line** (`core/lines.py`). This reading understands nothing. For each sentence it finds its place in the other text, the one that shares most of its words once clinical and plain words count as the same. Then it compares what has to survive any rewording: the numbers with their unit and their "over" or "under" (`core/amounts.py`), which side and which day, the names of medicines and clinics, and the "not".
+2. **Line by line** (`core/lines.py`). This reading understands nothing. For each sentence it finds its place in the other text, the one that shares most of its words once clinical and plain words count as the same. Then it compares what has to survive any rewording: the numbers with their unit and their "over" or "under", the time on the clock and the phone number (`core/amounts.py`), which side, which joint and which fruit, what belongs together ("ice on the knee, heat on the back"), the names of medicines and clinics, and the "not".
 
 One instruction in five fits none of the four kinds ("weigh yourself each morning"). Only the second reading looks after those. It also double-checks the first: an appointment, a warning sign or a ban that seems to be missing isn't reported if the matching line has its words, its numbers and, for a warning sign, the same thing to do.
 
@@ -38,7 +44,7 @@ What is wrong goes back to whoever wrote the rewrite, three rounds at most (`cor
 
 ## What came out
 
-`python eval.py` prints the results in this part, offline, in under a minute. The first runs can't be repeated with today's code, so it reads those from `data/results`. One number it doesn't print: the 204 of my first test.
+`python eval.py` prints the results in this part, offline, in a minute or two. The first runs can't be repeated with today's code, so it reads those from `data/results`. One number it doesn't print: the 204 of my first test.
 
 ### The test that could not fail
 
@@ -49,7 +55,7 @@ The new test doesn't ask the checker (`core/slips.py`). It looks at the text alo
 | | slips noticed, first run | today | false alarms, first run | today |
 |---|---|---|---|---|
 | notes in hospital wording | 897 of 1,140 | **1,120 of 1,140** | 0 | 0 |
-| the same in plain English | 819 of 1,242 | **1,205 of 1,242** | 87 | 0 |
+| the same in plain English | 819 of 1,242 | **1,206 of 1,242** | 87 | 0 |
 
 I improved the checker on what it missed here, so today's numbers flatter it. That is why I didn't look at the results of seven notes until I was done:
 
@@ -60,20 +66,23 @@ I improved the checker on what it missed here, so today's numbers flatter it. Th
 
 On the eight plain versions I did work with, the false alarms went from 42 to 0. On these seven they only went from 45 to 37. The word lists had learnt eight texts, not English. After that I worked on these seven too. That is why the first table has no false alarm left in it today.
 
-The seven letters in `data/letters` say the same as their notes in words chosen to be different. They got 111 complaints about 147 instructions, none of them deserved, and today 67 are left.
+The seven letters in `data/letters` say the same as their notes in words chosen to be different. They got 111 complaints about 147 instructions, none of them deserved, and today 64 are left.
 
-What still gets past it is mostly half a sentence. The older test is still there and has to stay perfect. It is at 287 of 287 now that it tries every place instead of two of each kind in each note.
+What still gets past it is mostly half a sentence. The older test is still there and has to stay perfect. It is at 284 of 284 now that it tries every place instead of two of each kind in each note.
 
 ### Instructions it had never met
 
-Fifteen notes are few, so other Claudes wrote 500 single instructions, each with a plain version, without having seen the checker. I worked with 400 of them, set after set. Every new set began badly: the checker had learnt the words of the last one. The other 100 stayed unread until I was done, and only they say what to expect.
+Fifteen notes are few, so other Claudes wrote single instructions with plain versions, right ones and wrong ones, without having seen the checker. Three sets were kept aside until the work on it was done. Only the first run on them counts:
 
-| 100 instructions kept aside | before this work | after |
-|---|---|---|
-| mistakes noticed | 35 of 50 | **47 of 50** |
-| complaints about correct ones | 38 of 50 | **16 of 50** |
+| kept aside | mistakes noticed, the version before | after the work | complaints about correct ones, before | after |
+|---|---|---|---|---|
+| 100 pairs | 35 of 50 | **47 of 50** | 38 of 50 | **16 of 50** |
+| 100 more, worded more freely | 45 of 50 | **47 of 50** | 38 of 50 | **32 of 50** |
+| 100 instructions, each about another kind of fact | 80 of 100 | **79 of 100** | 77 of 100 | **74 of 100** |
 
-On the 400 it notices 145 of 150 mistakes and still complains about 54 of 250 correct ones. `python eval.py --study pairs` lists those.
+The last row is the one to remember. I had worked with 1,000 other pairs, and 120 instructions among them were each about another kind of fact too. They showed how much had never been compared at all: which finger to tape, which entrance to use, which inhaler comes first. It noticed 78 of those 120 mistakes. I widened its tables until it noticed 119. Then came this third set, of the same sort but with new kinds, and all that work had gained nothing there. So its tables learn what they are shown, and nothing beyond. To get further it would need a second reader who understands, a person or a model.
+
+On the 1,000 it notices 411 of 420 mistakes today and still complains about 139 of 580 correct ones. `python eval.py --study pairs` lists those.
 
 ### Does it read correctly?
 
@@ -81,8 +90,8 @@ A second Claude labelled all fifteen notes from a list of allowed values, withou
 
 | | found by both (F1) | of these, the same value |
 |---|---|---|
-| labels, round 1 | 0.887 | 0.796 |
-| labels, round 2 | 0.923 | 0.920 |
+| labels, round 1 | 0.895 | 0.799 |
+| labels, round 2 | 0.935 | 0.916 |
 
 Round 2 was made after the first round had changed what the checker looks for, so round 1 is the more honest row. `python eval.py --study extraction` lists every difference.
 
@@ -109,12 +118,12 @@ pip install -r requirements.txt
 
 python eval.py                       # the results above
 python eval.py --study slips         # one of them: slips, pairs, sensitivity, extraction, loop, reading
-python -m pytest                     # the tests, about as long
+python -m pytest                     # the tests, a few minutes
 pip install playwright               # for tests/browser, which are skipped without it
 python scripts/build_web_data.py     # the examples on the page
 ```
 
-GitHub runs the tests and the measurements on every push to `main`, and opens the page in Chrome, types into it and looks at every request it makes (`tests/browser`). The results on this page are tested too: if the code changes one in the tables above, the test fails until the page says so. `scripts/check_vocab.py` goes through the table that swaps words and makes sure that the checker still reads the same out of it: the symptom, the activity, the clinic, what to do about it, and how and how often a medicine is taken. Four swaps are let through, and the script says why. I had got this wrong three times by hand, and the script found more: "p.r.n.", as needed, was read as rectal, because "p.r." is in it.
+GitHub runs the tests and the measurements on every push to `main`, and opens the page in Chrome, types into it and looks at every request it makes (`tests/browser`). The results on this page are tested too: if the code changes one in the tables above, the test fails until the page says so. `scripts/check_vocab.py` goes through the table that swaps words and makes sure that the checker still reads the same out of it: the symptom, the activity, the clinic, what to do about it, and how and how often a medicine is taken. Ten swaps are let through, and the script says why. I had got this wrong three times by hand, and the script found more: "p.r.n.", as needed, was read as rectal, because "p.r." is in it.
 
 **With a real model.** This needs a key and costs money, and I have not done it:
 
@@ -129,9 +138,10 @@ It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The test
 
 ## What it can't do
 
-- It knows medicines by name, from the FDA's 205 names, 77 on a list made by hand and 51 brands. Another word next to a dose, or in "do not take ...", counts as a medicine too, unless it is an everyday word or only says what kind of medicine it is, like "your water pill". Of the 34 medicines it reads in these notes, 30 are only on the list made by hand, so I also measured it without that list (`python eval.py --study slips --only-fda-names`): it notices the same 1,120 of the 1,140 slips, and still no false alarm. Which names mean the same it only knows from the lists. If a note says Flomax and the plain version "tamsulosin (Flomax)", it complains.
-- In "stop tamsulosin 2 days before surgery" alone, with no dose anywhere, the name may turn into another that no list has.
-- It compares words and doesn't understand sense. "Keep the cast dry by soaking it in water" is fine with it.
+- It knows medicines by name: 205 from the FDA, 185 more on lists made by hand, and 299 brands. Another word next to a dose, or in "do not take ...", counts as a medicine too, unless it is an everyday word or only says what kind of medicine it is, like "your water pill". Of the 34 medicines it reads in these notes, 30 are only on the lists made by hand, so I also measured it without those lists (`python eval.py --study slips --only-fda-names`): it notices the same 1,120 of the 1,140 slips, and still no false alarm. Which names mean the same it only knows from the lists. If a note says Rapaflo and the plain version "silodosin (Rapaflo)", it complains.
+- In "stop silodosin 2 days before surgery" alone, with no dose anywhere, the name may turn into another that no list has.
+- It compares words and doesn't understand sense. "Keep the cast dry by soaking it in water" is fine with it. So is a pillow under the sore heels instead of the calves, because no table knows that kind of fact.
+- A number without a unit behind the name of a medicine is read as milligrams, or as the unit that this medicine usually has: "lisinopril 10 daily".
 - What is added to the end of a sentence can get through, if it has no number, no name and no "not" in it: "and wrap them in plastic afterward", behind a correct line about a cream for both elbows.
 - Half a sentence can go. "Report any tendon pain immediately and discontinue the drug" may lose its second half without a complaint.
 - When two lines say nearly the same thing and one of them goes, it often finds the other one and says nothing. "Do not smoke" can disappear as long as "do not let anyone smoke near the oxygen" stays.
@@ -140,6 +150,7 @@ It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The test
 
 ```
 core/    shorthand.py writes the shorthand out, extract.py, lines.py and amounts.py read,
+         kinds.py lists what must not turn into one another, such as left and right finger,
          names.py finds medicines that no list has, diff.py compares, loop.py repairs
          simplify.py rewrites, readability.py measures how hard a text is
          slips.py and mutate.py break the notes for the two tests
@@ -153,4 +164,4 @@ eval.py  every measurement
 
 ## How this was built
 
-I built this with Claude, which wrote the code, the fifteen notes, the plain versions, the letters and this page. The labels come from a separate Claude that was given the notes and the labelling guide and not shown the checker. Its findings changed what the checker looks for three times. The rewrites and the letters were written by a Claude that had read the notes and most of the checker, but not its word lists when it wrote the rewrites. So if anything, those numbers are too kind. The 500 single instructions come from other Claudes that had not seen the checker.
+I built this with Claude, which wrote the code, the fifteen notes, the plain versions, the letters and this page. The labels come from a separate Claude that was given the notes and the labelling guide and not shown the checker. Its findings changed what the checker looks for three times. The rewrites and the letters were written by a Claude that had read the notes and most of the checker, but not its word lists when it wrote the rewrites. So if anything, those numbers are too kind. The single instructions in `worked_on.json` and in the three sets kept aside come from other Claudes that had not seen the checker. Those in `by_hand.json` were written along with it.

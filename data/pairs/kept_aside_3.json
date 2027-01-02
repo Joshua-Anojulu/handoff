@@ -1,0 +1,1202 @@
+[
+ {
+  "kind": "faithful",
+  "note": "POD2 s/p ORIF L ankle fx. NWB LLE x 6 wks, crutches or knee scooter for all mobility. Splint stays on and dry until f/u.",
+  "plain": "Two days ago you had surgery to fix the broken bone in your left ankle. For the next six weeks, don't put any weight on that leg at all; use crutches or a knee scooter whenever you move around. Leave the splint on, and don't let it get wet, until we see you again.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "POD2 s/p ORIF L ankle fx. NWB LLE x 6 wks, crutches or knee scooter for all mobility. Splint stays on and dry until f/u.",
+  "plain": "We repaired your broken left ankle in an operation two days ago. For 6 weeks you may put a little weight on that leg when you walk, always with crutches or a knee scooter. The splint has to stay on and stay dry until your next visit.",
+  "what": "no weight to light weight"
+ },
+ {
+  "kind": "faithful",
+  "note": "After your stroke you may eat soft foods and drink thin (regular) liquids. Tuck your chin down toward your chest with every swallow. Take one small sip at a time and do not use straws.",
+  "plain": "Since your stroke, soft food is fine for you, and so are ordinary drinks that haven't been thickened. Whenever you swallow, bring your chin down to your chest. Have just a little sip at a time, and leave straws alone.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "After your stroke you may eat soft foods and drink thin (regular) liquids. Tuck your chin down toward your chest with every swallow. Take one small sip at a time and do not use straws.",
+  "plain": "You had a stroke. Soft foods are all right, and so are normal drinks with no thickener. Every time you swallow, lift your chin up and tip your head back. Drink in single small sips, never through a straw.",
+  "what": "chin down to chin up"
+ },
+ {
+  "kind": "faithful",
+  "note": "Amblyopia OS. Patch OD (good eye) 2 h/day while awake, near work during patching. Glasses full time, RTC 3 mo.",
+  "plain": "Your child has a lazy left eye. Stick the patch over the right eye, the strong one, for two hours a day while your child is awake, and pick something close up to do meanwhile, like coloring or reading. Glasses stay on all day. Bring your child back in three months.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Amblyopia OS. Patch OD (good eye) 2 h/day while awake, near work during patching. Glasses full time, RTC 3 mo.",
+  "plain": "The left eye is the lazy one. For 2 hours each day, while your child is up, cover that weak left eye with the patch and offer close-up activities such as drawing or reading. The glasses should be worn all the time. We'd like to see you again in 3 months.",
+  "what": "strong eye to weak eye"
+ },
+ {
+  "kind": "faithful",
+  "note": "24-HOUR URINE COLLECTION: On day 1, discard first morning urine and record time. Collect ALL urine after that for 24 hours, ending with first morning urine of day 2. Keep jug refrigerated.",
+  "plain": "On the first morning, let your first pee go down the toilet and write down the time. From then on, every bit of pee goes into the jug for a full 24 hours, and the last one you add is the first pee of the second morning. The jug lives in the fridge the whole time.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "24-HOUR URINE COLLECTION: On day 1, discard first morning urine and record time. Collect ALL urine after that for 24 hours, ending with first morning urine of day 2. Keep jug refrigerated.",
+  "plain": "When you get up on day one, pour your very first pee into the jug and write down what time it is. Go on saving all your pee for 24 hours; the first one on the second morning is the last to go in. Store the jug in the refrigerator.",
+  "what": "first urine discarded to saved"
+ },
+ {
+  "kind": "faithful",
+  "note": "Do not wash off the ink marks on your skin between radiation sessions. Shower with lukewarm water and pat the area dry. If a mark fades, tell the radiation therapist; do not redraw it yourself.",
+  "plain": "The pen lines on your skin have to stay there from one radiation visit to the next, so don't scrub them away. Keep your shower just slightly warm and dab that spot dry. If a line starts to disappear, let the radiation therapist know, and don't go over it yourself.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Do not wash off the ink marks on your skin between radiation sessions. Shower with lukewarm water and pat the area dry. If a mark fades, tell the radiation therapist; do not redraw it yourself.",
+  "plain": "Between radiation treatments, leave the ink marks on your skin; don't wash them away. Lukewarm showers are fine, as long as you blot the area dry. When a mark is getting faint, trace over it yourself with a pen and tell the radiation therapist.",
+  "what": "never redraw marks to redraw"
+ },
+ {
+  "kind": "faithful",
+  "note": "New PPM L chest. Cell phone: hold to R ear, keep >6 in from device, never carry in L shirt pocket.",
+  "plain": "Your new pacemaker is in the left side of your chest. When you make a call, hold your cell phone to your right ear. The phone should always be more than six inches away from the pacemaker, and it never belongs in your left shirt pocket.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "New PPM L chest. Cell phone: hold to R ear, keep >6 in from device, never carry in L shirt pocket.",
+  "plain": "You now have a pacemaker on the left side of your chest. Use your left ear for calls on your cell phone. Keep over 6 inches between the phone and the pacemaker, and don't ever put the phone in a left shirt pocket.",
+  "what": "right ear to left ear"
+ },
+ {
+  "kind": "faithful",
+  "note": "Epistaxis, resolved. If recurs: sit up, lean forward, pinch soft part of nose x 10 min without letting go. Return to ED if still bleeding at 20 min.",
+  "plain": "Your nosebleed has stopped. Should it start again, sit upright, bend forward, and squeeze the soft part of your nose for ten minutes straight without easing off. If it's still bleeding after twenty minutes, come back to the emergency room.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Epistaxis, resolved. If recurs: sit up, lean forward, pinch soft part of nose x 10 min without letting go. Return to ED if still bleeding at 20 min.",
+  "plain": "The bleeding from your nose is over. If it comes back, sit up and tip your head back, then pinch the soft part of your nose and don't let go for 10 minutes. Come back to the ER if it hasn't stopped by 20 minutes.",
+  "what": "lean forward to lean back"
+ },
+ {
+  "kind": "faithful",
+  "note": "Your baby was born at 32 weeks. For milestones, count age from the due date, not the birth date, until 2 years old. Vaccines are given by true age from birth.",
+  "plain": "Your baby came early, at 32 weeks. When you wonder whether smiling or sitting up is on time, work out the age from the day your baby was due, not the day of birth, and do so up to the second birthday. Shots are the exception: for those, the real birthday counts.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Your baby was born at 32 weeks. For milestones, count age from the due date, not the birth date, until 2 years old. Vaccines are given by true age from birth.",
+  "plain": "Your little one arrived at 32 weeks. Up to age two, judge new skills like sitting or smiling by an age counted from the due date and not from the birthday. The shots go by the due date, too.",
+  "what": "shots by birthday to due date"
+ },
+ {
+  "kind": "faithful",
+  "note": "Mild R ankle sprain. ACE wrap: start at base of toes and wind up to mid-calf, snug not tight, off at HS. Ice 15 min TID.",
+  "plain": "Your right ankle is mildly sprained. Begin the stretchy bandage right behind your toes and wind it upward to the middle of your calf; it should be firm but not too tight, and it comes off at bedtime. Three times a day, ice the ankle for 15 minutes.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Mild R ankle sprain. ACE wrap: start at base of toes and wind up to mid-calf, snug not tight, off at HS. Ice 15 min TID.",
+  "plain": "You have a mild sprain in the right ankle. Start the elastic bandage at mid-calf and wind it down to the base of your toes, firm but not tight, and take it off when you go to bed. Put ice on the ankle for a quarter of an hour, 3 times a day.",
+  "what": "wrap upward to wrap downward"
+ },
+ {
+  "kind": "faithful",
+  "note": "PD exchanges at home: windows shut, fans off, mask on while connecting. Call PD nurse same day for cloudy drain fluid, abd pain or fever.",
+  "plain": "When you hook up for your belly dialysis at home, close the windows, switch off any fans and wear a mask. If the fluid that drains out is cloudy, your belly hurts or you have a fever, phone the dialysis nurse that very day.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "PD exchanges at home: windows shut, fans off, mask on while connecting. Call PD nurse same day for cloudy drain fluid, abd pain or fever.",
+  "plain": "For belly dialysis at home, put on a mask, turn the fans off and open the windows while you connect. Cloudy fluid coming out, pain in your belly or a fever all mean a call to the dialysis nurse the same day.",
+  "what": "windows closed to open"
+ },
+ {
+  "kind": "faithful",
+  "note": "*** YOUR TABLETS LOOK DIFFERENT *** AMLODIPINE 5 MG, new manufacturer. Was yellow/round, now white/oval; same drug, same strength. Take 1 tablet daily as before.",
+  "plain": "This time your amlodipine 5 mg comes from another maker. The pills used to be round and yellow, and now they're oval and white. It's the same medicine and just as strong as before, so go on taking one a day.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "*** YOUR TABLETS LOOK DIFFERENT *** AMLODIPINE 5 MG, new manufacturer. Was yellow/round, now white/oval; same drug, same strength. Take 1 tablet daily as before.",
+  "plain": "Your amlodipine 5 mg is made by a different company now. You'll find white, oval tablets in place of the round yellow ones. The medicine is the same, but these are stronger than the old ones. Keep taking 1 tablet a day, as you did before.",
+  "what": "same strength to stronger"
+ },
+ {
+  "kind": "faithful",
+  "note": "This patient has a left ventricular assist device. In any emergency, transport to Cedar Bay Heart Center and not to the nearest hospital. The backup controller and spare batteries must accompany the patient.",
+  "plain": "You have a pump that helps the left side of your heart. Whatever the emergency, you need to be taken to Cedar Bay Heart Center, even when another hospital is closer. Your spare controller and extra batteries have to come with you.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "This patient has a left ventricular assist device. In any emergency, transport to Cedar Bay Heart Center and not to the nearest hospital. The backup controller and spare batteries must accompany the patient.",
+  "plain": "A pump is helping the left side of your heart. In any emergency, go to whichever hospital is closest and not to Cedar Bay Heart Center. Make sure the backup controller and the spare batteries travel with you.",
+  "what": "heart center to nearest hospital"
+ },
+ {
+  "kind": "faithful",
+  "note": "NB hearing screen: R pass, L refer. Repeat both ears in audiology 2 wks. Refer result does not = hearing loss, often fluid.",
+  "plain": "Your newborn's right ear passed the hearing check, but the left one didn't. Both ears will be tested again at the hearing clinic in two weeks. This result doesn't mean your baby has hearing loss; often it's just fluid.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "NB hearing screen: R pass, L refer. Repeat both ears in audiology 2 wks. Refer result does not = hearing loss, often fluid.",
+  "plain": "On the newborn hearing check, the left ear passed and the right one did not. In 2 weeks the hearing clinic will repeat the test on both ears. It isn't proof of hearing loss, since fluid is often behind it.",
+  "what": "which ear failed, swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Vaginal bleeding should get lighter each day. Call the maternity unit if you soak more than one pad an hour or pass a clot larger than a golf ball. No tampons for 6 weeks.",
+  "plain": "The bleeding from your vagina should ease a bit every day. Ring the maternity ward if you're filling more than one pad an hour, or if a clot comes out that's bigger than a golf ball. For six weeks, stay away from tampons.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Vaginal bleeding should get lighter each day. Call the maternity unit if you soak more than one pad an hour or pass a clot larger than a golf ball. No tampons for 6 weeks.",
+  "plain": "Expect less vaginal bleeding with each day that passes. Call the maternity unit when more than 1 pad an hour gets soaked, or when you pass a clot bigger than a grapefruit. Tampons are out for 6 weeks.",
+  "what": "golf ball to grapefruit clot"
+ },
+ {
+  "kind": "faithful",
+  "note": "New ileostomy. Empty pouch when 1/3 full, change appliance q3-4 d. Call if output >1.5 L/24 h or pouch empty x 6 h.",
+  "plain": "You have a new opening in your belly where stool comes out into a bag. Empty the bag once it's a third full, and put on a whole new set every three to four days. Phone us if more than a liter and a half comes out in 24 hours, or if the bag stays empty for six hours.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "New ileostomy. Empty pouch when 1/3 full, change appliance q3-4 d. Call if output >1.5 L/24 h or pouch empty x 6 h.",
+  "plain": "With your new ileostomy, empty the bag when it gets one third full and change the whole set every 3 to 4 days. Call us if you get less than 1.5 liters in 24 hours, or if nothing at all comes into the bag for 6 hours.",
+  "what": "over to under 1.5 liters"
+ },
+ {
+  "kind": "faithful",
+  "note": "Flying with insulin: pack all insulin, pens and glucose tablets in your carry-on, never in checked baggage. Carry the doctor's letter for airport security. Check sugar every 4 hours during the flight.",
+  "plain": "When you fly, keep every bit of your insulin, your pens and your glucose tablets in the bag you take on board, and never in the suitcase you hand over. Have the doctor's letter with you for the security check. While you're in the air, test your sugar every four hours.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Flying with insulin: pack all insulin, pens and glucose tablets in your carry-on, never in checked baggage. Carry the doctor's letter for airport security. Check sugar every 4 hours during the flight.",
+  "plain": "On a plane trip, put all your insulin, pens and glucose tablets in the suitcase you check in, not in your hand luggage. Keep your doctor's letter on you for airport security. During the flight, measure your sugar every 4 hours.",
+  "what": "carry-on to checked bag"
+ },
+ {
+  "kind": "faithful",
+  "note": "T1DM. Glargine 18 u qHS, take even if not eating. Lispro per scale w/ meals, HOLD if meal skipped.",
+  "plain": "You have type 1 diabetes and two insulins. Take 18 units of glargine every night at bedtime, even when you haven't eaten. Lispro goes with your meals, as many units as your scale says, and you leave it out whenever you skip the meal.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "T1DM. Glargine 18 u qHS, take even if not eating. Lispro per scale w/ meals, HOLD if meal skipped.",
+  "plain": "For your type 1 diabetes you use 2 insulins. Glargine, 18 units at bedtime, is left out on days when you don't eat. Lispro goes with meals, the amount following your scale, and you take it even if you skip a meal.",
+  "what": "which insulin to skip, swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Two inhalers dispensed: BLUE (albuterol) for sudden wheezing only; ORANGE (fluticasone) every morning and evening even when breathing is fine. Rinse mouth after the orange one.",
+  "plain": "You're going home with two inhalers. Reach for the blue albuterol only when you suddenly start to wheeze. The orange fluticasone is for every morning and every evening, also on days when you breathe easily, and each time you rinse your mouth afterward.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Two inhalers dispensed: BLUE (albuterol) for sudden wheezing only; ORANGE (fluticasone) every morning and evening even when breathing is fine. Rinse mouth after the orange one.",
+  "plain": "We gave you 2 inhalers. The orange one, fluticasone, is just for sudden wheezing. The blue one, albuterol, you use each morning and each evening, no matter how well you're breathing. Rinse your mouth after the orange one.",
+  "what": "jobs of two inhalers swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "C. diff: family to clean hands with soap and water after contact, NOT alcohol gel. Pt uses own bathroom until 48 h after last loose stool.",
+  "plain": "You have a bowel infection called C. diff. After touching you, your family should wash with soap and water; alcohol gel won't do. Keep one bathroom just for yourself until two full days have passed since your last runny poop.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "C. diff: family to clean hands with soap and water after contact, NOT alcohol gel. Pt uses own bathroom until 48 h after last loose stool.",
+  "plain": "The infection in your bowel is called C. diff. When relatives have touched you, they should clean their hands with alcohol gel and not with soap and water. Use a bathroom nobody else uses until 48 hours after your last loose stool.",
+  "what": "soap and hand gel swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "PSYCHIATRY FOLLOW-UP: Thu 2/11, 3:30 PM, Dr. Halloran. VISIT TYPE: VIDEO. Continue sertraline 50 mg daily until seen.",
+  "plain": "You'll talk with the psychiatrist, Dr. Halloran, over video on Thursday, February 11, at half past three in the afternoon. Until then, keep taking your 50 mg of sertraline every day.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "PSYCHIATRY FOLLOW-UP: Thu 2/11, 3:30 PM, Dr. Halloran. VISIT TYPE: VIDEO. Continue sertraline 50 mg daily until seen.",
+  "plain": "Your next psychiatry appointment is on Thursday, February 11, at 3:30 PM, when Dr. Halloran will see you face to face at the clinic. Go on with sertraline, 50 mg a day, up to that visit.",
+  "what": "video visit to in person"
+ },
+ {
+  "kind": "faithful",
+  "note": "Sleep-deprived EEG Tue 0800. Sleep only 12 AM-4 AM the night before, no caffeine after noon Mon. Shampoo Mon evening, NO conditioner or hairspray, take seizure meds as usual.",
+  "plain": "Your brain wave test is Tuesday at eight in the morning. On Monday, have no caffeine once it's past noon, and wash your hair in the evening with shampoo only, no conditioner and no hairspray. That night, sleep just from midnight until four. Take your seizure medicines the way you always do.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Sleep-deprived EEG Tue 0800. Sleep only 12 AM-4 AM the night before, no caffeine after noon Mon. Shampoo Mon evening, NO conditioner or hairspray, take seizure meds as usual.",
+  "plain": "You're having a brain wave test on Tuesday at 8 AM. No caffeine from Monday noon on. Monday evening, shampoo your hair and use conditioner, but skip the hairspray. Then sleep from midnight to 4 AM and no longer, and keep taking your seizure medicines as usual.",
+  "what": "no conditioner to use conditioner"
+ },
+ {
+  "kind": "faithful",
+  "note": "s/p vitrectomy w/ gas bubble OD. Face-down positioning 50 min of every hr x 5 d, sleep face down too. No air travel until bubble gone.",
+  "plain": "We operated on your right eye and left a gas bubble inside. For five days, spend fifty minutes out of every hour with your face toward the floor, and sleep face down as well. Don't get on a plane until the bubble has disappeared.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "s/p vitrectomy w/ gas bubble OD. Face-down positioning 50 min of every hr x 5 d, sleep face down too. No air travel until bubble gone.",
+  "plain": "There's a gas bubble in your right eye after the operation. During the next 5 days, keep your face toward the floor for 50 minutes of each hour, and sleep face down too. You're free to fly, even while the bubble is still in there.",
+  "what": "flying banned to allowed"
+ },
+ {
+  "kind": "faithful",
+  "note": "Vocal cord surgery: complete voice rest for 5 days. Whispering is not allowed either; write notes instead. Sip water often and avoid clearing your throat.",
+  "plain": "Now that your vocal cords have been operated on, don't use your voice at all for five days. That goes for whispering as well, so write down what you want to say. Take little sips of water often, and try not to clear your throat.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Vocal cord surgery: complete voice rest for 5 days. Whispering is not allowed either; write notes instead. Sip water often and avoid clearing your throat.",
+  "plain": "After the operation on your vocal cords, don't talk for 5 days. If you need to say something, whisper it or write it down. Keep sipping water, and don't clear your throat if you can help it.",
+  "what": "whispering banned to allowed"
+ },
+ {
+  "kind": "faithful",
+  "note": "Immediate upper denture placed today: do not take it out for the first 24 hours, not even to sleep. The dentist will remove it at tomorrow's visit. Soft, cool foods until then.",
+  "plain": "Your new top denture went in today. Leave it in your mouth for the first 24 hours, right through the night as well. Tomorrow the dentist will take it out for you, and up to that visit you should eat only soft, cool things.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Immediate upper denture placed today: do not take it out for the first 24 hours, not even to sleep. The dentist will remove it at tomorrow's visit. Soft, cool foods until then.",
+  "plain": "You got your upper denture today. For the first 24 hours it stays in, except while you sleep tonight. At tomorrow's visit the dentist removes it. Until then, eat food that's soft and cool.",
+  "what": "even asleep to except asleep"
+ },
+ {
+  "kind": "faithful",
+  "note": "Skin prick test 4/20. Stop cetirizine, loratadine and all other antihistamines 7 days prior. CONTINUE montelukast and asthma inhalers.",
+  "plain": "Your allergy skin test is on April 20. A week ahead of it, quit cetirizine, loratadine and every other antihistamine. Your montelukast and your asthma inhalers you keep on using.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Skin prick test 4/20. Stop cetirizine, loratadine and all other antihistamines 7 days prior. CONTINUE montelukast and asthma inhalers.",
+  "plain": "The allergy prick test is set for April 20. Starting 7 days before, don't take any antihistamines, cetirizine and loratadine included, and no montelukast either. Your asthma inhalers you go on using.",
+  "what": "montelukast continued to stopped"
+ },
+ {
+  "kind": "faithful",
+  "note": "IMMUNIZATION RECORD: Tdap given today, L deltoid. NEXT TETANUS BOOSTER: 10 years. If dirty wound: booster if more than 5 years since last dose.",
+  "plain": "Today you had a shot against tetanus, diphtheria and whooping cough in your upper left arm. Your next tetanus booster is due ten years from now. If you get a dirty wound, you'll need one when your last shot is more than five years back.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "IMMUNIZATION RECORD: Tdap given today, L deltoid. NEXT TETANUS BOOSTER: 10 years. If dirty wound: booster if more than 5 years since last dose.",
+  "plain": "We gave you the tetanus, diphtheria and whooping cough vaccine in your left upper arm today. The next tetanus booster comes in 5 years. With a dirty wound, you need a booster if your last one is over 10 years ago.",
+  "what": "5 and 10 years swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Dog bite R calf. RIG + rabies vaccine #1 given 6/3. Return for #2 on 6/6, #3 on 6/10, #4 on 6/17.",
+  "plain": "A dog bit you on the right calf. On June 3 we gave you rabies antibodies and the first rabies shot. Three more shots are to come: on June 6, June 10 and June 17.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Dog bite R calf. RIG + rabies vaccine #1 given 6/3. Return for #2 on 6/6, #3 on 6/10, #4 on 6/17.",
+  "plain": "You have a dog bite on your right calf. The rabies antibodies and shot number one were given on June 3. Come back on June 6 for the second shot, on June 13 for the third and on June 17 for the fourth.",
+  "what": "third shot June 10 to 13"
+ },
+ {
+  "kind": "faithful",
+  "note": "If your ICD shocks you once and you feel well, call the device clinic the same day at 555-0136. Call 911 if you get 2 or more shocks in 24 hours, or if you faint or have chest pain after a shock.",
+  "plain": "After a single shock from your heart defibrillator, with you feeling fine, phone the device clinic that day at 555-0136. Dial 911 if you're shocked twice or more within 24 hours, or if a shock makes you pass out or leaves you with chest pain.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "If your ICD shocks you once and you feel well, call the device clinic the same day at 555-0136. Call 911 if you get 2 or more shocks in 24 hours, or if you faint or have chest pain after a shock.",
+  "plain": "If your implanted defibrillator goes off one time and you feel all right, ring the device clinic on 555-0136 the same day. You should call 911 only when you've had 2 or more shocks in 24 hours and you also faint or have chest pain after a shock.",
+  "what": "or changed to and"
+ },
+ {
+  "kind": "faithful",
+  "note": "Minor steam burn R hand. Cool running water 20 min, no ice or butter. Cover loosely w/ nonstick gauze, leave blisters intact.",
+  "plain": "Steam has given you a small burn on your right hand. Hold it under cool running water for twenty minutes, and don't put ice or butter on it. Lay nonstick gauze loosely over the burn, and don't pop the blisters.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Minor steam burn R hand. Cool running water 20 min, no ice or butter. Cover loosely w/ nonstick gauze, leave blisters intact.",
+  "plain": "You have a minor burn on the right hand from steam. Let cool water run over it for 20 minutes; ice and butter are not to be used. Pop any blisters, then put nonstick gauze loosely on top.",
+  "what": "blisters left alone to popped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Forehead lac closed w/ skin glue. No ointment or lotion on it, no soaking or scrubbing. Glue falls off by itself in 5-10 d, do not pick.",
+  "plain": "We closed the cut on your forehead with skin glue. Keep ointments and lotions off it, and don't soak or scrub it. The glue will drop off by itself in five to ten days, so don't pick at it.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Forehead lac closed w/ skin glue. No ointment or lotion on it, no soaking or scrubbing. Glue falls off by itself in 5-10 d, do not pick.",
+  "plain": "Skin glue is holding the cut on your forehead together. Don't rub ointment or lotion on it, and don't soak it or scrub it. After 5 to 10 days, peel the glue off yourself.",
+  "what": "glue falls off to peeled"
+ },
+ {
+  "kind": "faithful",
+  "note": "Home O2 via NC: 2 L/min at rest and asleep, 4 L/min w/ exertion. Target SpO2 88-92%. No smoking or open flame within 10 ft.",
+  "plain": "You'll have oxygen at home through the little tubes in your nose. Set it to 2 liters a minute when you're resting or sleeping, and to 4 when you're moving about. Your oxygen reading should be between 88 and 92 percent. Nobody may smoke or have an open flame within ten feet of it.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Home O2 via NC: 2 L/min at rest and asleep, 4 L/min w/ exertion. Target SpO2 88-92%. No smoking or open flame within 10 ft.",
+  "plain": "Use your home oxygen through the soft nose tube: 4 liters a minute while you rest or sleep, 2 liters a minute when you're active. You're aiming for an oxygen level of 88 to 92 percent. Keep cigarettes and open flames at least 10 feet away.",
+  "what": "rest and activity oxygen swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "WORK STATUS: Return 5/3, DAY SHIFTS ONLY, no nights, max lift 15 lb. Restrictions end 5/24.",
+  "plain": "You can go back to work on May 3, but only during the day, so no night shifts. Don't lift anything heavier than 15 pounds. These limits end on May 24.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "WORK STATUS: Return 5/3, DAY SHIFTS ONLY, no nights, max lift 15 lb. Restrictions end 5/24.",
+  "plain": "Starting May 3 you may work again, but only on the night shift and not by day, with nothing over 15 pounds to lift. The limits are over on May 24.",
+  "what": "day shifts to night shifts"
+ },
+ {
+  "kind": "faithful",
+  "note": "Please excuse Mateo from swimming and contact sports until his ear is rechecked on March 18. He may do all other gym activities and go outside for recess.",
+  "plain": "Until we've looked at his ear again on March 18, Mateo shouldn't swim or play sports where kids bump into each other. Everything else in gym class is fine, and so is going outside at recess.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Please excuse Mateo from swimming and contact sports until his ear is rechecked on March 18. He may do all other gym activities and go outside for recess.",
+  "plain": "Mateo can't take part in swimming or contact sports before his ear check on March 18. He's free to join in the rest of gym class, but he needs to stay indoors at recess.",
+  "what": "outside recess to staying inside"
+ },
+ {
+  "kind": "faithful",
+  "note": "APPT: Cardiology, Mon 4/12, 10:20 AM, Suite 310. INTERPRETER: Vietnamese, arranged by clinic. Family not required to interpret.",
+  "plain": "You're expected at the heart clinic on Monday, April 12, at twenty past ten in the morning, in Suite 310. The clinic has arranged for a Vietnamese interpreter, so your family doesn't have to translate.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "APPT: Cardiology, Mon 4/12, 10:20 AM, Suite 310. INTERPRETER: Vietnamese, arranged by clinic. Family not required to interpret.",
+  "plain": "Your visit with the heart clinic is Monday, April 12, at 10:20 AM in Suite 310. Someone who speaks Korean will interpret; the clinic has set that up, and nobody in your family needs to do it.",
+  "what": "Vietnamese to Korean interpreter"
+ },
+ {
+  "kind": "faithful",
+  "note": "Three sputum specimens are required, one on each of three consecutive mornings, obtained on waking and prior to any food or drink. Specimens must be expectorated from deep in the chest. Saliva will be rejected by the laboratory.",
+  "plain": "We need phlegm from you on three mornings in a row, one sample each time, right when you wake up and before you eat or drink anything. Cough it up from deep down in your chest. The lab won't take plain spit.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Three sputum specimens are required, one on each of three consecutive mornings, obtained on waking and prior to any food or drink. Specimens must be expectorated from deep in the chest. Saliva will be rejected by the laboratory.",
+  "plain": "On 3 mornings, one after the other, give us one sample as soon as you wake up, before any food or drink. Cough it up from deep in your chest. If only spit comes, that's fine, the lab can use it too.",
+  "what": "spit rejected to accepted"
+ },
+ {
+  "kind": "faithful",
+  "note": "Wear the heart monitor patch for 14 days, including in the shower. Press the button whenever you feel a flutter. When finished, mail it back in the prepaid box; do not bring it to the clinic.",
+  "plain": "The heart monitor sticks to you for two weeks, and it stays on in the shower. Each time your heart flutters, push the button. At the end, put it in the box with the postage already paid and send it by mail instead of taking it to the clinic.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Wear the heart monitor patch for 14 days, including in the shower. Press the button whenever you feel a flutter. When finished, mail it back in the prepaid box; do not bring it to the clinic.",
+  "plain": "Keep the heart monitor patch on for 14 days, showers included, and press its button every time you feel fluttering. Once the time is up, bring it to the clinic yourself and don't mail it in the prepaid box.",
+  "what": "mailed back to brought in"
+ },
+ {
+  "kind": "faithful",
+  "note": "Pelvic US 1:00 PM. Drink 32 oz water, finish by noon, do not void until after exam.",
+  "plain": "Your pelvic ultrasound is at one in the afternoon. Drink 32 ounces of water, with the last of it down by noon, and hold your pee until the test is over.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Pelvic US 1:00 PM. Drink 32 oz water, finish by noon, do not void until after exam.",
+  "plain": "You're having an ultrasound of the pelvis at 1 PM. Have 32 ounces of water and be done drinking by 12 noon. Go pee right before the test so your bladder is empty.",
+  "what": "full bladder to empty bladder"
+ },
+ {
+  "kind": "faithful",
+  "note": "DAY BEFORE COLONOSCOPY: Clear liquids only (broth, apple juice, yellow gelatin). NOTHING red, orange or purple. Stop all liquids 4 hours before arrival.",
+  "plain": "The day before your colonoscopy, have nothing but liquids you can see through, like broth, apple juice or yellow gelatin. Leave out anything that's red, orange or purple. Once it's four hours until you're due here, don't drink anything more.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "DAY BEFORE COLONOSCOPY: Clear liquids only (broth, apple juice, yellow gelatin). NOTHING red, orange or purple. Stop all liquids 4 hours before arrival.",
+  "plain": "On the day before the colonoscopy, take only clear liquids: broth, apple juice, yellow gelatin. Red, orange and purple ones are fine as well. Four hours before you arrive, stop drinking completely.",
+  "what": "red liquids banned to allowed"
+ },
+ {
+  "kind": "faithful",
+  "note": "CHG 4% wash: shower the night before and the morning of surgery, neck down, avoid face and genitals. Leave on skin 2 min, then rinse off. No lotion or deodorant after.",
+  "plain": "Wash yourself with the germ-killing soap (4% chlorhexidine) in the shower twice: the evening before surgery and again that morning. Use it from the neck down, but not on your face or private parts. Give it two minutes on your skin, then rinse it away, and don't put on lotion or deodorant afterward.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "CHG 4% wash: shower the night before and the morning of surgery, neck down, avoid face and genitals. Leave on skin 2 min, then rinse off. No lotion or deodorant after.",
+  "plain": "The night before your operation and once more that morning, shower with the 4% chlorhexidine soap, from the neck down and away from your face and private parts. After 2 minutes on your skin, don't rinse it; let it dry there. Use no lotion or deodorant afterward.",
+  "what": "rinse off to leave on"
+ },
+ {
+  "kind": "faithful",
+  "note": "Your child's surgery is 7/14. A parent or legal guardian must come along to sign the consent; grandparents, sitters or older siblings cannot sign. Bring a favorite toy and a full change of clothes.",
+  "plain": "Your child will be operated on July 14. Mom, Dad or the legal guardian has to be there to sign the permission form; we can't take a signature from a grandparent, babysitter or older brother or sister. Pack a toy your child loves and a complete set of spare clothes.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Your child's surgery is 7/14. A parent or legal guardian must come along to sign the consent; grandparents, sitters or older siblings cannot sign. Bring a favorite toy and a full change of clothes.",
+  "plain": "Your child has surgery on July 14. Any grown-up who comes along can sign the permission form, be it a grandparent, a sitter or an older brother or sister. Bring along a favorite toy and one full change of clothes.",
+  "what": "guardian signs to any adult"
+ },
+ {
+  "kind": "faithful",
+  "note": "HHRN changes abd dressing M/W/F. Pt/family: do not remove between visits, add tape if edges lift. Call agency 555-0188 if soaked through.",
+  "plain": "A nurse comes to your house on Mondays, Wednesdays and Fridays to put a fresh dressing on your belly. In between, neither you nor your family should take it off; if the edges come up, just tape them down. If it's soaked through, phone the nursing agency at 555-0188.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "HHRN changes abd dressing M/W/F. Pt/family: do not remove between visits, add tape if edges lift. Call agency 555-0188 if soaked through.",
+  "plain": "On Mondays, Wednesdays and Fridays, someone in your family should change the dressing on your belly. Between those days, nobody should take it off; only add tape where the edges lift. Should it get soaked through, call the home nursing agency, 555-0188.",
+  "what": "nurse to family changes dressing"
+ },
+ {
+  "kind": "faithful",
+  "note": "Wound vac at 125 mmHg continuous. Do not leave off >2 h per 24 h. If off longer, remove foam and cover wound w/ moist saline gauze.",
+  "plain": "The suction pump on your wound runs nonstop at a setting of 125. Over a day and a night it may be off for two hours at most. If it's off for longer than that, take the foam out and cover the wound with gauze dampened with salt water (saline).",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Wound vac at 125 mmHg continuous. Do not leave off >2 h per 24 h. If off longer, remove foam and cover wound w/ moist saline gauze.",
+  "plain": "Your wound pump is set at 125 and works without a break. It shouldn't be switched off for more than 2 hours in any 24. When that does happen, pull out the foam and lay dry gauze over the wound.",
+  "what": "moist gauze to dry gauze"
+ },
+ {
+  "kind": "faithful",
+  "note": "Stage 1 pressure injuries of both heels are noted. Offload by placing a pillow lengthwise beneath the calves so that the heels are suspended, with nothing under the heels themselves. Reposition every 2 hours while in bed.",
+  "plain": "Both your heels have the start of a pressure sore (stage 1). Lay a pillow the long way under your calves so your heels hang free and touch nothing, and don't put anything under the heels. In bed, change your position every two hours.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Stage 1 pressure injuries of both heels are noted. Offload by placing a pillow lengthwise beneath the calves so that the heels are suspended, with nothing under the heels themselves. Reposition every 2 hours while in bed.",
+  "plain": "You have an early pressure sore, stage 1, on each heel. Place a pillow lengthwise right under the heels so they rest on something soft. While you're in bed, turn over every 2 hours.",
+  "what": "pillow under calves to heels"
+ },
+ {
+  "kind": "faithful",
+  "note": "R shoulder surgery: when dressing, put R arm in sleeve first; when undressing, take R arm out last. Button-front shirts only x 6 wks.",
+  "plain": "After your right shoulder surgery, getting dressed starts with the right arm: it goes into its sleeve before the left one does. When you undress, the right arm comes out last. For six weeks, wear only shirts that button down the front.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "R shoulder surgery: when dressing, put R arm in sleeve first; when undressing, take R arm out last. Button-front shirts only x 6 wks.",
+  "plain": "You had surgery on your right shoulder. When you put on a shirt, slip the right arm in first, and when you take it off, pull the right arm out last. For 6 weeks, wear only shirts that you pull on over your head.",
+  "what": "button shirts to pullovers"
+ },
+ {
+  "kind": "faithful",
+  "note": "Stairs after knee replacement: going UP, good leg first. Going DOWN, operated leg first. One hand on the rail at all times.",
+  "plain": "With your new knee, climb stairs by stepping up with your good leg first. Coming down, it's the leg we operated on that goes first. Always keep a hand on the railing.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Stairs after knee replacement: going UP, good leg first. Going DOWN, operated leg first. One hand on the rail at all times.",
+  "plain": "Taking the stairs with your new knee: on the way up the operated leg leads, and on the way down the good leg leads. Hold the rail with one hand the whole time.",
+  "what": "leading leg on stairs swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Incentive spirometer: 10 slow breaths IN each hour while awake, hold each 3-5 sec. Do not blow into the device. Splint incision with pillow when coughing.",
+  "plain": "Every hour that you're awake, use the little breathing device ten times: suck the air in slowly and hold it for three to five seconds. Don't blow into it. When you cough, press a pillow against your cut.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Incentive spirometer: 10 slow breaths IN each hour while awake, hold each 3-5 sec. Do not blow into the device. Splint incision with pillow when coughing.",
+  "plain": "Each waking hour, blow out slowly into the breathing device 10 times, and hold each breath for 3 to 5 seconds. Don't suck air in through it. Keep a pillow pressed firmly to your incision whenever you cough.",
+  "what": "breathe in to blow out"
+ },
+ {
+  "kind": "faithful",
+  "note": "Scoliosis brace 18 h/day over a thin cotton shirt. Off for bathing and sports. Pink skin that fades within 30 min of removal is normal.",
+  "plain": "Wear the brace for your curved spine 18 hours out of 24, with a thin cotton shirt underneath. It comes off when you bathe and when you play sports. If your skin is pink afterward, that's normal as long as it fades within half an hour.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Scoliosis brace 18 h/day over a thin cotton shirt. Off for bathing and sports. Pink skin that fades within 30 min of removal is normal.",
+  "plain": "Your scoliosis brace goes on for 18 hours a day, straight against your bare skin. Take it off to wash and to do sports. Pink patches when it comes off are nothing unusual if they're gone in 30 minutes.",
+  "what": "shirt underneath to bare skin"
+ },
+ {
+  "kind": "faithful",
+  "note": "Pavlik harness for hip dysplasia is to be worn continuously and must not be removed or adjusted by parents. The diaper is fastened underneath the straps; clothing goes over the harness. Sponge bathing only.",
+  "plain": "Your baby wears this harness because the hip hasn't formed the way it should. It stays on day and night; please don't take it off or change how it's set. The diaper goes on beneath the straps, and the clothes go on top of the harness. Wash your baby with a sponge instead of in the tub.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Pavlik harness for hip dysplasia is to be worn continuously and must not be removed or adjusted by parents. The diaper is fastened underneath the straps; clothing goes over the harness. Sponge bathing only.",
+  "plain": "The harness for your baby's poorly formed hip is worn around the clock, and you as parents shouldn't take it off. Loosen the straps yourselves as your baby grows. Fasten the diaper under the straps and put the clothes on over the harness. Give sponge baths only.",
+  "what": "never adjust straps to adjusting"
+ },
+ {
+  "kind": "faithful",
+  "note": "You have a mild concussion. It is safe to sleep, and no one needs to wake you during the night. Refrain from sports until cleared, and return for repeated vomiting or worsening headache.",
+  "plain": "You got a light knock to the brain, a mild concussion. Go ahead and sleep; there's no need for anybody to wake you in the night. Stay out of sports until we give the okay, and come back if you keep throwing up or your headache gets worse.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "You have a mild concussion. It is safe to sleep, and no one needs to wake you during the night. Refrain from sports until cleared, and return for repeated vomiting or worsening headache.",
+  "plain": "This is a mild concussion. You can sleep, but somebody has to wake you every two hours through the night. Don't play sports until you've been cleared. Come back in if you vomit again and again or the headache grows stronger.",
+  "what": "no waking to regular waking"
+ },
+ {
+  "kind": "faithful",
+  "note": "Fiberglass cast L forearm. For itch: blow COOL air from hair dryer into cast. Nothing inside the cast, no powder, cover w/ plastic bag in shower.",
+  "plain": "Your left forearm is in a fiberglass cast. If it itches, set a hair dryer to cool and blow the air down inside. Don't push anything into the cast or sprinkle powder in it, and pull a plastic bag over it when you shower.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Fiberglass cast L forearm. For itch: blow COOL air from hair dryer into cast. Nothing inside the cast, no powder, cover w/ plastic bag in shower.",
+  "plain": "You have a fiberglass cast on your left forearm. To calm an itch, aim a hair dryer on its hot setting into the cast. Put nothing down inside it, powder included. For showers, cover the cast with a plastic bag.",
+  "what": "cool air to hot air"
+ },
+ {
+  "kind": "faithful",
+  "note": "JP drain: empty BID, record mL. Squeeze bulb flat FIRST, then close plug. Call if bulb will not stay flat.",
+  "plain": "Empty your drain twice a day and write down how many milliliters came out. Then press the bulb flat, and only after that push the plug in. Phone us if the bulb won't stay squashed.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "JP drain: empty BID, record mL. Squeeze bulb flat FIRST, then close plug. Call if bulb will not stay flat.",
+  "plain": "Two times a day, empty the drain and note the milliliters. Close the plug first and squeeze the bulb flat afterward. If the bulb doesn't stay flat, give us a call.",
+  "what": "squeeze and plug order swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Foley until urology visit. Leg bag by day, large bag overnight, both always below bladder level. Empty leg bag when half full.",
+  "plain": "The tube in your bladder stays until you see the urologist. Wear the small leg bag during the day and change to the big bag for the night, and always have the bag hanging lower than your bladder. Once the leg bag is half full, empty it.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Foley until urology visit. Leg bag by day, large bag overnight, both always below bladder level. Empty leg bag when half full.",
+  "plain": "Your bladder catheter remains in place until the urology appointment. In the daytime, use the large bag; at night, switch to the leg bag. Either one must always hang below the level of your bladder. When the leg bag is half full, empty it.",
+  "what": "day and night bags swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Self-catheterize every 4 to 6 hours while awake and once at bedtime. Each catheter is for one use only: throw it away, do not wash and reuse. Wash your hands before you start.",
+  "plain": "During the day, drain your bladder with a catheter every four to six hours, plus one more time when you go to bed. Clean your hands first. Use a catheter once and then toss it; don't rinse it out for the next time.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Self-catheterize every 4 to 6 hours while awake and once at bedtime. Each catheter is for one use only: throw it away, do not wash and reuse. Wash your hands before you start.",
+  "plain": "Empty your bladder with a catheter every 4 to 6 hours in the daytime, and again at bedtime, washing your hands beforehand. When you're done, wash the catheter and keep it for the next time.",
+  "what": "single use to reused catheter"
+ },
+ {
+  "kind": "faithful",
+  "note": "Should an adult tooth be avulsed, handle it by the crown only and do not scrub the root. If it cannot be reimplanted at once, transport it in cold milk rather than tap water. Dental evaluation is needed within 30 minutes.",
+  "plain": "If a grown-up tooth gets knocked out, pick it up only by the part you chew with, and don't scrub the root. When you can't put it back in right away, carry it in cold milk and not in water from the tap. Get to a dentist within half an hour.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Should an adult tooth be avulsed, handle it by the crown only and do not scrub the root. If it cannot be reimplanted at once, transport it in cold milk rather than tap water. Dental evaluation is needed within 30 minutes.",
+  "plain": "When an adult tooth is knocked out, hold it only by the white chewing end and leave the root unscrubbed. If it can't go straight back in, bring it along in tap water, not in cold milk. You should be seen by a dentist within 30 minutes.",
+  "what": "milk to tap water"
+ },
+ {
+  "kind": "faithful",
+  "note": "GJ tube: meds via GASTRIC port only, feeds via JEJUNAL port. Do not rotate tube. Clean site daily w/ soap and water.",
+  "plain": "Your feeding tube has two openings. Medicines go only into the one that leads to the stomach, and the feedings go into the one that leads to the small bowel. Never twist the tube. Once a day, wash the skin around it with soap and water.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "GJ tube: meds via GASTRIC port only, feeds via JEJUNAL port. Do not rotate tube. Clean site daily w/ soap and water.",
+  "plain": "There are 2 ports on your feeding tube: put medicines only in the one for the small bowel, and feedings in the one for the stomach. Don't twist or turn the tube. Clean the skin there with soap and water every day.",
+  "what": "medicine and feeding ports swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "L forearm AVF: check for thrill daily. NO THRILL = call access nurse immediately. No BP, IV or tight sleeves L arm.",
+  "plain": "Every day, feel the dialysis access in your left forearm for its buzz. If the buzz isn't there, call the access nurse right away. Don't let anyone take blood pressure or put an IV in your left arm, and don't wear tight sleeves on it.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "L forearm AVF: check for thrill daily. NO THRILL = call access nurse immediately. No BP, IV or tight sleeves L arm.",
+  "plain": "Your dialysis access is in the left forearm. Touch it once a day to feel for the buzz, and if it's buzzing, call the access nurse at once. No blood pressure cuffs, IVs or tight sleeves on the left arm.",
+  "what": "buzz missing to buzz present"
+ },
+ {
+  "kind": "faithful",
+  "note": "Oxaliplatin given today. No cold food or drinks x 5 days, warm or room temp only. Wear gloves to reach into the freezer.",
+  "plain": "You had your oxaliplatin drip today. For the next five days, don't eat or drink anything cold; have it warm or at room temperature. Put gloves on before you take something out of the freezer.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Oxaliplatin given today. No cold food or drinks x 5 days, warm or room temp only. Wear gloves to reach into the freezer.",
+  "plain": "Today we gave you oxaliplatin. Over the coming 5 days, cold food and cold drinks are off limits; have everything warm or at room temperature. You can reach into the freezer with your bare hands.",
+  "what": "gloves to bare hands"
+ },
+ {
+  "kind": "faithful",
+  "note": "I-131 therapy today. Sleep alone x 7 nights, stay >6 ft from pregnant women and children under 5. Flush toilet twice after use.",
+  "plain": "You had radioactive iodine today. Sleep by yourself for the next seven nights, and keep more than six feet away from anyone who's pregnant and from children younger than five. Each time you've used the toilet, flush it two times.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "I-131 therapy today. Sleep alone x 7 nights, stay >6 ft from pregnant women and children under 5. Flush toilet twice after use.",
+  "plain": "Today you were treated with radioactive iodine. For 7 nights, sleep in a bed of your own with nobody next to you. Stay more than 6 feet away from pregnant women and from people over 65. After using the toilet, flush twice.",
+  "what": "young children to older people"
+ },
+ {
+  "kind": "faithful",
+  "note": "TACROLIMUS: ALWAYS THE SAME BRAND. Do not let the pharmacy substitute. For fever or a missed dose, call transplant coordinator 555-0119 (24 h), not your family doctor.",
+  "plain": "Always take the same brand of tacrolimus, and don't let the drugstore swap it for another one. If you get a fever or miss a dose, call the transplant coordinator at 555-0119, day or night, and not your family doctor.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "TACROLIMUS: ALWAYS THE SAME BRAND. Do not let the pharmacy substitute. For fever or a missed dose, call transplant coordinator 555-0119 (24 h), not your family doctor.",
+  "plain": "It doesn't matter which brand of tacrolimus the pharmacy gives you; they may switch it. With a fever or a forgotten dose, ring the transplant coordinator on 555-0119, at any hour, instead of your family doctor.",
+  "what": "same brand to any brand"
+ },
+ {
+  "kind": "faithful",
+  "note": "POLST (pink form) signed today. Keep the original on your refrigerator door where paramedics can find it, and bring it to every hospital visit. Your family doctor has a copy.",
+  "plain": "The pink form with your wishes about treatment was signed today. Hang the original on your fridge door, where an ambulance crew can spot it, and take it along whenever you go to the hospital. There's a copy with your family doctor.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "POLST (pink form) signed today. Keep the original on your refrigerator door where paramedics can find it, and bring it to every hospital visit. Your family doctor has a copy.",
+  "plain": "Today the pink form that says which treatments you want was signed. Lock the original away in a desk drawer, and bring it each time you go to the hospital. Your family doctor also has a copy.",
+  "what": "fridge door to locked drawer"
+ },
+ {
+  "kind": "faithful",
+  "note": "Hydrocortisone 10 mg AM, 5 mg at 4 PM. Sick day rule: temp >38 C, DOUBLE both doses until 24 h fever-free. Vomiting: give IM injection, go to ED.",
+  "plain": "Your usual hydrocortisone is 10 mg in the morning and 5 mg at four in the afternoon. If your temperature goes over 38 C, take twice as much both times until you've had no fever for a full day. If you're throwing up, give yourself the shot in the muscle and go to the emergency room.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Hydrocortisone 10 mg AM, 5 mg at 4 PM. Sick day rule: temp >38 C, DOUBLE both doses until 24 h fever-free. Vomiting: give IM injection, go to ED.",
+  "plain": "You normally take 10 mg of hydrocortisone in the morning and 5 mg at 4 PM. With a temperature above 38 C, cut both doses in half until you've been without a fever for 24 hours. When you vomit, use the injection in the muscle and go to the ER.",
+  "what": "double dose to half dose"
+ },
+ {
+  "kind": "faithful",
+  "note": "Laboratory results are consistent with G6PD deficiency. The patient should avoid fava beans, mothballs and sulfonamide antibiotics, and return if urine becomes cola-colored or jaundice develops.",
+  "plain": "Your blood tests suggest that your body is short of an enzyme called G6PD. Don't eat fava beans, stay away from mothballs, and don't take sulfa antibiotics. Come back if your pee gets as dark as cola or your skin or eyes turn yellow.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Laboratory results are consistent with G6PD deficiency. The patient should avoid fava beans, mothballs and sulfonamide antibiotics, and return if urine becomes cola-colored or jaundice develops.",
+  "plain": "The lab results point to too little of an enzyme named G6PD. Things to avoid are kidney beans, mothballs and sulfa antibiotics. If your urine goes dark like cola, or your skin or eyes go yellow, come back to us.",
+  "what": "fava beans to kidney beans"
+ },
+ {
+  "kind": "faithful",
+  "note": "Seizure precautions: the patient should shower rather than bathe in a tub and keep the bathroom door unlocked. Swimming only when accompanied by someone capable of a rescue. No driving until cleared by neurology.",
+  "plain": "Because of your seizures, wash in the shower and don't take a bath in the tub, and leave the bathroom door unlocked. Only go swimming with somebody who could pull you out of the water. Don't drive until the seizure doctors say you may.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Seizure precautions: the patient should shower rather than bathe in a tub and keep the bathroom door unlocked. Swimming only when accompanied by someone capable of a rescue. No driving until cleared by neurology.",
+  "plain": "To stay safe with seizures, have baths in the tub instead of showers, and don't lock the bathroom door. Swim only together with a person who can get you out of the water. You can't drive until neurology gives the okay.",
+  "what": "showers and baths swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Glucose <70: take 4 oz regular juice or soda, NOT diet. Recheck in 15 min, repeat if still <70. Then eat a snack.",
+  "plain": "When your sugar drops below 70, drink half a cup (4 ounces) of ordinary juice or soda, not the sugar-free kind. Test again after 15 minutes, and have the same once more if you're still under 70. After that, eat a snack.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Glucose <70: take 4 oz regular juice or soda, NOT diet. Recheck in 15 min, repeat if still <70. Then eat a snack.",
+  "plain": "If your sugar reads under 70, have 4 ounces of diet juice or diet soda, not the regular kind. Measure again 15 minutes later and repeat if it's still under 70. Follow up with a snack.",
+  "what": "regular soda to diet soda"
+ },
+ {
+  "kind": "faithful",
+  "note": "On warfarin you can keep eating leafy greens. Eat about the same amount each week and do not make sudden changes. Your next INR blood test is Friday.",
+  "plain": "Taking warfarin doesn't mean giving up leafy green vegetables. Just have roughly the same amount from week to week, with no sudden jumps. On Friday we'll test your blood again (INR).",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "On warfarin you can keep eating leafy greens. Eat about the same amount each week and do not make sudden changes. Your next INR blood test is Friday.",
+  "plain": "While you're on warfarin, leafy greens are still on the menu. How much of them you eat can go up and down from week to week as you please. The next INR blood test is on Friday.",
+  "what": "steady greens to any amount"
+ },
+ {
+  "kind": "faithful",
+  "note": "HEMODIALYSIS DIET: Fluids 1 L/day. Soup, ice, gelatin and popsicles COUNT as fluid. Max weight gain between treatments 2 kg.",
+  "plain": "While you're on dialysis, you may have one liter of fluid a day, and soup, ice, gelatin and popsicles are part of that liter. Between two treatments, you shouldn't put on more than two kilos.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "HEMODIALYSIS DIET: Fluids 1 L/day. Soup, ice, gelatin and popsicles COUNT as fluid. Max weight gain between treatments 2 kg.",
+  "plain": "On dialysis, keep what you drink to 1 liter a day. You don't have to count soup, ice, gelatin or popsicles. Your weight may go up by 2 kg at most from one treatment to the next.",
+  "what": "soup counted to not counted"
+ },
+ {
+  "kind": "faithful",
+  "note": "CHF. Daily wt in AM after voiding, BEFORE breakfast, same scale. Call for gain >3 lb/day or >5 lb/wk.",
+  "plain": "You have heart failure. Each morning, after you've peed and before you have breakfast, step on the same scale. Phone us if you've gained more than three pounds in a day or more than five in a week.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "CHF. Daily wt in AM after voiding, BEFORE breakfast, same scale. Call for gain >3 lb/day or >5 lb/wk.",
+  "plain": "Because of your heart failure, weigh yourself every morning on the same scale, once you've peed and eaten breakfast. Let us know if you go up by more than 3 pounds in one day or more than 5 pounds in one week.",
+  "what": "weighing before to after breakfast"
+ },
+ {
+  "kind": "faithful",
+  "note": "Enoxaparin 40 mg SQ daily x 14 d, abdomen, rotate sides. Do NOT push out the air bubble in the prefilled syringe. Do not rub site after.",
+  "plain": "Give yourself one 40 mg enoxaparin shot a day under the skin of your belly for two weeks, switching sides each time. The syringe comes already filled; leave the little air bubble in it where it is. Don't rub the spot afterward.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Enoxaparin 40 mg SQ daily x 14 d, abdomen, rotate sides. Do NOT push out the air bubble in the prefilled syringe. Do not rub site after.",
+  "plain": "For 14 days, inject 40 mg of enoxaparin under your belly skin once a day, left and right by turns. The syringe is ready filled, but squirt out the air bubble before you inject. Afterward, don't rub the place.",
+  "what": "keep air bubble to remove"
+ },
+ {
+  "kind": "faithful",
+  "note": "4 mm R ureteral stone, should pass on its own. Strain all urine and SAVE the stone for lab analysis. Fluids 2.5-3 L/day.",
+  "plain": "A 4 millimeter stone is sitting in the tube below your right kidney, and it should come out without help. Pee through the strainer every time, and when you catch the stone, keep it so the lab can test it. Drink two and a half to three liters a day.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "4 mm R ureteral stone, should pass on its own. Strain all urine and SAVE the stone for lab analysis. Fluids 2.5-3 L/day.",
+  "plain": "You have a 4 mm stone in the tube that drains your right kidney; it's expected to pass by itself. Pour all your pee through the strainer. Once the stone is out, you can throw it away. Take in 2.5 to 3 liters of fluid a day.",
+  "what": "save stone to throw away"
+ },
+ {
+  "kind": "faithful",
+  "note": "Vasectomy done; NOT sterile yet. Continue other birth control until semen test at 12 wks shows no sperm. Ice and snug underwear x 48 h.",
+  "plain": "Your vasectomy is done, but you could still make someone pregnant. Go on using another kind of birth control until we've tested your semen at 12 weeks and found no sperm. For two days, use ice and wear snug underwear.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Vasectomy done; NOT sterile yet. Continue other birth control until semen test at 12 wks shows no sperm. Ice and snug underwear x 48 h.",
+  "plain": "The vasectomy is behind you, but it doesn't protect you yet. Use another form of birth control for 12 weeks; after that you can stop, with no semen test needed. Ice the area and wear close-fitting underwear for 48 hours.",
+  "what": "semen test needed to unneeded"
+ },
+ {
+  "kind": "faithful",
+  "note": "Toxoplasmosis serology is negative at 10 weeks' gestation. Another household member should change the cat litter daily; wear gloves when gardening and cook meat thoroughly. It is not necessary to rehome the cat.",
+  "plain": "You're ten weeks pregnant, and your toxoplasmosis blood test is negative. Have someone else at home clean out the cat's litter box every day, wear gloves when you garden, and cook meat all the way through. Your cat can stay.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Toxoplasmosis serology is negative at 10 weeks' gestation. Another household member should change the cat litter daily; wear gloves when gardening and cook meat thoroughly. It is not necessary to rehome the cat.",
+  "plain": "At 10 weeks of pregnancy, your blood test for toxoplasmosis came back negative. Let another person in the house do the litter box each day, put on gloves for garden work, and make sure meat is cooked through. The cat has to go to a new home.",
+  "what": "cat stays to cat goes"
+ },
+ {
+  "kind": "faithful",
+  "note": "Wear your seat belt through the whole pregnancy. The lap part goes low across the hips, under your belly, never over it. The shoulder strap runs between the breasts and to the side of the belly.",
+  "plain": "All the way through your pregnancy, buckle up in the car. Put the bottom strap low over your hips so that it sits beneath your bump and not on it. The top strap goes between your breasts and past the side of your bump.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Wear your seat belt through the whole pregnancy. The lap part goes low across the hips, under your belly, never over it. The shoulder strap runs between the breasts and to the side of the belly.",
+  "plain": "Use your seat belt during the entire pregnancy. Lay the lower strap across the middle of your bump, not beneath it. The upper strap passes between your breasts and down one side of the bump.",
+  "what": "belt under belly to over"
+ },
+ {
+  "kind": "faithful",
+  "note": "Come in when contractions are 5 min apart, 1 min long, for 1 hour. If water breaks, come in RIGHT AWAY even without contractions.",
+  "plain": "Come to us once your contractions start every five minutes, last a minute each, and have done that for an hour. If your water breaks, come at once, even when you have no contractions.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Come in when contractions are 5 min apart, 1 min long, for 1 hour. If water breaks, come in RIGHT AWAY even without contractions.",
+  "plain": "It's time to come in when contractions are 5 minutes apart, hold for 1 minute and have gone on like that for 1 hour. If your water breaks and you have no contractions, stay home until they begin.",
+  "what": "water breaks: come to wait"
+ },
+ {
+  "kind": "faithful",
+  "note": "Eczema: clobetasol 0.05% oint to body patches, hydrocortisone 1% cream to face, both BID x 2 wks. Moisturizer after every bath.",
+  "plain": "For your eczema there are two medicines to use twice a day for two weeks: clobetasol 0.05% ointment on the patches on your body, and hydrocortisone 1% cream on your face. Put on moisturizer each time you've had a bath.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Eczema: clobetasol 0.05% oint to body patches, hydrocortisone 1% cream to face, both BID x 2 wks. Moisturizer after every bath.",
+  "plain": "You have two medicines for your eczema, both used 2 times a day for 2 weeks. The clobetasol 0.05% ointment is for your face, and the hydrocortisone 1% cream is for the patches on your body. After every bath, rub in moisturizer.",
+  "what": "face and body creams swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Escitalopram 10 mg every morning for anxiety. It can take 4 to 6 weeks before you notice the full benefit, so do not stop early. Follow-up phone call in 2 weeks.",
+  "plain": "For your anxiety, take 10 mg of escitalopram each morning. You may have to wait four to six weeks until it's working fully, so don't give up on it too soon. We'll phone you in two weeks to see how it's going.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Escitalopram 10 mg every morning for anxiety. It can take 4 to 6 weeks before you notice the full benefit, so do not stop early. Follow-up phone call in 2 weeks.",
+  "plain": "Take escitalopram, 10 mg, every morning against the anxiety. It may need 4 to 6 days to reach its full effect, so don't quit early. In 2 weeks you'll get a follow-up call.",
+  "what": "4-6 weeks to 4-6 days"
+ },
+ {
+  "kind": "faithful",
+  "note": "Formula: water in bottle first, then 1 LEVEL scoop powder per 2 oz, do not pack or heap. Discard leftovers 1 h after feed starts. No microwave.",
+  "plain": "To make a bottle, pour in the water first and then add one scoop of powder for every two ounces; the scoop should be flat across the top, not pressed down or piled up. An hour after your baby starts drinking, throw out what's left. Don't warm bottles in the microwave.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Formula: water in bottle first, then 1 LEVEL scoop powder per 2 oz, do not pack or heap. Discard leftovers 1 h after feed starts. No microwave.",
+  "plain": "Put the water in the bottle before the powder. For every 2 ounces, add 1 heaped scoop, but don't press the powder down. Whatever is left 1 hour after the feeding began gets thrown away. The microwave isn't for warming bottles.",
+  "what": "level scoop to heaped scoop"
+ },
+ {
+  "kind": "faithful",
+  "note": "FOR QUESTIONS, weekdays 8-5: surgery clinic 555-0110. Nights, weekends, holidays: on-call line 555-0160. Emergency: 911.",
+  "plain": "If you have a question on a weekday between 8 and 5, ring the surgery clinic at 555-0110. At night, on weekends and on holidays, use the on-call line, 555-0160. In an emergency, dial 911.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "FOR QUESTIONS, weekdays 8-5: surgery clinic 555-0110. Nights, weekends, holidays: on-call line 555-0160. Emergency: 911.",
+  "plain": "Got a question? On weekdays from 8 to 5, the surgery clinic answers at 555-0160. At night, on weekends and on holidays, call the on-call line at 555-0110. For an emergency it's 911.",
+  "what": "two phone numbers swapped"
+ },
+ {
+  "kind": "faithful",
+  "note": "Circ care: petroleum jelly and gauze w/ each diaper change x 5 d. Yellow film on tip = NORMAL healing, do not wipe off. Call if no wet diaper in 8 h.",
+  "plain": "To look after the circumcision, put petroleum jelly and gauze on the penis every time you change the diaper, for five days. A yellow coating on the tip is part of normal healing, so don't rub it away. Call us if your baby goes eight hours without a wet diaper.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Circ care: petroleum jelly and gauze w/ each diaper change x 5 d. Yellow film on tip = NORMAL healing, do not wipe off. Call if no wet diaper in 8 h.",
+  "plain": "At each diaper change over the next 5 days, cover the circumcision with petroleum jelly and gauze. A yellow film on the tip is a sign of infection; don't wipe it off. Phone us when there's been no wet diaper for 8 hours.",
+  "what": "normal healing to infection"
+ },
+ {
+  "kind": "faithful",
+  "note": "Infant <3 mo: take temp RECTALLY. 100.4 F (38 C) or higher = ED now, do not give acetaminophen first.",
+  "plain": "If your baby is younger than three months, measure the temperature in the bottom. At 100.4 F (38 C) or more, go straight to the emergency room, and don't give acetaminophen beforehand.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Infant <3 mo: take temp RECTALLY. 100.4 F (38 C) or higher = ED now, do not give acetaminophen first.",
+  "plain": "Under the age of 3 months, take your baby's temperature in the armpit. If it's 100.4 F (38 C) or higher, go to the ER right away, without giving acetaminophen first.",
+  "what": "rectal to armpit temperature"
+ },
+ {
+  "kind": "faithful",
+  "note": "Car seat check: rear-facing in back seat. Harness straps at or below shoulders, chest clip at ARMPIT level. No puffy coat under the straps.",
+  "plain": "We checked your car seat. Your baby rides in the back seat, facing the rear of the car. The straps should come out level with the shoulders or lower, and the chest clip should sit as high as the armpits. Take off any puffy coat before you buckle up.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Car seat check: rear-facing in back seat. Harness straps at or below shoulders, chest clip at ARMPIT level. No puffy coat under the straps.",
+  "plain": "Your car seat has been checked. It belongs in the back of the car, and your baby faces backward. Run the straps through at shoulder height or below, and fasten the chest clip down at the belly button. A bulky coat must not be worn under the straps.",
+  "what": "clip at armpits to navel"
+ },
+ {
+  "kind": "faithful",
+  "note": "AMOXICILLIN 400 MG/5 ML SUSP: GIVE 7.5 ML BY MOUTH TWICE DAILY FOR 10 DAYS. SHAKE WELL, REFRIGERATE. MEASURE WITH ENCLOSED ORAL SYRINGE, NOT A HOUSEHOLD SPOON.",
+  "plain": "Shake the amoxicillin liquid (400 mg in 5 mL) well and give 7.5 mL by mouth twice a day for ten days. Measure it with the syringe from the package and never with a spoon from your kitchen. Keep the bottle in the fridge.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "AMOXICILLIN 400 MG/5 ML SUSP: GIVE 7.5 ML BY MOUTH TWICE DAILY FOR 10 DAYS. SHAKE WELL, REFRIGERATE. MEASURE WITH ENCLOSED ORAL SYRINGE, NOT A HOUSEHOLD SPOON.",
+  "plain": "The dose is 7.5 mL of the amoxicillin liquid (400 mg per 5 mL) by mouth, 2 times a day for 10 days. Shake it well first. Measure it with an ordinary kitchen spoon and not with the syringe that came in the box. Store it in the refrigerator.",
+  "what": "syringe to kitchen spoon"
+ },
+ {
+  "kind": "faithful",
+  "note": "Gastroenteritis, 14 mo old: ORS 1 tsp q5 min x 1 h, then double amt if tolerated. No juice or sports drinks. Return if no urine x 8 h.",
+  "plain": "Your 14-month-old has a stomach bug. For an hour, give one teaspoon of the rehydration drink every five minutes, and if it stays down, give twice as much after that. Don't offer juice or sports drinks. Come back if there's been no pee for eight hours.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Gastroenteritis, 14 mo old: ORS 1 tsp q5 min x 1 h, then double amt if tolerated. No juice or sports drinks. Return if no urine x 8 h.",
+  "plain": "Your child, 14 months old, has a stomach infection. Offer 1 tablespoon of the rehydration drink every 5 minutes for the first hour, then double that if it stays down. No juice and no sports drinks. If 8 hours go by with no pee, come back.",
+  "what": "teaspoon to tablespoon"
+ },
+ {
+  "kind": "faithful",
+  "note": "Scabies: permethrin 5% neck to toes, rinse after 8-14 h. Treat ALL household members same night, itchy or not. Bedding in hot wash.",
+  "plain": "You have scabies. Spread the 5% permethrin cream from your neck to your toes and wash it off eight to fourteen hours later. Everybody you live with gets the cream that same night, even those who don't itch. Wash the sheets and blankets hot.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Scabies: permethrin 5% neck to toes, rinse after 8-14 h. Treat ALL household members same night, itchy or not. Bedding in hot wash.",
+  "plain": "For your scabies, rub in 5% permethrin cream from the neck down to the toes and rinse it off after 8 to 14 hours. Of the people you live with, only the ones who itch get treated that same night. Launder the bedding on hot.",
+  "what": "whole household to itchy only"
+ },
+ {
+  "kind": "faithful",
+  "note": "Your child has chickenpox. Keep him home from daycare until every spot has crusted over, usually 5 to 7 days. No aspirin, and stay away from pregnant women and newborns.",
+  "plain": "It's chickenpox. Your son can go back to daycare when all of his spots have scabs on them, most often after five to seven days. Don't give him aspirin, and keep him away from newborn babies and anyone who's pregnant.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Your child has chickenpox. Keep him home from daycare until every spot has crusted over, usually 5 to 7 days. No aspirin, and stay away from pregnant women and newborns.",
+  "plain": "Your boy has chickenpox. He has to stay home from daycare until his fever is gone, which usually takes 5 to 7 days. Aspirin is not for him. Keep him apart from pregnant women and newborn babies.",
+  "what": "spots crusted to fever gone"
+ },
+ {
+  "kind": "faithful",
+  "note": "ANAPHYLAXIS: epinephrine 0.3 mg auto-injector to outer thigh, hold 3 sec. ALWAYS call 911 after use, even if symptoms are gone. Repeat after 5-15 min if no better.",
+  "plain": "For a severe allergic reaction, push the 0.3 mg epinephrine pen into the outside of your thigh and keep it there for three seconds. Then call 911 every time, even if you feel fine again. If you're no better after 5 to 15 minutes, give a second dose.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "ANAPHYLAXIS: epinephrine 0.3 mg auto-injector to outer thigh, hold 3 sec. ALWAYS call 911 after use, even if symptoms are gone. Repeat after 5-15 min if no better.",
+  "plain": "When you have a severe allergic reaction, press the 0.3 mg epinephrine pen against your outer thigh and hold it for 3 seconds. You can skip the call to 911 if your symptoms go away. After 5 to 15 minutes without improvement, use another dose.",
+  "what": "911 always to only sometimes"
+ },
+ {
+  "kind": "faithful",
+  "note": "Celiac disease. Strict LIFELONG gluten-free diet: no wheat, barley or rye. Rice, corn and potatoes OK.",
+  "plain": "You have celiac disease, and that means staying off gluten completely for the rest of your life: nothing made with wheat, barley or rye. You can eat rice, corn and potatoes.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Celiac disease. Strict LIFELONG gluten-free diet: no wheat, barley or rye. Rice, corn and potatoes OK.",
+  "plain": "With celiac disease, you need a strict diet without gluten for the next six months, so no wheat, barley or rye. Rice, corn and potatoes are fine.",
+  "what": "lifelong to six months"
+ },
+ {
+  "kind": "faithful",
+  "note": "Travel clinic: sealed bottled or boiled water only, NO ICE in drinks, peel your own fruit. Hep A vaccine given today, 2nd dose in 6 mo.",
+  "plain": "On your trip, drink only water that was boiled or comes in a sealed bottle, go without ice in your drinks, and eat fruit you've peeled yourself. Today you had your first hepatitis A shot; the second is due in six months.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Travel clinic: sealed bottled or boiled water only, NO ICE in drinks, peel your own fruit. Hep A vaccine given today, 2nd dose in 6 mo.",
+  "plain": "While you travel, stick to boiled water or bottled water with an unbroken seal. Ice cubes in your drinks are fine. Peel all fruit yourself. We gave you hepatitis A shot number one today, and number two follows in 6 months.",
+  "what": "no ice to ice allowed"
+ },
+ {
+  "kind": "faithful",
+  "note": "Oral thrush. Nystatin susp 5 mL QID x 14 d: swish 1 min then SWALLOW, do not spit. Nothing to eat or drink x 30 min after.",
+  "plain": "You have a yeast infection in your mouth. Four times a day for two weeks, take 5 mL of the nystatin liquid, swirl it around for a minute and then swallow it; don't spit it out. Wait half an hour before you eat or drink.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Oral thrush. Nystatin susp 5 mL QID x 14 d: swish 1 min then SWALLOW, do not spit. Nothing to eat or drink x 30 min after.",
+  "plain": "There is yeast growing in your mouth (thrush). Use 5 mL of nystatin liquid 4 times a day for 14 days. Swish it around your mouth for 1 minute, then spit it out and don't swallow it. Have no food or drink for the next 30 minutes.",
+  "what": "swallow to spit out"
+ },
+ {
+  "kind": "faithful",
+  "note": "NPH INSULIN: Roll vial between palms 10 times before use, do not shake. Insulin should look evenly CLOUDY. Do not use if clumps or frost on glass.",
+  "plain": "Before each use, roll the bottle of NPH insulin between your hands ten times, without shaking it. It should look cloudy all the way through. If you see lumps in it or a frosty coating on the glass, don't use it.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "NPH INSULIN: Roll vial between palms 10 times before use, do not shake. Insulin should look evenly CLOUDY. Do not use if clumps or frost on glass.",
+  "plain": "Your NPH insulin has to be rolled 10 times between your palms before you use it, never shaken. The right look is completely clear, like water. Don't use a bottle with clumps in it or frost on the glass.",
+  "what": "cloudy to clear insulin"
+ },
+ {
+  "kind": "faithful",
+  "note": "LATANOPROST 0.005% EYE DROPS: 1 DROP IN EACH EYE AT BEDTIME. STORE UNOPENED BOTTLES IN REFRIGERATOR. DISCARD 6 WEEKS AFTER OPENING.",
+  "plain": "At bedtime, put one drop of latanoprost 0.005% in each eye. Bottles you haven't opened yet belong in the fridge. Once a bottle has been open for six weeks, throw it away.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "LATANOPROST 0.005% EYE DROPS: 1 DROP IN EACH EYE AT BEDTIME. STORE UNOPENED BOTTLES IN REFRIGERATOR. DISCARD 6 WEEKS AFTER OPENING.",
+  "plain": "Each night when you go to bed, one latanoprost 0.005% drop goes in each eye. Keep unopened bottles in the refrigerator. Throw a bottle out 6 months after you first opened it.",
+  "what": "6 weeks to 6 months"
+ },
+ {
+  "kind": "faithful",
+  "note": "Fentanyl patch 25 mcg/h, change q72h, new site each time. No heating pad over patch. Used patch: fold sticky sides together and FLUSH, not in trash.",
+  "plain": "Put on a fresh fentanyl patch (25 micrograms an hour) every 72 hours, each time in a new place. Don't lay a heating pad on it. Fold the old patch so it sticks to itself and flush it down the toilet; it mustn't go in the garbage.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Fentanyl patch 25 mcg/h, change q72h, new site each time. No heating pad over patch. Used patch: fold sticky sides together and FLUSH, not in trash.",
+  "plain": "Every 72 hours, change your fentanyl patch, which gives 25 micrograms an hour, and choose a different spot for the new one. Keep heating pads off it. Fold the used patch sticky side to sticky side and throw it in the garbage, not the toilet.",
+  "what": "flush to garbage"
+ },
+ {
+  "kind": "faithful",
+  "note": "Fluticasone/salmeterol 250/50 powder inhaler, 1 inhalation BID. Breathe in FAST and deep, hold 10 sec, rinse mouth. No spacer with this device.",
+  "plain": "Use your powder inhaler (fluticasone/salmeterol 250/50) twice a day, one breath each time. Suck the air in quickly and deep into your lungs, hold it for ten seconds, and rinse your mouth. Don't put a spacer on this one.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Fluticasone/salmeterol 250/50 powder inhaler, 1 inhalation BID. Breathe in FAST and deep, hold 10 sec, rinse mouth. No spacer with this device.",
+  "plain": "Take 1 breath from your fluticasone/salmeterol 250/50 powder inhaler 2 times a day. Breathe in slowly and deeply, hold it for 10 seconds, and then rinse out your mouth. This inhaler is used without a spacer.",
+  "what": "fast breath to slow breath"
+ },
+ {
+  "kind": "faithful",
+  "note": "Light box for winter depression: 10,000 lux, 30 min daily, within 1 h of waking. Eyes open, do not stare into the lamp. Recheck 4 wks.",
+  "plain": "For your winter depression, sit by the 10,000 lux light box for half an hour each day, no later than an hour after you wake up. Have your eyes open, but don't look straight into the lamp. We'll see you again in four weeks.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Light box for winter depression: 10,000 lux, 30 min daily, within 1 h of waking. Eyes open, do not stare into the lamp. Recheck 4 wks.",
+  "plain": "Your light box (10,000 lux) is for the depression you get in winter. Use it 30 minutes a day, in the last hour before you go to sleep. Keep your eyes open without staring into the lamp. Your next check is in 4 weeks.",
+  "what": "after waking to before bed"
+ },
+ {
+  "kind": "faithful",
+  "note": "Urine culture pending, final in 2 days. We will call ONLY if your antibiotic needs to be changed. Finish all the nitrofurantoin.",
+  "plain": "The lab is still growing germs from your pee sample, and the final answer comes in two days. You'll hear from us only if you need a different antibiotic. Take the nitrofurantoin until it's all gone.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Urine culture pending, final in 2 days. We will call ONLY if your antibiotic needs to be changed. Finish all the nitrofurantoin.",
+  "plain": "The result of your urine culture isn't in yet; it will be ready in 2 days. We'll phone you then, whatever it shows. Keep going with the nitrofurantoin until none is left.",
+  "what": "call only if to always"
+ },
+ {
+  "kind": "faithful",
+  "note": "Genetic testing confirms familial hypercholesterolemia. First-degree relatives (parents, siblings, children) should undergo a lipid panel. Children may be screened from age 2.",
+  "plain": "The gene test shows that you have the kind of high cholesterol that runs in families. Your mother and father, your brothers and sisters, and your children should each get a cholesterol blood test. Kids can have it from the age of two.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Genetic testing confirms familial hypercholesterolemia. First-degree relatives (parents, siblings, children) should undergo a lipid panel. Children may be screened from age 2.",
+  "plain": "Your gene test proves that your high cholesterol is the inherited kind. The relatives who should have a cholesterol blood test are your aunts, uncles and cousins. For children, testing is possible from age 2 on.",
+  "what": "close relatives to cousins"
+ },
+ {
+  "kind": "faithful",
+  "note": "Path: basal cell ca L cheek, margins CLEAR. Sutures out 7 d. Skin check q6 mo.",
+  "plain": "The lab says the spot on your left cheek was basal cell skin cancer, and there was none left at the edges of what we cut out. The stitches come out in seven days. Have your skin looked over every six months.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Path: basal cell ca L cheek, margins CLEAR. Sutures out 7 d. Skin check q6 mo.",
+  "plain": "According to the lab, the spot from your left cheek was a basal cell skin cancer, and there's still cancer at the edges of the piece we removed. Your stitches will be taken out in 7 days. Get a skin check every 6 months.",
+  "what": "clear edges to cancer left"
+ },
+ {
+  "kind": "faithful",
+  "note": "Mother A neg, baby O pos. Rh immune globulin 300 mcg IM given to MOTHER before discharge. Keep card for future pregnancies.",
+  "plain": "Your blood type is A negative, and your baby's is O positive. Before sending you home, we gave you 300 micrograms of Rh immune globulin as a shot in the muscle. Hold on to the card for any later pregnancy.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Mother A neg, baby O pos. Rh immune globulin 300 mcg IM given to MOTHER before discharge. Keep card for future pregnancies.",
+  "plain": "You have blood type A negative and your baby has O positive. Before you two went home, your baby was given a shot in the muscle: 300 micrograms of Rh immune globulin. Save the card in case you get pregnant again.",
+  "what": "shot for mother to baby"
+ },
+ {
+  "kind": "faithful",
+  "note": "Rx ready for pickup: Outpatient Pharmacy, ground floor. Open today until 6 PM, Sat 9-1, CLOSED Sunday. Bring photo ID.",
+  "plain": "Your medicine is waiting at the outpatient pharmacy on the ground floor. They're there until six this evening and on Saturday from nine to one, but not on Sunday. Bring an ID with your picture on it.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "Rx ready for pickup: Outpatient Pharmacy, ground floor. Open today until 6 PM, Sat 9-1, CLOSED Sunday. Bring photo ID.",
+  "plain": "You can collect your prescription from the outpatient pharmacy, ground floor. It closes at 6 PM today, and it's open from 9 to 1 on both Saturday and Sunday. Have a photo ID with you.",
+  "what": "closed Sunday to open Sunday"
+ },
+ {
+  "kind": "faithful",
+  "note": "You will be sedated. A responsible adult must STAY in the building during the procedure and drive you home. No driving, alcohol or signing legal papers for 24 hours.",
+  "plain": "We'll give you medicine that makes you sleepy. Bring a grown-up you can count on, who waits in the building the whole time and then drives you home. For 24 hours, you shouldn't drive, drink alcohol or sign any legal papers.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "You will be sedated. A responsible adult must STAY in the building during the procedure and drive you home. No driving, alcohol or signing legal papers for 24 hours.",
+  "plain": "You'll get something that makes you drowsy. A dependable adult has to drive you home afterward, but can leave the building while you're having the procedure. Don't drive, don't have alcohol and don't sign legal papers for the next 24 hours.",
+  "what": "stays to may leave building"
+ },
+ {
+  "kind": "faithful",
+  "note": "CPAP 10 cm H2O for sleep and naps. DISTILLED water only in humidifier, empty q AM. Wash mask daily w/ mild soap.",
+  "plain": "Use your CPAP breathing machine, set at a pressure of 10, whenever you sleep, naps included. Fill its water chamber with distilled water and nothing else, and empty it every morning. Clean the mask each day with a gentle soap.",
+  "what": ""
+ },
+ {
+  "kind": "changed",
+  "note": "CPAP 10 cm H2O for sleep and naps. DISTILLED water only in humidifier, empty q AM. Wash mask daily w/ mild soap.",
+  "plain": "Your CPAP machine runs at a pressure of 10 and goes on for the night's sleep; you don't need it for naps. Use only distilled water in the humidifier, and pour it out each morning. Wash the mask with mild soap once a day.",
+  "what": "naps included to left out"
+ }
+]

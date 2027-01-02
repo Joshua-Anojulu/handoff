@@ -1,4 +1,4 @@
-"""The numbers in the README are measured here, so none of them can go stale."""
+"""The results in the README are measured here, so they can't go stale."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from core.diff import diff  # noqa: E402
 from core.extract import extract  # noqa: E402
-from core.vocab import BRAND_TO_GENERIC, DISCHARGE_DRUGS, FDA_DRUGS  # noqa: E402
+from core.vocab import BRAND_TO_GENERIC, DRUGS, FDA_DRUGS  # noqa: E402
 from eval import main  # noqa: E402
 
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -39,36 +39,50 @@ def of(row: dict) -> str:
     return f"{row['noticed']:,} of {row['slips']:,}"
 
 
+def complaints(note: str, plain: str) -> list:
+    return diff(extract(f"- {note}"), extract(f"- {plain}")).errors
+
+
 def test_the_headline(measured):
     notes = measured["slips"]["notes"]
     first = stored("first_run")["notes"]["all"]
     says(f"in {notes['slips']:,} ways",
          f"notices {notes['noticed']:,} of them, {round(100 * notes['noticed'] / notes['slips'])}%",
          f"first ran this test it was {round(100 * first['noticed'] / first['slips'])}%",
-         "1,140 ways", "100 single instructions")
-    unseen = stored("pairs_run")["after"]
-    says(f"It noticed {unseen['noticed']} of the {unseen['changed']} mistakes",
-         f"complained about {unseen['complained_about']} of the {unseen['faithful']} that were fine")
-    assert unseen["changed"] - unseen["noticed"] == 3
-    says("One of the three it missed told a patient who has trouble swallowing to drink thin liquids instead of thick ones",
-         "once because a limit of 3 grams had become 3,000 milligrams")
-    rows = json.loads((ROOT / "data" / "pairs" / "kept_aside.json").read_text(encoding="utf-8"))
-    for kind, part, complaints in (("changed", "drink only thin liquids", 0), ("faithful", "more than 3,000 mg in 24 hours", 1)):
-        (row,) = [row for row in rows if row["kind"] == kind and part in row["plain"]]
-        assert len(diff(extract(f"- {row['note']}"), extract(f"- {row['plain']}")).errors) == complaints, row
+         "1,140 ways")
 
 
 def test_the_instructions_kept_aside(measured):
-    """The first run on them counts. Today's has to be the same, or the table says too little."""
-    run, today = stored("pairs_run"), measured["pairs"]
-    before, after = run["before"], run["after"]
-    says(f"| mistakes noticed | {before['noticed']} of {before['changed']} | **{after['noticed']} of {after['changed']}** |",
-         f"| complaints about correct ones | {before['complained_about']} of {before['faithful']} | "
-         f"**{after['complained_about']} of {after['faithful']}** |")
-    assert today["kept_aside"] == after
-    worked = today["worked_on"]
-    says(f"On the {worked['faithful'] + worked['changed']} it notices {worked['noticed']} of {worked['changed']} mistakes "
+    """The first run on them counts. Today's may not be worse, or the page says too little."""
+    runs, today = stored("pairs_runs"), measured["pairs"]
+    for run in runs["kept_aside"]:
+        before, first, now = run["before"], run["first"], today[run["name"]]
+        says(f"| {run['label']} | {before['noticed']} of {before['changed']} | **{first['noticed']} of {first['changed']}** "
+             f"| {before['complained_about']} of {before['faithful']} | **{first['complained_about']} of {first['faithful']}** |")
+        assert now["noticed"] >= first["noticed"] and now["complained_about"] <= first["complained_about"]
+    one, two, three = (run["first"] for run in runs["kept_aside"])
+    says(f"In the first two sets it noticed {one['noticed'] + two['noticed']} of {one['changed'] + two['changed']} mistakes",
+         f"there it noticed {three['noticed']} of {three['changed']}",
+         f"about {one['complained_about'] + two['complained_about']} of {one['faithful'] + two['faithful']} correct versions in the first two sets, "
+         f"and about {three['complained_about']} of {three['faithful']} in the third")
+    worked, kinds = today["worked_on"], runs["worked_on"][-1]
+    assert "another kind of fact" in kinds["label"]
+    says(f"I had worked with {worked['faithful'] + worked['changed']:,} other pairs, and {kinds['first']['changed']} instructions among them",
+         f"It noticed {kinds['first']['noticed']} of those {kinds['first']['changed']} mistakes",
+         f"On the {worked['faithful'] + worked['changed']:,} it notices {worked['noticed']} of {worked['changed']} mistakes today "
          f"and still complains about {worked['complained_about']} of {worked['faithful']} correct ones")
+
+
+@pytest.mark.parametrize("quote,part", [
+    ('"windows shut" became "open the windows"', "open the windows while you connect"),
+    ("a level scoop of baby formula became a heaped one", "add 1 heaped scoop"),
+    ("a pillow under the sore heels instead of the calves", "right under the heels"),
+])
+def test_what_got_past_it(quote, part):
+    says(quote)
+    rows = json.loads((ROOT / "data" / "pairs" / "kept_aside_3.json").read_text(encoding="utf-8"))
+    (row,) = [row for row in rows if row["kind"] == "changed" and part in row["plain"]]
+    assert complaints(row["note"], row["plain"]) == []
 
 
 def test_the_table_of_slips(measured):
@@ -164,8 +178,13 @@ def test_what_is_left_without_the_names_i_added(measured, tmp_path):
     assert fewer["complaints_without_a_slip"] == 0
     assert fewer["noticed"] == all_names["noticed"]
     says(f"the same {of(fewer).replace(' of ', ' of the ')} slips, and still no false alarm",
-         f"from the FDA's {len(FDA_DRUGS)} names, {len(DISCHARGE_DRUGS)} on a list made by hand "
-         f"and {len(BRAND_TO_GENERIC)} brands")
+         f"{len(FDA_DRUGS)} from the FDA, {len(DRUGS - FDA_DRUGS)} more on lists made by hand, and {len(BRAND_TO_GENERIC)} brands")
     read = {med.name for path in (ROOT / "data" / "notes").glob("*.txt")
             for med in extract(path.read_text(encoding="utf-8")).medications}
-    says(f"Of the {len(read)} medicines it reads in these notes, {len(read - FDA_DRUGS)} are only on the list made by hand")
+    says(f"Of the {len(read)} medicines it reads in these notes, {len(read - FDA_DRUGS)} are only on the lists made by hand")
+    says('If a note says Rapaflo and the plain version "silodosin (Rapaflo)", it complains', '"stop silodosin 2 days before surgery" alone')
+    assert complaints("Rapaflo 8 mg daily.", "Take 8 mg of silodosin (Rapaflo) once a day.") != []
+    assert complaints("Stop silodosin 2 days before surgery.", "Stop taking bicalutamide 2 days before surgery.") == []
+    says('"lisinopril 10 daily"')
+    assert complaints("Lisinopril 10 daily.", "Take 10 mg of lisinopril once a day.") == []
+    assert complaints("Lisinopril 10 daily.", "Take 20 mg of lisinopril once a day.") != []
