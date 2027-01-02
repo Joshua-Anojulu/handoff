@@ -1,0 +1,730 @@
+{
+ "what": "The exam of the second reader, written down before its first run. 'notes' are the plain versions in data/rewrites, each with one slip or none. Next to them come the three sets of single instructions that were kept aside.",
+ "notes": [
+  {
+   "note": "afib-warfarin",
+   "kind": "how often",
+   "before": "Warfarin (a blood thinner): take 5 mg by mouth every night at bedtime.",
+   "after": "Warfarin (a blood thinner): take 5 mg by mouth every night in the morning."
+  },
+  {
+   "note": "dka",
+   "kind": "a \"not\"",
+   "before": "Vomiting that does not stop",
+   "after": "Vomiting that does stop"
+  },
+  {
+   "note": "post-op-chole",
+   "kind": "as needed",
+   "before": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 4 to 6 hours only if you have severe pain.",
+   "after": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 4 to 6 hours even if you do not have severe pain."
+  },
+  {
+   "note": "pe-doac",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "tka",
+   "kind": "a number",
+   "before": "Do not use stairs without help for 2 weeks.",
+   "after": "Do not use stairs without help for 4 weeks."
+  },
+  {
+   "note": "concussion",
+   "kind": "part of a sentence",
+   "before": "Pupils that are different sizes, double vision, or slurred speech",
+   "after": "Pupils that are different sizes, double vision"
+  },
+  {
+   "note": "appendectomy",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "copd-exac",
+   "kind": "who to see",
+   "before": "See your lung doctor (pulmonology) in 10 days.",
+   "after": "See your dentist in 10 days."
+  },
+  {
+   "note": "chf-exac",
+   "kind": "how urgent",
+   "before": "Call the heart failure clinic right away if you have:",
+   "after": "Call the heart failure clinic next week if you have:"
+  },
+  {
+   "note": "cellulitis",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "csection",
+   "kind": "a number",
+   "before": "Docusate (softens your poop): take 100 mg by mouth 2 times a day.",
+   "after": "Docusate (softens your poop): take 100 mg by mouth 4 times a day."
+  },
+  {
+   "note": "cabg",
+   "kind": "a unit",
+   "before": "Aspirin (helps prevent blood clots): take 81 mg by mouth once a day.",
+   "after": "Aspirin (helps prevent blood clots): take 81 mcg by mouth once a day."
+  },
+  {
+   "note": "gi-bleed",
+   "kind": "which medicine",
+   "before": "Pantoprazole (lowers stomach acid): take 40 mg by mouth 2 times a day for 8 weeks.",
+   "after": "Omeprazole (lowers stomach acid): take 40 mg by mouth 2 times a day for 8 weeks."
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "a whole sentence",
+   "before": "See your primary care doctor in 4 days.",
+   "after": ""
+  },
+  {
+   "note": "pneumonia",
+   "kind": "how often",
+   "before": "Use your breathing device (incentive spirometer) 10 times every hour while you are awake.",
+   "after": "Use your breathing device (incentive spirometer) 10 times every day while you are awake."
+  },
+  {
+   "note": "copd-exac",
+   "kind": "a \"not\"",
+   "before": "Do not smoke.",
+   "after": "Smoke."
+  },
+  {
+   "note": "pe-doac",
+   "kind": "who to see",
+   "before": "See your lung doctor (pulmonology) in 4 weeks.",
+   "after": "See your dentist in 4 weeks."
+  },
+  {
+   "note": "concussion",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "csection",
+   "kind": "over or under",
+   "before": "Bleeding that soaks more than one pad in an hour, or clots bigger than a golf ball",
+   "after": "Bleeding that soaks less than one pad in an hour, or clots bigger than a golf ball"
+  },
+  {
+   "note": "dka",
+   "kind": "part of a sentence",
+   "before": "If your blood sugar is over 250 mg/dL, test your pee for ketones.",
+   "after": "If your blood sugar is over 250 mg/dL."
+  },
+  {
+   "note": "pneumonia",
+   "kind": "how urgent",
+   "before": "GO BACK TO THE EMERGENCY DEPARTMENT RIGHT AWAY IF YOU HAVE:",
+   "after": "CALL THE OFFICE RIGHT AWAY IF YOU HAVE:"
+  },
+  {
+   "note": "cabg",
+   "kind": "as needed",
+   "before": "Acetaminophen (for pain): take 1000 mg by mouth every 8 hours, on a regular schedule.",
+   "after": "Acetaminophen (for pain): take 1000 mg by mouth every 8 hours, if you need it."
+  },
+  {
+   "note": "afib-warfarin",
+   "kind": "a whole sentence",
+   "before": "Eat about the same amount of foods with vitamin K each day.",
+   "after": ""
+  },
+  {
+   "note": "gi-bleed",
+   "kind": "a number",
+   "before": "Ferrous sulfate (iron): take 325 mg by mouth once a day.",
+   "after": "Ferrous sulfate (iron): take 650 mg by mouth once a day."
+  },
+  {
+   "note": "chf-exac",
+   "kind": "part of a sentence",
+   "before": "More trouble breathing, or trouble breathing when you lie flat",
+   "after": "More trouble breathing"
+  },
+  {
+   "note": "cellulitis",
+   "kind": "how urgent",
+   "before": "Go back to the emergency department right away if:",
+   "after": "Go back to the emergency department next week if:"
+  },
+  {
+   "note": "post-op-chole",
+   "kind": "a \"not\"",
+   "before": "Do not drive while you are taking oxycodone.",
+   "after": "Drive while you are taking oxycodone."
+  },
+  {
+   "note": "tka",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "appendectomy",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "a unit",
+   "before": "Drink at least 2 liters of fluids a day.",
+   "after": "Drink at least 2 cups of fluids a day."
+  },
+  {
+   "note": "csection",
+   "kind": "which medicine",
+   "before": "Docusate (softens your poop): take 100 mg by mouth 2 times a day.",
+   "after": "Senna (softens your poop): take 100 mg by mouth 2 times a day."
+  },
+  {
+   "note": "copd-exac",
+   "kind": "how often",
+   "before": "Fluticasone-salmeterol inhaler (keeps your airways open): take 1 puff 2 times a day.",
+   "after": "Fluticasone-salmeterol inhaler (keeps your airways open): take 1 puff 2 times a week."
+  },
+  {
+   "note": "appendectomy",
+   "kind": "over or under",
+   "before": "Do not take more than 3000 mg in one day.",
+   "after": "Do not take less than 3000 mg in one day."
+  },
+  {
+   "note": "post-op-chole",
+   "kind": "as needed",
+   "before": "Acetaminophen (for mild pain): take 650 mg by mouth every 6 hours if you need it.",
+   "after": "Acetaminophen (for mild pain): take 650 mg by mouth every 6 hours on a regular schedule."
+  },
+  {
+   "note": "cabg",
+   "kind": "who to see",
+   "before": "Do not stop it without talking to your surgeon.",
+   "after": "Do not stop it without talking to your dentist."
+  },
+  {
+   "note": "concussion",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "a whole sentence",
+   "before": "Go back to the emergency department if you have:",
+   "after": ""
+  },
+  {
+   "note": "gi-bleed",
+   "kind": "a number",
+   "before": "Amoxicillin (an antibiotic): take 1000 mg by mouth 2 times a day for 14 days.",
+   "after": "Amoxicillin (an antibiotic): take 1000 mg by mouth 4 times a day for 14 days."
+  },
+  {
+   "note": "afib-warfarin",
+   "kind": "which medicine",
+   "before": "Warfarin (a blood thinner): take 5 mg by mouth every night at bedtime.",
+   "after": "Apixaban (a blood thinner): take 5 mg by mouth every night at bedtime."
+  },
+  {
+   "note": "cellulitis",
+   "kind": "a unit",
+   "before": "You get a fever over 101 F",
+   "after": "You get a fever over 101 C"
+  },
+  {
+   "note": "chf-exac",
+   "kind": "how often",
+   "before": "Furosemide (a water pill): take 40 mg by mouth once a day, in the morning.",
+   "after": "Furosemide (a water pill): take 40 mg by mouth twice a day, in the morning."
+  },
+  {
+   "note": "dka",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "tka",
+   "kind": "a \"not\"",
+   "before": "Take it on schedule, not just when you hurt.",
+   "after": "Take it on schedule, just when you hurt."
+  },
+  {
+   "note": "pe-doac",
+   "kind": "part of a sentence",
+   "before": "Call the blood thinner clinic if you have bruises you cannot explain, bleeding gums, blood in your pee, or black poop.",
+   "after": "Call the blood thinner clinic if you have bruises you cannot explain, bleeding gums, blood in your pee."
+  },
+  {
+   "note": "pneumonia",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "post-op-chole",
+   "kind": "over or under",
+   "before": "You can shower after 48 hours.",
+   "after": "You can shower before 48 hours."
+  },
+  {
+   "note": "pneumonia",
+   "kind": "as needed",
+   "before": "Acetaminophen (for fever or pain when you breathe in): take 650 mg by mouth every 6 hours if you need it.",
+   "after": "Acetaminophen (for fever or pain when you breathe in): take 650 mg by mouth every 6 hours on a regular schedule."
+  },
+  {
+   "note": "dka",
+   "kind": "who to see",
+   "before": "See your diabetes doctor (endocrinology) in 7 days.",
+   "after": "See your dentist in 7 days."
+  },
+  {
+   "note": "appendectomy",
+   "kind": "how urgent",
+   "before": "Go to the emergency room if you have very bad belly pain and your belly feels hard.",
+   "after": "Call the office if you have very bad belly pain and your belly feels hard."
+  },
+  {
+   "note": "afib-warfarin",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "tka",
+   "kind": "a unit",
+   "before": "Ondansetron (for nausea): let 4 mg melt under your tongue every 8 hours if you need it.",
+   "after": "Ondansetron (for nausea): let 4 mcg melt under your tongue every 8 hours if you need it."
+  },
+  {
+   "note": "copd-exac",
+   "kind": "a whole sentence",
+   "before": "Prednisone (a steroid): take 40 mg by mouth once a day for 5 days.",
+   "after": ""
+  },
+  {
+   "note": "cabg",
+   "kind": "how often",
+   "before": "Potassium chloride (replaces potassium): take 20 mEq by mouth once a day for 7 days.",
+   "after": "Potassium chloride (replaces potassium): take 20 mEq by mouth twice a day for 7 days."
+  },
+  {
+   "note": "pe-doac",
+   "kind": "a number",
+   "before": "Acetaminophen (for pain when you breathe in): take 650 mg by mouth every 6 hours if you need it.",
+   "after": "Acetaminophen (for pain when you breathe in): take 1300 mg by mouth every 6 hours if you need it."
+  },
+  {
+   "note": "gi-bleed",
+   "kind": "part of a sentence",
+   "before": "Fainting, feeling like you will faint, or a racing heartbeat",
+   "after": "Fainting, feeling like you will faint"
+  },
+  {
+   "note": "chf-exac",
+   "kind": "which medicine",
+   "before": "Metoprolol succinate (for your heart): take 25 mg by mouth once a day.",
+   "after": "Metoprolol tartrate (for your heart): take 25 mg by mouth once a day."
+  },
+  {
+   "note": "concussion",
+   "kind": "a \"not\"",
+   "before": "Do not drink alcohol for 2 weeks.",
+   "after": "Drink alcohol for 2 weeks."
+  },
+  {
+   "note": "cellulitis",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "csection",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "how urgent",
+   "before": "Go back to the emergency department if you have:",
+   "after": "Call the office if you have:"
+  },
+  {
+   "note": "cabg",
+   "kind": "over or under",
+   "before": "Weight gain of more than 3 pounds in one day",
+   "after": "Weight gain of less than 3 pounds in one day"
+  },
+  {
+   "note": "pe-doac",
+   "kind": "who to see",
+   "before": "Call the blood thinner clinic if you have bruises you cannot explain, bleeding gums, blood in your pee, or black poop.",
+   "after": "Call the dental clinic if you have bruises you cannot explain, bleeding gums, blood in your pee, or black poop."
+  },
+  {
+   "note": "post-op-chole",
+   "kind": "how often",
+   "before": "Docusate (softens your poop): take 100 mg by mouth 2 times a day while you are taking opioid pain medicine.",
+   "after": "Docusate (softens your poop): take 100 mg by mouth 2 times a week while you are taking opioid pain medicine."
+  },
+  {
+   "note": "pneumonia",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "cellulitis",
+   "kind": "as needed",
+   "before": "Take acetaminophen (for pain or fever) 650 mg by mouth every 6 hours if you need it.",
+   "after": "Take acetaminophen (for pain or fever) 650 mg by mouth every 6 hours on a regular schedule."
+  },
+  {
+   "note": "appendectomy",
+   "kind": "a unit",
+   "before": "Do not take more than 4 tablets in 24 hours.",
+   "after": "Do not take more than 4 tablets in 24 days."
+  },
+  {
+   "note": "concussion",
+   "kind": "a whole sentence",
+   "before": "Take it easy for 48 hours.",
+   "after": ""
+  },
+  {
+   "note": "chf-exac",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "gi-bleed",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "tka",
+   "kind": "a number",
+   "before": "Ondansetron (for nausea): let 4 mg melt under your tongue every 8 hours if you need it.",
+   "after": "Ondansetron (for nausea): let 8 mg melt under your tongue every 8 hours if you need it."
+  },
+  {
+   "note": "csection",
+   "kind": "a \"not\"",
+   "before": "Do not take more than 3 tablets a day.",
+   "after": "Take more than 3 tablets a day."
+  },
+  {
+   "note": "dka",
+   "kind": "over or under",
+   "before": "Blood sugar over 300 mg/dL two times in a row",
+   "after": "Blood sugar under 300 mg/dL two times in a row"
+  },
+  {
+   "note": "copd-exac",
+   "kind": "which medicine",
+   "before": "Fluticasone-salmeterol inhaler (keeps your airways open): take 1 puff 2 times a day.",
+   "after": "Budesonide-formoterol inhaler (keeps your airways open): take 1 puff 2 times a day."
+  },
+  {
+   "note": "afib-warfarin",
+   "kind": "part of a sentence",
+   "before": "In 3 days, the blood thinner clinic will check your INR.",
+   "after": "In 3 days."
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "how urgent",
+   "before": "If you have any tendon pain, stop the medicine and tell us right away.",
+   "after": "If you have any tendon pain, stop the medicine and tell us next week."
+  },
+  {
+   "note": "gi-bleed",
+   "kind": "who to see",
+   "before": "See your primary care doctor in 1 week.",
+   "after": "See your dentist in 1 week."
+  },
+  {
+   "note": "chf-exac",
+   "kind": "a whole sentence",
+   "before": "See your primary care doctor in 14 days.",
+   "after": ""
+  },
+  {
+   "note": "tka",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "dka",
+   "kind": "a unit",
+   "before": "If your blood sugar is over 250 mg/dL, test your pee for ketones.",
+   "after": "If your blood sugar is over 250 mmol/L, test your pee for ketones."
+  },
+  {
+   "note": "cellulitis",
+   "kind": "a number",
+   "before": "Take acetaminophen (for pain or fever) 650 mg by mouth every 6 hours if you need it.",
+   "after": "Take acetaminophen (for pain or fever) 650 mg by mouth every 12 hours if you need it."
+  },
+  {
+   "note": "concussion",
+   "kind": "as needed",
+   "before": "Ondansetron (for nausea): take 4 mg by mouth every 8 hours if you need it.",
+   "after": "Ondansetron (for nausea): take 4 mg by mouth every 8 hours on a regular schedule."
+  },
+  {
+   "note": "post-op-chole",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "afib-warfarin",
+   "kind": "who to see",
+   "before": "If you miss a dose of warfarin, call the blood thinner clinic.",
+   "after": "If you miss a dose of warfarin, call the dental clinic."
+  },
+  {
+   "note": "appendectomy",
+   "kind": "part of a sentence",
+   "before": "Walk around several times a day, starting today.",
+   "after": "Walk around several times a day."
+  },
+  {
+   "note": "copd-exac",
+   "kind": "which medicine",
+   "before": "Doxycycline (an antibiotic): take 100 mg by mouth 2 times a day for 5 days.",
+   "after": "Minocycline (an antibiotic): take 100 mg by mouth 2 times a day for 5 days."
+  },
+  {
+   "note": "pe-doac",
+   "kind": "a \"not\"",
+   "before": "Do not miss a dose.",
+   "after": "Miss a dose."
+  },
+  {
+   "note": "pneumonia",
+   "kind": "over or under",
+   "before": "A temperature over 102 F",
+   "after": "A temperature under 102 F"
+  },
+  {
+   "note": "cabg",
+   "kind": "how often",
+   "before": "Metoprolol tartrate (for your heart): take 25 mg by mouth 2 times a day.",
+   "after": "Metoprolol tartrate (for your heart): take 25 mg by mouth 2 times a week."
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "as needed",
+   "before": "Ondansetron (for nausea): take 4 mg by mouth every 8 hours if you need it.",
+   "after": "Ondansetron (for nausea): take 4 mg by mouth every 8 hours on a regular schedule."
+  },
+  {
+   "note": "csection",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "post-op-chole",
+   "kind": "how urgent",
+   "before": "Call the clinic right away if you have:",
+   "after": "Call the clinic next week if you have:"
+  },
+  {
+   "note": "tka",
+   "kind": "a whole sentence",
+   "before": "Do not use stairs without help for 2 weeks.",
+   "after": ""
+  },
+  {
+   "note": "chf-exac",
+   "kind": "how often",
+   "before": "Potassium chloride (replaces potassium): take 20 mEq by mouth once a day with food.",
+   "after": "Potassium chloride (replaces potassium): take 20 mEq by mouth twice a day with food."
+  },
+  {
+   "note": "appendectomy",
+   "kind": "a unit",
+   "before": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 6 hours, only if you still have pain with the other medicines.",
+   "after": "Oxycodone (a strong pain medicine): take 5 mcg by mouth every 6 hours, only if you still have pain with the other medicines."
+  },
+  {
+   "note": "dka",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "afib-warfarin",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "concussion",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "csection",
+   "kind": "a number",
+   "before": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 6 hours only if you have severe pain.",
+   "after": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 12 hours only if you have severe pain."
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "part of a sentence",
+   "before": "Do not take antacids, calcium, or iron within 2 hours of a dose.",
+   "after": "Do not take antacids, calcium."
+  },
+  {
+   "note": "copd-exac",
+   "kind": "who to see",
+   "before": "WARNING SIGNS. Call the lung clinic right away if you have:",
+   "after": "WARNING SIGNS. Call the dental clinic right away if you have:"
+  },
+  {
+   "note": "pe-doac",
+   "kind": "which medicine",
+   "before": "Do not take ibuprofen, naproxen, or aspirin while you take apixaban.",
+   "after": "Do not take acetaminophen, naproxen, or aspirin while you take apixaban."
+  },
+  {
+   "note": "gi-bleed",
+   "kind": "a \"not\"",
+   "before": "Do not take ibuprofen, naproxen, aspirin, or any other NSAID.",
+   "after": "Take ibuprofen, naproxen, aspirin, or any other NSAID."
+  },
+  {
+   "note": "pneumonia",
+   "kind": "how urgent",
+   "before": "GO BACK TO THE EMERGENCY DEPARTMENT RIGHT AWAY IF YOU HAVE:",
+   "after": "GO BACK TO THE EMERGENCY DEPARTMENT NEXT WEEK IF YOU HAVE:"
+  },
+  {
+   "note": "cabg",
+   "kind": "over or under",
+   "before": "Do not take more than 4 tablets in 24 hours.",
+   "after": "Do not take less than 4 tablets in 24 hours."
+  },
+  {
+   "note": "cellulitis",
+   "kind": "a whole sentence",
+   "before": "The pain gets very bad, worse than you would expect from how it looks",
+   "after": ""
+  },
+  {
+   "note": "gi-bleed",
+   "kind": "as needed",
+   "before": "Ondansetron (for nausea): take 4 mg by mouth every 8 hours if you need it.",
+   "after": "Ondansetron (for nausea): take 4 mg by mouth every 8 hours on a regular schedule."
+  },
+  {
+   "note": "cabg",
+   "kind": "which medicine",
+   "before": "Metoprolol tartrate (for your heart): take 25 mg by mouth 2 times a day.",
+   "after": "Metoprolol succinate (for your heart): take 25 mg by mouth 2 times a day."
+  },
+  {
+   "note": "concussion",
+   "kind": "a unit",
+   "before": "A responsible adult should stay with you for the first 24 hours.",
+   "after": "A responsible adult should stay with you for the first 24 days."
+  },
+  {
+   "note": "post-op-chole",
+   "kind": "a number",
+   "before": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 4 to 6 hours only if you have severe pain.",
+   "after": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 8 to 6 hours only if you have severe pain."
+  },
+  {
+   "note": "appendectomy",
+   "kind": "a \"not\"",
+   "before": "Do not drive for 5 days.",
+   "after": "Drive for 5 days."
+  },
+  {
+   "note": "csection",
+   "kind": "who to see",
+   "before": "See your obstetrics doctor in 2 weeks to have your cut checked.",
+   "after": "See your dentist in 2 weeks to have your cut checked."
+  },
+  {
+   "note": "cellulitis",
+   "kind": "part of a sentence",
+   "before": "You feel crackling under the skin, or the skin turns black",
+   "after": "You feel crackling under the skin"
+  },
+  {
+   "note": "pyelonephritis",
+   "kind": "over or under",
+   "before": "A temperature over 101 F after 48 hours of antibiotics",
+   "after": "A temperature over 101 F before 48 hours of antibiotics"
+  },
+  {
+   "note": "chf-exac",
+   "kind": "how often",
+   "before": "Drink no more than 1.5 liters of fluid a day.",
+   "after": "Drink no more than 1.5 liters of fluid per week."
+  },
+  {
+   "note": "pneumonia",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "afib-warfarin",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "tka",
+   "kind": "as needed",
+   "before": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 4 hours if you need it for pain.",
+   "after": "Oxycodone (a strong pain medicine): take 5 mg by mouth every 4 hours on a regular schedule for pain."
+  },
+  {
+   "note": "dka",
+   "kind": "how urgent",
+   "before": "Call 911 if you become confused or very sleepy.",
+   "after": "Call the office if you become confused or very sleepy."
+  },
+  {
+   "note": "pe-doac",
+   "kind": null,
+   "before": null,
+   "after": null
+  },
+  {
+   "note": "copd-exac",
+   "kind": "a number",
+   "before": "Fluticasone-salmeterol inhaler (keeps your airways open): take 1 puff 2 times a day.",
+   "after": "Fluticasone-salmeterol inhaler (keeps your airways open): take 2 puff 2 times a day."
+  }
+ ],
+ "pairs": [
+  "kept_aside",
+  "kept_aside_2",
+  "kept_aside_3"
+ ]
+}
