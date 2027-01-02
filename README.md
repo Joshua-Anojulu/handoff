@@ -14,7 +14,7 @@ Each remark is tied to the words it is about. The slips are there on purpose: a 
 
 It also complains too much: about 48 of 100 correct versions in the first two sets, and about 74 of 100 in the third. The more freely somebody words a sentence, the more remarks it gets that it doesn't deserve.
 
-**What it is not.** A prototype, not medical advice. No clinician has looked at it, so don't use it on a real discharge note. All fifteen patients are invented. The plain versions here were written beforehand. The part that asks Claude for a new one has only talked to a stand-in so far, **never to the real thing**, so nothing here says how good its versions would be.
+**What it is not.** A prototype, not medical advice. No clinician has looked at it, so don't use it on a real discharge note. All fifteen patients are invented. The plain versions here were written beforehand. The parts that ask Claude, for a new version or for a second opinion, have only talked to a stand-in so far, **never to the real thing**, so nothing here says how good they would be.
 
 ## Try it
 
@@ -31,7 +31,7 @@ python3 -m http.server 8000      # then open http://localhost:8000/web/
 
 ## How it works
 
-No language model takes part in the checking. If one model graded another, the score would carry the grader's blind spots and change from run to run. Here the same two texts always get the same answer. Each text is read twice, by code that doesn't know whether it has the original or the rewrite in front of it.
+No language model takes part in the checking on the page. If one model graded another, the score would carry the grader's blind spots and change from run to run. Here the same two texts always get the same answer. Each text is read twice, by code that doesn't know whether it has the original or the rewrite in front of it.
 
 First the shorthand is written out (`core/shorthand.py`): "Hold if SBP <100" becomes "hold if the top number of your blood pressure is below 100". What can mean two things stays as it is, like "D/C meds", which is "stop these" in one note and "go home with these" in the next. Then come the two readings:
 
@@ -80,7 +80,7 @@ Fifteen notes are few, so other Claudes wrote single instructions with plain ver
 | 100 more, worded more freely | 45 of 50 | **47 of 50** | 38 of 50 | **32 of 50** |
 | 100 instructions, each about another kind of fact | 80 of 100 | **79 of 100** | 77 of 100 | **74 of 100** |
 
-The last row is the one to remember. I had worked with 1,000 other pairs, and 120 instructions among them were each about another kind of fact too. They showed how much had never been compared at all: which finger to tape, which entrance to use, which inhaler comes first. It noticed 78 of those 120 mistakes. I widened its tables until it noticed 119. Then came this third set, of the same sort but with new kinds, and all that work had gained nothing there. So its tables learn what they are shown, and nothing beyond. To get further it would need a second reader who understands, a person or a model.
+The last row is the one to remember. I had worked with 1,000 other pairs, and 120 instructions among them were each about another kind of fact too. They showed how much had never been compared at all: which finger to tape, which entrance to use, which inhaler comes first. It noticed 78 of those 120 mistakes. I widened its tables until it noticed 119. Then came this third set, of the same sort but with new kinds, and all that work had gained nothing there. So its tables learn what they are shown, and nothing beyond. To get further it would need a second reader who understands, a person or [a model](#with-a-real-model).
 
 On the 1,000 it notices 411 of 420 mistakes today and still complains about 139 of 580 correct ones. `python eval.py --study pairs` lists those.
 
@@ -117,7 +117,7 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 
 python eval.py                       # the results above
-python eval.py --study slips         # one of them: slips, pairs, sensitivity, extraction, loop, reading
+python eval.py --study slips         # one of them: slips, pairs, sensitivity, extraction, loop, reading, reader
 python -m pytest                     # the tests, a few minutes
 pip install playwright               # for tests/browser, which are skipped without it
 python scripts/build_web_data.py     # the examples on the page
@@ -125,16 +125,25 @@ python scripts/build_web_data.py     # the examples on the page
 
 GitHub runs the tests and the measurements on every push to `main`, and opens the page in Chrome, types into it and looks at every request it makes (`tests/browser`). The results on this page are tested too: if the code changes one in the tables above, the test fails until the page says so. `scripts/check_vocab.py` goes through the table that swaps words and makes sure that the checker still reads the same out of it: the symptom, the activity, the clinic, what to do about it, and how and how often a medicine is taken. Ten swaps are let through, and the script says why. I had got this wrong three times by hand, and the script found more: "p.r.n.", as needed, was read as rectal, because "p.r." is in it.
 
-**With a real model.** This needs a key and costs money, and I have not done it:
+### With a real model
+
+Two parts can ask one. Both need a key and cost money, and **I have run neither of them yet**:
 
 ```bash
 pip install anthropic
 export ANTHROPIC_API_KEY=...
-python eval.py --study loop --simplifier claude --save-rewrites my-run
+python eval.py --study reader --ask claude-haiku-5-5 --most 1           # the second reader, about 50 cents
+python eval.py --study loop --simplifier claude --save-rewrites my-run  # the rewriter
 python eval.py --study loop --simplifier recorded --rewrites my-run     # the same again, offline
 ```
 
-It asks Claude Sonnet 5.6 at most 45 times, three rounds for each note. The tests send these requests through Anthropic's own package to a stand-in server. Until that test existed, the package had refused every request before sending it, and nothing had noticed. An answer that isn't finished, for whatever reason, is an error and never a score. The key is read from the environment and written nowhere.
+**The second reader** (`core/reader.py`) is for what the rules can't see. A small model goes through the original sentence by sentence and says for each one whether the plain version tells the patient to do the same. A sentence without an answer is an error and never a yes. What the rules have marked and the model has not, it is asked about once more.
+
+Its exam was written down before the first run (`data/reader/exam.json`): 96 slips in whole notes, 24 notes without one, the 400 single instructions from the three sets kept aside, and 12 notes that hold an order such as "Report no differences". Code does the grading. There is a rival too, the same model with one plain question and no steps. If the rival does as well, the second reader goes. Every answer is kept, so anybody can grade them again.
+
+**The rewriter** asks Claude Sonnet 5.6 at most 45 times, three rounds for each note.
+
+The tests send the requests of both through Anthropic's own package to a stand-in server. Until the first of these tests existed, the package had refused every request before sending it, and nothing had noticed. An answer that isn't finished, for whatever reason, is an error and never a score. The key is read from the environment and written nowhere. On GitHub the workflow `measure` does the same, and where Claude trusts the repository it needs no key.
 
 ## What it can't do
 
@@ -153,10 +162,11 @@ core/    shorthand.py writes the shorthand out, extract.py, lines.py and amounts
          kinds.py lists what must not turn into one another, such as left and right finger,
          names.py finds medicines that no list has, diff.py compares, loop.py repairs
          simplify.py rewrites, readability.py measures how hard a text is
+         reader.py lets a model read along, exam.py grades it, model.py signs in and pays
          slips.py and mutate.py break the notes for the two tests
          page.py is what the web page calls
 data/    notes, rewrites and letters, single instructions (pairs), the labels (gold),
-         the first runs (results)
+         the first runs (results), the exam of the second reader (reader)
          drug_names.txt: 205 names from the FDA's drug interaction tables
 web/     the page, which runs core/ in the browser with Pyodide
 eval.py  every measurement

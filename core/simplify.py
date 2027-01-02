@@ -20,13 +20,13 @@ verifier found.
 """
 from __future__ import annotations
 
-import os
 import re
 from pathlib import Path
 from typing import Protocol
 
 from .glossary import (ABBREVIATIONS, ABBREVIATIONS_UPPER, GLOSSES, PHRASES,
                        WORDS)
+from .model import client as model_client
 from .text import note_id, strip_metadata
 from .vocab import DRUGS
 
@@ -294,9 +294,7 @@ class ClaudeSimplifier:
     The tests send its requests through the official SDK to a stand-in server
     on the same machine, which is as far as testing goes without a key.
 
-    The key is read from ANTHROPIC_API_KEY and never written to disk, logged,
-    or included in any output file. Without a key this class raises on
-    construction.
+    `core/model.py` signs in. Without a key this class raises on construction.
 
     `max_tokens` is generous because current models think before answering and
     the thinking counts against it. With a tight cap the thinking could spend
@@ -309,16 +307,7 @@ class ClaudeSimplifier:
 
     def __init__(self, model: str = DEFAULT_MODEL, max_tokens: int = 32000,
                  effort: str | None = None) -> None:
-        if not os.environ.get("ANTHROPIC_API_KEY"):
-            raise RuntimeError(
-                "ANTHROPIC_API_KEY is not set. --simplifier glossary and "
-                "--simplifier recorded need no key.")
-        try:
-            import anthropic
-        except ImportError as exc:                      # pragma: no cover
-            raise RuntimeError("the rewriter needs one more package: "
-                               "pip install anthropic") from exc
-        self._client = anthropic.Anthropic()
+        self._client = model_client()
         self.model = model
         self.max_tokens = max_tokens
         self.effort = effort

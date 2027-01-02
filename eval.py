@@ -22,6 +22,9 @@ The studies, in the order that matters:
                who had not seen it.
 `loop`         runs rewrite, check and repair over all notes.
 `reading`      measures how hard the texts are, and shows when a word is rare.
+`reader`       grades the second reader, a small model that reads along, from the
+               answers it gave. `--ask claude-haiku-5-5 --most 1` asks for those
+               that are missing, which needs a key and costs money.
 
 `--simplifier` chooses who rewrites in the loop: `lossy` (a substitution table
 that makes one mistake in every first draft), `glossary` (the same without the
@@ -42,9 +45,11 @@ from core import vocab
 if "--only-fda-names" in sys.argv:      # before the other modules read the lists
     vocab.DRUGS, vocab.DISCHARGE_DRUGS, vocab.BRAND_TO_GENERIC = vocab.FDA_DRUGS, frozenset(), {}
 
+from core import exam
 from core.diff import DiffResult, aggregate, diff
 from core.extract import assign_ordinals, extract
 from core.loop import LoopResult, run
+from core.model import PRICES
 from core.mutate import MUTATION_NAMES, mutations_for
 from core.readability import HAVE_WORDFREQ, assess, threshold_report
 from core.schema import FactSet
@@ -368,6 +373,35 @@ def study_reading(notes: Texts) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------
+# a model as second reader
+
+def study_reader(ask: str | None, most: float) -> dict:
+    title("A SMALL MODEL AS SECOND READER")
+    if ask:
+        for line in exam.sit(ask, most):
+            print(line, flush=True)
+    texts, rows = exam.questions(), exam.kept()
+    there = Counter((row["who"], row["run"]) for row in rows)
+    whole = [run for run in range(exam.RUNS) if all(there[who, run] == len(texts) for who in exam.READERS)]
+    sizes = Counter(text.group for text in texts)
+    rules = Counter(text.group for text in texts if exam.correct_rules(text))
+    got = exam.grades(rows, texts)
+    print("How many of each kind it judges right. The rules are core/diff.py, the same every time.")
+    print("'two steps' and 'one question' are two ways of asking the model in core/reader.py.")
+    print(f"{'complete runs: ' + str(len(whole)) + ' of ' + str(exam.RUNS) if rows else 'The model has not been asked yet.'}\n")
+    print(f"{'':<38}{'of':>5}{'rules':>8}" + "".join(f"{who:>18}" for who in exam.READERS))
+    for group in exam.GROUPS:
+        cells = [" ".join(str(got[who][group][run]) for run in whole) or "-" for who in exam.READERS]
+        print(f"{group:<38}{sizes[group]:>5}{rules[group]:>8}" + "".join(f"{cell:>18}" for cell in cells))
+    lost = Counter(row["who"] for row in rows if row["record"] is None)
+    if rows:
+        print(f"\nanswers that were not complete after a second try: {dict(lost) or 'none'}")
+        print(f"asked: {', '.join(sorted({row['model'] for row in rows}))}")
+    return {"texts": dict(sizes), "rules": dict(rules), "complete_runs": len(whole),
+            "right": {who: {group: [got[who][group][run] for run in whole] for group in exam.GROUPS} for who in exam.READERS}}
+
+
 def save_rewrites(outcomes: list[LoopResult], folder: Path, writer: str) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for outcome in outcomes:
@@ -382,7 +416,7 @@ def save_rewrites(outcomes: list[LoopResult], folder: Path, writer: str) -> None
 
 # ---------------------------------------------------------------------------
 
-STUDIES = ("slips", "pairs", "sensitivity", "extraction", "loop", "reading")
+STUDIES = ("slips", "pairs", "sensitivity", "extraction", "loop", "reading", "reader")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -400,6 +434,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="for --simplifier claude (default: %(default)s)")
     parser.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"),
                         help="for --simplifier claude; the model's default if left out")
+    parser.add_argument("--ask", choices=tuple(PRICES),
+                        help="for --study reader: ask this model for the answers that are missing")
+    parser.add_argument("--most", type=float, default=1.0,
+                        help="dollars that --ask may spend (default: %(default)s)")
     parser.add_argument("--only-fda-names", action="store_true",
                         help="take away the medicines on the list made by hand, and the brands")
     parser.add_argument("--json", type=Path, help="write the results here too")
@@ -442,6 +480,8 @@ def main(argv: list[str] | None = None) -> int:
             save_rewrites(outcomes, args.save_rewrites, simplifier.name)
     if "reading" in chosen:
         out["reading"] = study_reading(notes)
+    if "reader" in chosen:
+        out["reader"] = study_reader(args.ask, args.most)
 
     if args.json:
         args.json.write_text(json.dumps(out, indent=2), encoding="utf-8")
