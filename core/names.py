@@ -1,7 +1,7 @@
 """Medicines that no list knows.
 
-The lists in `vocab.py` have some 300 names, and there are thousands. But a dose
-belongs to a medicine, whatever that is called. So in "Tamsulosin 0.4 mg PO QHS"
+The lists in `vocab.py` have some 800 names, and there are thousands. But a dose
+belongs to a medicine, whatever that is called. So in "Silodosin 8 mg PO daily"
 the word in front of the dose is a name, unless it is an everyday word or says
 what kind of medicine it is, and from then on it is read like the names on the
 lists, in both texts.
@@ -22,7 +22,7 @@ _WEIGHED = r"mg|mcg|\u00b5g|(?:milli|micro)grams?|units?|iu|meq"
 _DOSE = re.compile(
     rf"(?<![\w.,])(?:{NUM}\s*(?:to|-|\u2013|or)\s*)?{NUM}\s*"
     rf"(?P<unit>{_WEIGHED}|{_COUNTED}|g|grams?|ml|%)(?![\w/])", re.I)
-# "Take 1 tamsulosin capsule", but not "an allergy pill", "take 0.4 mg of tamsulosin", "take 10 mg cetirizine PO".
+# "Take 1 silodosin capsule", but not "an allergy pill", "take 8 mg of silodosin", "take 4 mg cyproheptadine PO".
 _INSIDE = re.compile(rf"\b(?P<number>\d+|one|two|three|half)\s+(?P<name>[a-z][a-z-]+(?:\s+acid)?)\s+(?P<unit>{_SOLD})\b", re.I)
 _OF = re.compile(r"\s+(?:(?:tablets?|capsules?|pills?)\s+)?of\s+(?:your\s+|the\s+)?(?:(?:ER|XR|SR|DR|EC)\s+)?([a-z][a-z-]+(?:\s+[a-z]+)?)"
                  r"(?:\s*\(([^()]+)\))?", re.I)
@@ -32,14 +32,14 @@ _BEHIND = re.compile(r"\s+([a-z][a-z-]+(?:\s+acid)?)\b", re.I)
 # taken, or how strong a liquid is.
 _FORM = (r"(?:tablets?|tabs?|capsules?|caps?|caplets?|cream|gel|lotion|ointment|solution|syrup|suspension|liquid"
          r"|powder|spray|patch(?:es)?|drops?|lozenges?|inhaler|pen|vial|syringe|injection|shot|oral|nasal|nose|topical"
-         r"|ophthalmic|otic|eye|ear|cough|skin|chewable|coated|enteric|extended|delayed|immediate|release|hcl"
+         r"|ophthalmic|otic|spacer|infants?|children|junior|adult|baby|eye|ear|cough|skin|chewable|coated|enteric|extended|delayed|immediate|release|hcl"
          r"|film|insert|(?:auto-?)?injector|pump|hfa|dpi|mdi"
          r"|er|xr|sr|ec|xl|cr|la|dr|ir|odt|sc|im)")
 _STRONG = rf"{NUM}\s*(?:{_WEIGHED}|g)\s*(?:/|per)\s*(?:\d+\s*)?ml"
 _TAKEN = "|".join(pattern for patterns in _ROUTES.values() for pattern in patterns)
 _UP_TO_THE_DOSE = re.compile(rf"(?:\([^()]*\)|\b{_FORM}\b|{_STRONG}|{_TAKEN}|[\s,:;(-])*$", re.I)
 _BRACKET = re.compile(r"\(([^()]+)\)[\s,:;-]*$")
-# "Tamsulosin for your prostate: 0.4 mg."
+# "Silodosin for your prostate: 8 mg."
 _PURPOSE = re.compile(r"^(.*\w.*?)\s+for\s+(?:your\s+|the\s+)?[a-z][a-z\s-]*[\s,:;(-]*$", re.I)
 # A percentage says how strong something is that goes on the skin or into an eye. "Weight bearing 50%" is no medicine.
 _ON_THE_SKIN = re.compile(rf"\b(?:cream|gel|lotion|ointment|solution|shampoo|foam|paste|patch(?:es)?|drops?|gtts?|spray"
@@ -72,12 +72,16 @@ fat cholesterol caffeine alcohol blood saline liquid powder food meat fish fruit
 bath baths shower showers stairs part risks chances anything nothing both these those them nsaid nsaids
 wear melt dissolve breathe press change repeat film insert auto-injector autoinjector injector
 flush snack bolus feed feeding drain cover wash gargle rinse soak rub inject clean except grapefruit
+swish squirt smear spoon infuse hang offer suck crush roll shake warm thaw attach remove lift carry dilute split halve freeze store
+wipe swab irrigate plug unplug charge strap wrap tape pack empty strip count tuck
+elixir packet sachet capful dropperful ampule cartridge canister wafer troche gummy softgel gelcap enema implant device nebulizer foam shampoo paste mouthwash
+milligram microgram gram milliliter millilitre eye ear nostril nose mouth lip skin arm leg hand foot knee side
 """.split())
 
 
-# "Do not take tamsulosin or iron." A ban names medicines without a dose.
-_BAN = re.compile(r"\b(?:do\s+not|don'?t|never|avoid|stop)\s+(?:take|taking)\s+([^.;:()]+)", re.I)
-_LAST = re.compile(r"\s(?:while|when|if|unless|until|within|before|after|during|for|with|without|as|because|in|on|at)\b", re.I)
+# "Do not take silodosin or iron." A ban names medicines without a dose.
+_BAN = re.compile(r"\b(?:(?:do\s+not|don'?t|never|avoid|stop)\s+(?:take|taking)|discontinue)\s+(?:your\s+)?([^.;:()]+)", re.I)
+_LAST = re.compile(r"\s(?:while|when|if|unless|until|within|before|after|during|for|with|without|as|because|due|in|on|at)\b", re.I)
 
 
 # "Diverticulitis: 25 g of fiber a day" is no medicine.
@@ -113,12 +117,12 @@ def _in_front(before: str) -> str:
     if name := _name(before):
         return name
     if (bracket := _BRACKET.search(before)) and (name := _name(bracket[1])):
-        return name                                                     # "your allergy pill (cetirizine) 10 mg"
-    return _name(before[:before.rindex(":")]) if ":" in before else ""  # "Tamsulosin: take 0.4 mg"
+        return name                                                     # "your allergy pill (cyproheptadine) 10 mg"
+    return _name(before[:before.rindex(":")]) if ":" in before else ""  # "Silodosin: take 8 mg"
 
 
 def _behind(words: str, bracket: str | None) -> str:
-    """The name in "20 mg of citalopram by mouth", or in "20 mg of your mood medicine (citalopram)"."""
+    """The name in "20 mg of vilazodone by mouth", or in "20 mg of your mood medicine (vilazodone)"."""
     first, *second = words.split()
     if second and (_stem(second[0]) in _KIND or _CANON.get(_stem(second[0])) == _CANON[_stem("pill")]):
         return _name(bracket or "")
@@ -189,10 +193,21 @@ def read_alike(original: FactSet, rewrite: FactSet) -> tuple[FactSet, FactSet]:
     for name in was.keys() & now.keys():
         if was[name] != now[name]:
             names |= {f"{name} {salt}" for salt in was[name] | now[name]}
-    if not names or names <= set(original.also):
+    unsaid = tuple(f"{name} {salt}" for name in _SALTED for salt in sorted(_SALT)
+                   if _bare(before, name) != _bare(after, name) and (_says(before, f"{name} {salt}") or _says(after, f"{name} {salt}")))
+    if not unsaid and (not names or names <= set(original.also)):
         return original, rewrite
     also = tuple(sorted(names))
-    return extract(original.text, also), extract(rewrite.text, also)
+    return extract(original.text, also, unsaid), extract(rewrite.text, also, unsaid)
+
+
+# The lists have these with their salt, because one is taken once a day and the other one twice.
+_SALTED = ("metoprolol",)
+
+
+def _bare(text: str, name: str) -> bool:
+    """Is it named without its salt everywhere?"""
+    return _says(text, name) and not re.search(rf"\b{name}\s+(?:{'|'.join(_SALT)})\b", text, re.I)
 
 
 def _says(text: str, name: str) -> bool:

@@ -21,12 +21,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, replace
 
-from .amounts import IF_BOTH_SAY, SIDES, WITH_EACH_MEAL, Amount, amounts_in
-from .extract import in_mg, stated_in
-from .lines import Finder, Line, words_in
+from .amounts import AT_A_SUGAR, HOW_MANY, IF_BOTH_SAY, OF_A_DOSE, SIDES, WITH_EACH_MEAL, Amount, amounts_in
+from .extract import _times_named, in_mg, stated_in
+from .lines import _ENDING, _VAGUE, Finder, Line, Place, first_of, swapped, words_in
 from .names import read_alike
 from .schema import CRITICAL_VALUE_INDEX, VALUE_LABELS, Fact, FactSet
-from .vocab import ACTION_SEVERITY
+from .vocab import ACTION_SEVERITY, ACTIVITIES
 
 CORRUPTION_WEIGHT = 2.0
 
@@ -211,21 +211,46 @@ def _severity_note(fact_kind: str, field_name: str, was: object, now: object) ->
     return ""
 
 
+_FOR_A_COMPLAINT = re.compile(r"\bfor\s+(?:(?:your|any|the|mild|severe|bad|chest|back|joint|nerve|stomach|belly)\s+)*(?:pain|nausea|fever|itch\w*|cough|constipation|spasms?|headaches?|cramps?)\b", re.I)
+
+
 def compare_facts(original: Fact, rewrite: Fact) -> list[Discrepancy]:
     """Field-by-field, splitting safety-critical changes from wording changes."""
     out: list[Discrepancy] = []
     critical = CRITICAL_VALUE_INDEX.get(original.kind, ())
     labels = VALUE_LABELS.get(original.kind, ())
-    same_dose = original.kind == "medication" and _same_dose(original, rewrite)
+    same_dose = False
+    if original.kind == "medication":
+        here, there = _one_dose(original), _one_dose(rewrite)
+        was, now = in_mg(*original.value[:3]), in_mg(*rewrite.value[:3])
+        same_dose = any(dose[0] and dose in there for dose in here)
+        if not same_dose and was[0] and now[0] and not (_comes_to(original) and _comes_to(rewrite)):
+            # Each text has what the other one names first, or both say "7.5 mL" and one adds that it is 600 mg.
+            same_dose = (was in _every_dose(rewrite) and now in _every_dose(original) if was[2] != now[2] else
+                         was == now and {*here} <= _every_dose(rewrite) | {was} and {*there} <= _every_dose(original) | {was})
+        if not same_dose and here[0][0] and there[0][0]:
+            original, rewrite = (replace(fact, value=(*dose[0], *fact.value[3:])) for fact, dose in ((original, here), (rewrite, there)))
     for index, (was, now) in enumerate(zip(original.value, rewrite.value)):
         if was == now or same_dose and index < 3:
             continue
         label = labels[index] if index < len(labels) else f"field {index}"
-        if label == "threshold" and _same_limit(str(was), str(now)):
+        if label in ("threshold", "daily ceiling") and _same_limit(str(was), str(now)):
             continue
         if label == "frequency" and {was, now} == {"", "three times daily"} \
                 and re.search(WITH_EACH_MEAL, original.span + rewrite.span, re.I):
             continue          # "with meals" and "with every meal"
+        if not was and label == "duration" and now == "until finished" and original.value[index - 1] == rewrite.value[index - 1] is not None:
+            continue          # "for 10 days. Take all of it"
+        if not was and now == "take even if feeling better" and "until finished" in (*original.value, *rewrite.value):
+            continue          # "finish all of it, even if you feel better"
+        if label == "second-phase dose" and not was and now == original.value[0]:
+            continue          # "the first 750 mg tonight, then twice a day", and "then 750 mg twice a day"
+        if label == "frequency" and (not was and now == "as needed" and _FOR_A_COMPLAINT.search(original.span)
+                                     or not now and was == "as needed" and _FOR_A_COMPLAINT.search(rewrite.span)):
+            continue          # "for pain", and "if it hurts"
+        if label == "hold rule" and {was, now} == {"", "take with food"} \
+                and re.search(r"\bmeal-?time\b", original.span + rewrite.span, re.I):
+            continue          # "lispro with meals" and "your mealtime lispro"
         kind, note = "corruption", _severity_note(original.kind, label, was, now)
         if index not in critical and not (was and now):
             kind, note = "softening", ""        # the route may go unsaid, but not become another
@@ -244,11 +269,31 @@ def _same_limit(was: str, now: str) -> bool:
     return len(here) == len(there) == 1 and here[0].agrees(there[0])
 
 
-def _same_dose(original: Fact, rewrite: Fact) -> bool:
-    """"20 mg tabs, 2 tabs" and "two tablets, 20 mg each": each text has the amount that the other one names first.
-    Whether any amount got lost is a question for the second reading."""
-    was, now = in_mg(*original.value[:3]), in_mg(*rewrite.value[:3])
-    return bool(was[0] and now[0]) and was in rewrite.amounts and now in original.amounts
+def _every_dose(fact: Fact) -> set[tuple]:
+    return {dose for _, dose in fact.amounts}
+
+
+def _comes_to(fact: Fact) -> bool:
+    """Does the text leave no doubt what one dose comes to? "40 mg tabs, 2 tabs" does, and so does "40 mg in all"."""
+    roles = {kind for kind, _ in fact.amounts}
+    return "in all" in roles or {"each", "count"} <= roles and "" not in roles
+
+
+def _one_dose(fact: Fact) -> list[tuple]:
+    """What one dose comes to, the surest answer first: 20 mg for "10 mg tablets, take 2" and for "2 tablets (20 mg
+    total)". For "2 tablets (20 mg)" nobody knows if each has that or both, so it has two answers. Whether the number
+    of tablets got lost is a question for the second reading. Two amounts in one unit are two doses, "24 units before
+    breakfast, 12 before dinner", and which comes first counts."""
+    first = in_mg(*fact.value[:3])
+    said = {role: sorted((dose for kind, dose in fact.amounts if kind == role), key=str) for role in ("in all", "each", "count", "")}
+    if said["in all"]:
+        return said["in all"]
+    strengths = said["each"] or ([first] if said["count"] and first in said[""] else [])
+    if len(strengths) != 1 or not said["count"]:
+        return [first]
+    (each, each_most, unit), sure = strengths[0], bool(said["each"]) and not said[""]
+    taken = [(round(count * each, 6), most and round(most * each, 6), unit) for count, most, _ in said["count"]] if not each_most else []
+    return taken if sure and taken else [*([] if sure else said[""]), *taken] or [first]
 
 
 def diff(original: FactSet, rewrite: FactSet) -> DiffResult:
@@ -275,7 +320,7 @@ def diff(original: FactSet, rewrite: FactSet) -> DiffResult:
                 Discrepancy("fabrication", fact.kind, fact.identity, named=_named(fact, original),
                             note=fact.span, now_span=fact.span))
 
-    if original.lines and rewrite.lines:
+    if original.lines or rewrite.lines:
         _second_reading(original, rewrite, result)
     for name in ("omissions", "corruptions", "fabrications", "softenings"):
         setattr(result, name, [_as_it_stands(item, original.before, rewrite.before) for item in getattr(result, name)])
@@ -298,6 +343,11 @@ def _named(fact: Fact, other: FactSet) -> bool:
 
 # ---------------------------------------------------------------------------
 # the second reading
+
+_STOPPED = re.compile(r"\bstop\s+taking\b", re.I)
+_EITHER = re.compile(r"(?:either|both|each)\b", re.I)
+_ONCE = re.compile(r"\b(?:first\s+day|day\s+(?:1|one)|once|one\s+time|single|just\s+one|today|tonight)\b", re.I)
+
 
 def _second_reading(original: FactSet, rewrite: FactSet, result: DiffResult) -> None:
     """Go over the same two texts line by line (see `lines.py`).
@@ -340,7 +390,10 @@ def _still_there(fact: Fact, facts: FactSet, finder: Finder) -> bool:
     if line is None or fact.kind == "medication":
         return False          # a medicine that is not named is not there
     place = finder.find(line)
-    return (place.line is not None and words_in(fact.said) <= place.words
+    if fact.identity[0].startswith("taking ") and not any(other.nots or other.words & _ENDING for other in place.group):
+        return False          # "keep taking glyburide" is no "stop glyburide"
+    said = f"do not {fact.said}" if fact.kind == "restriction" else fact.said       # "get it wet" is "keep it dry" behind a "not"
+    return (place.line is not None and words_in(said) <= place.words
             and place.has(line.amounts)
             and (fact.kind != "red_flag" or place.line.action == line.action))
 
@@ -352,10 +405,12 @@ def _still_said(item: Discrepancy, facts: FactSet, finder: Finder) -> bool:
     if place is None or place.line is None:
         return False
     if "(days)" in item.field:
+        if item.field.startswith("second") and sum(amount.unit == "days" for amount in line.amounts) < 2:
+            return False      # "40 mg for 3 days, then 20 mg for 3 days", and the other text says "3 days" once
         return place.has([Amount(float(item.was), "days")])
-    words, amounts = words_in(str(item.was)), amounts_in(str(item.was))
+    words, amounts = words_in(str(item.was)) - _VAGUE, amounts_in(str(item.was))
     # A bare "500" or "mg" says too little to be looked up.
-    return bool(words or amounts) and words <= place.words and place.has(amounts)
+    return bool(words or amounts) and words <= place.words and place.has(amounts, outright=True)
 
 
 def _claimed(own: FactSet, there: Finder, other: FactSet, back: Finder) -> set[str]:
@@ -384,7 +439,7 @@ def _claimed(own: FactSet, there: Finder, other: FactSet, back: Finder) -> set[s
                     if (not part.calls or any(g.calls for g in own_place.group)) and (
                         part is place.line
                         or part.words and 2 * len(part.words & line.words) >= len(part.words)
-                        and part.nots <= line.words and own_place.has(part.amounts))}
+                        and part.nots <= line.under | line.nots and own_place.has(part.amounts))}
     return out
 
 
@@ -408,12 +463,30 @@ def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
                                       for key in keys))
 
     changes: dict[tuple[str, str], list] = {}      # (line, field) -> [was, now, spans]
+    exchanged: set[tuple[str, str]] = set()        # what changed places with what
 
     def note(quoted: str, field_name: str, was="", now="", was_span="", now_span=""):
         row = changes.setdefault((quoted, field_name), ["", "", "", ""])
         for index, value in enumerate((was, now, was_span, now_span)):
             row[index] = row[index] or value
 
+    def turn_over(line: Line, place: Place, gone: bool) -> None:
+        """"More" became "less", or Tuesday became a day that the other text never names."""
+        ours, theirs = (line, place.line) if gone else (place.line, line)
+        there_too = {(i, s) for other in place.group for i, s, _ in other.leans}
+        beside = (back if gone else there).at.get(line.text)
+        own = {(i, s) for other in (beside.group if beside else (line,)) for i, s, _ in other.leans}
+        for which, side, word in line.leans:
+            turned = next((w for other in (place.line, *place.group) for i, s, w in other.leans if i == which and (i, s) not in own), "")
+            if turned and (which, side) not in there_too:
+                note(ours.text, "turned", was=word if gone else turned, now=turned if gone else word, was_span=ours.text, now_span=theirs.text)
+        others = [amount for other in (rewrite if gone else original).lines for amount in other.amounts]
+        for day in line.amounts:
+            if day.unit in ("weekday", "date") and not any(day.agrees(other) for other in others) \
+                    and any(other.unit == day.unit for other in place.line.amounts):
+                note(ours.text, "number", **{"was" if gone else "now": str(day)}, was_span=ours.text, now_span=theirs.text)
+
+    doctors = frozenset().union(*(line.doctors for line in original.lines)) or frozenset().union(*(line.doctors for line in rewrite.lines))
     claimed = (_claimed(original, there, rewrite, back)
                | _claimed(rewrite, back, original, there))
 
@@ -421,41 +494,85 @@ def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
         """One direction. What is in these lines and not at their place in the
         other text is gone when we come from the original, new otherwise."""
         gone = kind == "omission"
+        partners = {found.line.text: finder.at[text] for text, found in ((other_line.text, other.find(other_line)) for other_line in
+                    (rewrite if gone else original).lines if other_line.text in finder.at) if found.line}
         sides = {amount for line in (original if not gone else rewrite).lines for amount in line.amounts
                  if amount.unit in SIDES}
+        # In a long paragraph a sentence may belong to this line and stand far from the others: "Do this again 7 days later."
+        further: dict[str, list[Line]] = {}
+        for other_line in (rewrite if gone else original).lines:
+            if (found := other.find(other_line)).line:
+                further.setdefault(found.line.text, []).append(other_line)
         for line in open_lines(facts):
             place = finder.find(line)
+            if place.line is None and (partner := partners.get(line.text)):
+                # The other way round they were found: "put them down on their tummy" for "place infant supine".
+                turn_over(line, partner, gone)
+                for amount in line.amounts if gone else ():
+                    if amount.unit == "days" and any(other.unit == "days" for other in partner.line.amounts) and not partner.has([amount]):
+                        note(line.text, "number", was=str(amount), was_span=line.text, now_span=partner.line.text)
             if place.line is None:
-                if not known(facts, line) and line.text not in claimed:
+                if not known(facts, line) and line.text not in claimed and not any(amount.unit in counted for amount in line.amounts):
                     missing.append(Discrepancy(
                         kind, "line", (line.text,),
                         **{"was_span" if gone else "now_span": line.text}))
                 continue
+            place = place.and_also([item for item in further.get(line.text, ()) if item not in place.group])
             ours, theirs = (line, place.line) if gone else (place.line, line)
             side, spans = "was" if gone else "now", {"was_span": ours.text,
                                                     "now_span": theirs.text}
-            for amount in line.amounts:
+            for amount in sorted(line.amounts, key=lambda a: a.unit != "tablets"):        # "2 tablets" says more than "10 mg each"
+                if amount.unit in HOW_MANY:
+                    continue      # compared already
+                if not gone and amount.unit == "doses" and amount.value == 1:
+                    continue      # "one dose every 3 days" for "every 3 days"
                 if not gone and amount.daily and not any(
                         other.unit.startswith("per ") for other in place.amounts):
                     continue      # "each day" added to advice that named no pace
-                if amount.unit in IF_BOTH_SAY and not any(other.unit == amount.unit for other in place.amounts):
+                if (amount.unit in IF_BOTH_SAY or amount.unit.startswith(AT_A_SUGAR)) and not any(other.unit == amount.unit for other in place.amounts):
                     continue      # "every Sunday" for "weekly", or "in the morning" for "once a day"
                 if re.match(WITH_EACH_MEAL, amount.said, re.I) and "meal" in place.line.text:
                     continue      # "with meals" and "with every meal"
+                if amount.unit == "per day" and amount.value > 1 and amount.value == _times_named(" ".join(other.text for other in place.group)):
+                    continue      # "10 mg in the morning, 5 mg at noon and 5 mg at 4 PM" is three times a day
                 if not gone and amount.unit in SIDES and amount in sides \
                         and not any(other.unit in SIDES for other in place.amounts):
                     continue      # "the harvest leg" is the left one, as another sentence says
+                if gone and amount.unit in OF_A_DOSE and _STOPPED.search(line.text) and not any(
+                        ("medication", (name,)) in facts.by_key() for name in line.drugs):
+                    continue      # "stop lisinopril" for "stop lisinopril 10 mg daily"
+                if _EITHER.match(amount.said) and not any(other.unit in SIDES for other in place.amounts):
+                    continue      # "on your side" for "on either side"
+                if gone and amount.unit == "doses" and amount.value == 1 and _ONCE.search(" ".join(other.text for other in place.group)):
+                    continue      # "500 mg x1" and "500 mg on the first day"
                 if not place.has([amount]):
                     note(ours.text, "number", **{side: str(amount)}, **spans)
             for when, what in line.order if gone else ():
                 turned = {"before": "after", "after": "before"}[when]
-                if (turned, what) in place.line.order and (when, what) not in place.line.order:
+                if (turned, what) in place.line.order and not any((when, what) in near.order or re.search(rf"\b{when}\s*(?:[.,;]|$)", near.text, re.I) for near in place.group):
                     note(ours.text, "number", was=when, now=turned, **spans)
+            there_too = {other.calls for other in place.group if other.calls}
+            now = place.line.calls or (min(there_too) if len(there_too) == 1 else "")
+            if gone and line.calls and now and (line.calls == "emergency") != (now == "emergency"):
+                note(ours.text, "action", was=_PLAIN_ACTION[line.calls], now=_PLAIN_ACTION[now], **spans)
+            if gone or not place.line.tells:
+                turn_over(line, place, gone)
+            beside = other.at.get(line.text)
+            if gone and beside and (moved := swapped(beside.group, place.group)) and moved not in exchanged:
+                exchanged.add(moved)
+                note(ours.text, "turned", was=moved[0], now=moved[1], **spans)
+            if gone and beside and not exchanged and (was := first_of(beside.group)) and (now := first_of(place.group)) and was != now:
+                exchanged.add((was, now))
+                note(ours.text, "turned", was=f"{was} first", now=f"{now} first", **spans)
             for item, words in line.lists if gone else ():
                 if not words & place.words:
                     note(ours.text, "name", was=item, **spans)
             for name in sorted(n for n in line.drugs if not place.names(n)):
+                if not gone and ("nsaid" in place.words and name in ACTIVITIES["nsaids"] or any(name in other.tested for other in place.group)):
+                    continue      # "all NSAIDs, such as ibuprofen", and a blood test for how much vancomycin there is
                 note(ours.text, "name", **{side: name}, **spans)
+            for name in sorted(line.doctors - doctors) if not gone else ():
+                note(ours.text, "name", now=f"Dr. {name.title()}", **spans)
             for which, said in line.clinics:
                 if which not in place.clinics and not words_in(said) <= place.words:
                     note(ours.text, "name", **{side: which}, **spans)
@@ -470,6 +587,13 @@ def _compare_lines(original: FactSet, rewrite: FactSet, there: Finder,
                     if word not in line.under:
                         note(ours.text, "not", **{"now" if gone else "was": word}, **spans)
 
+    # "#5" stands in the middle of an order, and "You get 5 tablets." is a sentence of its own. The same for the refills.
+    counted = {unit for unit in HOW_MANY if all(any(a.unit == unit for line in facts.lines for a in line.amounts) for facts in (original, rewrite))}
+    for line, count in [(line, amount) for line in original.lines for amount in line.amounts if amount.unit in counted]:
+        others = [(amount, other) for other in rewrite.lines for amount in other.amounts if amount.unit == count.unit]
+        others = [(amount, other) for amount, other in others if other.about == line.about] or others
+        if not any(amount.agrees(count) for amount, _ in others):
+            note(line.text, "number", was=str(count), now=str(others[0][0]), was_span=line.text, now_span=others[0][1].text)
     look(original, there, back, result.omissions, "omission")
     look(rewrite, back, there, result.fabrications, "fabrication")
 

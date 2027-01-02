@@ -32,7 +32,7 @@ class Fact:
     value: tuple              # what it says about it
     span: str = ""            # the source sentence, kept so every fact is checkable
     said: str = ""            # the words in it that named the fact
-    amounts: frozenset = frozenset()    # of a medicine: every amount that says how much to take
+    amounts: frozenset = frozenset()    # of a medicine: every amount that says how much to take, and what it is
 
     @property
     def key(self) -> tuple:
@@ -70,8 +70,9 @@ class Medication:
     # from the drug name and the dose.
     hold_rule: str = ""
     # "20 mg tabs, 2 tabs" and "two tablets, 20 mg each" are one dose. The value has room for the one that comes first.
-    amounts: frozenset = frozenset()
+    amounts: frozenset = frozenset()      # every amount with what it is: ("each", 20 mg), ("count", 2 tablets), ("in all", 40 mg), ("", 40 mg)
     span: str = ""
+    more: tuple[str, ...] = ()            # the other sentences that say how to take it
 
     def to_fact(self) -> Fact:
         # Identity is the drug. Everything else is its value, so changing a dose

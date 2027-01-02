@@ -90,7 +90,20 @@ DISCHARGE_DRUGS = frozenset({
     "sertraline", "escitalopram", "trazodone", "melatonin",
 })
 
-DRUGS = FDA_DRUGS | DISCHARGE_DRUGS
+# What else people go home with. `names.py` finds a name that no list has by its dose, but "stop methotrexate" has none.
+_COMMON = """
+acarbose adapalene albendazole alfuzosin alirocumab ampicillin anastrozole azathioprine bacitracin baclofen beclomethasone bethanechol
+bromocriptine butalbital cabergoline calcitriol capecitabine captopril cefixime cefpodoxime chlorhexidine chlorpromazine chlorthalidone cholecalciferol
+cholestyramine clobetasol cyanocobalamin dalfampridine denosumab desmopressin dextroamphetamine dicloxacillin dofetilide dolutegravir
+dorzolamide doxazosin emtricitabine entecavir epoetin ergocalciferol ertapenem ethambutol evolocumab exenatide famciclovir fentanyl fidaxomicin
+filgrastim finerenone fingolimod flecainide fludrocortisone formoterol fosfomycin gentamicin glyburide guanfacine heparin hydrocortisone hydroxyurea
+infliximab isoniazid isotretinoin ivermectin lactulose latanoprost letrozole levonorgestrel liothyronine lisdexamfetamine mebendazole
+mesalamine methadone methotrexate methylphenidate midodrine minocycline misoprostol mupirocin naltrexone nateglinide norethindrone ofloxacin
+pancrelipase permethrin pramipexole prednisolone primidone progesterone propylthiouracil pyrazinamide pyridostigmine raloxifene riluzole rivastigmine
+roflumilast ropinirole salmeterol saxagliptin sevelamer simethicone sotalol sulfamethoxazole sulfasalazine suvorexant tamoxifen terazosin
+testosterone timolol tinidazole tobramycin tretinoin ursodiol ustekinumab valproate vancomycin varenicline ziprasidone
+"""
+DRUGS = FDA_DRUGS | DISCHARGE_DRUGS | frozenset(_COMMON.split()) | {"ipratropium-albuterol", "buprenorphine-naloxone", "acetaminophen-codeine"}
 
 BRAND_TO_GENERIC = {
     "tylenol": "acetaminophen",
@@ -144,7 +157,67 @@ BRAND_TO_GENERIC = {
     "lexapro": "escitalopram",
     "desyrel": "trazodone",
     "motrin ib": "ibuprofen",
+    "lispro": "insulin lispro", "glargine": "insulin glargine", "aspart": "insulin aspart", "detemir": "insulin detemir",
+    "degludec": "insulin degludec", "glulisine": "insulin glulisine", "nitro": "nitroglycerin", "epi-pen": "epinephrine",
+    "hydrocodone-acetaminophen": "hydrocodone", "oxycodone-acetaminophen": "oxycodone", "hydrocodone-apap": "hydrocodone",
+    "oxycodone-apap": "oxycodone", "fluclox": "flucloxacillin", "lithium carbonate": "lithium",
 }
+
+# More brands by what is in them, and a few names from other countries. Left out is every brand that comes in another form
+# or strength than its namesakes: Flonase goes into the nose and Flovent into the lungs, and both are fluticasone.
+_MORE = """
+acetaminophen: panadol, ofirmev, paracetamol; acyclovir: zovirax; adalimumab: humira; albuterol: salbutamol;
+alendronate: fosamax; allopurinol: zyloprim; alprazolam: xanax; amiodarone: pacerone; amoxicillin: amoxil;
+amoxicillin-clavulanate: co-amoxiclav; aripiprazole: abilify; aspirin: ecotrin; atenolol: tenormin;
+benazepril: lotensin; benzonatate: tessalon; bisoprolol: zebeta; budesonide: pulmicort;
+budesonide-formoterol: symbicort; bumetanide: bumex; buprenorphine-naloxone: suboxone; bupropion: wellbutrin;
+buspirone: buspar; canagliflozin: invokana; candesartan: atacand; carbamazepine: tegretol;
+carbidopa-levodopa: sinemet; carisoprodol: soma; cefadroxil: duricef; cefdinir: omnicef; cefuroxime: ceftin;
+celecoxib: celebrex; cetirizine: zyrtec; ciprofloxacin: cipro; citalopram: celexa; clarithromycin: biaxin;
+clindamycin: cleocin; clonazepam: klonopin; clonidine: catapres; colchicine: colcrys, mitigare;
+cyclobenzaprine: flexeril; dabigatran: pradaxa; dapagliflozin: farxiga; desvenlafaxine: pristiq;
+dexamethasone: decadron; dexlansoprazole: dexilant; diazepam: valium; diclofenac: voltaren; dicyclomine: bentyl;
+digoxin: lanoxin; diltiazem: cardizem; diphenhydramine: benadryl; divalproex: depakote; donepezil: aricept;
+doxycycline: vibramycin; dulaglutide: trulicity; duloxetine: cymbalta; dutasteride: avodart; edoxaban: savaysa;
+empagliflozin: jardiance; enalapril: vasotec; enoxaparin: clexane; epinephrine: epipen, epi-pen; esomeprazole: nexium;
+estradiol: estrace; eszopiclone: lunesta; etanercept: enbrel; etodolac: lodine; ezetimibe: zetia; febuxostat: uloric;
+fenofibrate: tricor; fexofenadine: allegra; finasteride: proscar; fluconazole: diflucan; fluoxetine: prozac;
+fluticasone-salmeterol: advair; furosemide: frusemide; gemfibrozil: lopid; glimepiride: amaryl; glipizide: glucotrol;
+guaifenesin: mucinex; haloperidol: haldol; hydralazine: apresoline; hydromorphone: dilaudid;
+hydroxychloroquine: plaquenil; hydroxyzine: vistaril; hyoscyamine: levsin; ibandronate: boniva;
+insulin aspart: novolog; insulin degludec: tresiba; insulin detemir: levemir; insulin glargine: lantus, basaglar;
+insulin glulisine: apidra; insulin lispro: humalog; ipratropium: atrovent; ipratropium-albuterol: combivent;
+irbesartan: avapro; isosorbide mononitrate: imdur; ketorolac: toradol; labetalol: trandate; lamotrigine: lamictal;
+lansoprazole: prevacid; levalbuterol: xopenex; levetiracetam: keppra; levocetirizine: xyzal; levofloxacin: levaquin;
+linagliptin: tradjenta; linezolid: zyvox; liraglutide: victoza; loperamide: imodium; loratadine: claritin;
+lorazepam: ativan; lurasidone: latuda; meclizine: antivert; medroxyprogesterone: provera; meloxicam: mobic;
+memantine: namenda; methimazole: tapazole; methocarbamol: robaxin; methylprednisolone: medrol;
+metoclopramide: reglan; metolazone: zaroxolyn; mirabegron: myrbetriq; mirtazapine: remeron; mometasone: nasonex;
+moxifloxacin: avelox; mycophenolate: cellcept; naloxone: narcan; naproxen: naprosyn; nebivolol: bystolic;
+nifedipine: procardia; nitroglycerin: nitrostat; nystatin: mycostatin; olanzapine: zyprexa; olmesartan: benicar;
+oseltamivir: tamiflu; oxcarbazepine: trileptal; oxybutynin: ditropan; oxycodone: roxicodone; paroxetine: paxil;
+phenazopyridine: pyridium; phenytoin: dilantin; pioglitazone: actos; potassium chloride: klor-con;
+prasugrel: effient; pravastatin: pravachol; pregabalin: lyrica; prochlorperazine: compazine; propranolol: inderal;
+pseudoephedrine: sudafed; quetiapine: seroquel; quinapril: accupril; rabeprazole: aciphex; ramipril: altace;
+ranolazine: ranexa; rifaximin: xifaxan; risedronate: actonel; risperidone: risperdal; rizatriptan: maxalt;
+rosuvastatin: crestor; sacubitril-valsartan: entresto; semaglutide: ozempic; sildenafil: viagra;
+sitagliptin: januvia; solifenacin: vesicare; sucralfate: carafate; sumatriptan: imitrex; tacrolimus: prograf;
+tadalafil: cialis; tamsulosin: flomax; telmisartan: micardis; temazepam: restoril; ticagrelor: brilinta;
+tiotropium: spiriva; tirzepatide: mounjaro; tizanidine: zanaflex; tolterodine: detrol; topiramate: topamax;
+torsemide: demadex; triamcinolone: nasacort; trimethoprim-sulfamethoxazole: septra, co-trimoxazole;
+umeclidinium: incruse; valacyclovir: valtrex; valsartan: diovan; venlafaxine: effexor; verapamil: calan;
+zolpidem: ambien;
+alfuzosin: uroxatral; anastrozole: arimidex; azathioprine: imuran; baclofen: lioresal; denosumab: prolia; dextroamphetamine-amphetamine: adderall;
+fentanyl: duragesic; glyburide: diabeta; hydrocortisone: cortef; infliximab: remicade; ipratropium-albuterol: duoneb;
+lactulose: enulose, kristalose; letrozole: femara; lisdexamfetamine: vyvanse; lithium: lithobid; mesalamine: asacol, lialda, pentasa;
+methotrexate: rheumatrex, trexall; methylphenidate: ritalin, concerta; misoprostol: cytotec; pancrelipase: creon, pancreaze;
+pramipexole: mirapex; raloxifene: evista; ropinirole: requip; sotalol: betapace; sulfasalazine: azulfidine;
+tamoxifen: nolvadex; ustekinumab: stelara; ziprasidone: geodon; amiodarone: cordarone; levothyroxine: euthyrox, levoxyl;
+oxycodone: oxycontin; semaglutide: wegovy; warfarin: jantoven; albuterol: proventil; fluticasone: flonase; budesonide: rhinocort
+"""
+for _row in _MORE.replace("\n", " ").split(";"):
+    _generic, _brands = _row.split(":")
+    BRAND_TO_GENERIC.update((_brand.strip(), _generic.strip()) for _brand in _brands.split(","))
 
 # Alias convention, used by every table below.
 #
@@ -168,23 +241,24 @@ FOLLOWUP_ROLES = {
     "primary care": ("primary care", "pcp", "family doctor", "family physician",
                      "regular doctor", "gp", "general practitioner",
                      "own doctor", "usual doctor"),
-    "cardiology": ("cardiolog*", "heart doctor", "heart specialist", "heart clinic",
+    "allergy": ("allergist", "allergy clinic", "allergy doctor", "allergy specialist", "allergy referral", "allergy appointment", "allergy visit"),
+    "cardiology": ("cardiolog*", "heart doctor*", "heart specialist", "heart clinic", "heart ward",
                    "heart failure clinic"),
-    "orthopedics": ("orthoped*", "bone doctor", "bone specialist"),
+    "orthopedics": ("orthoped*", "bone doctor*", "bone specialist"),
     "wound care": ("wound care", "wound clinic", "wound nurse", "dressing clinic"),
     "physical therapy": ("physical therap*", "pt", "physiotherap*", "rehab*"),
     # The two below take "rehab" away from it: see ROLE_SUBSUMES.
     "obstetrics": ("obstetric*", "ob/gyn", "obgyn", "midwife", "prenatal"),
-    "oncology": ("oncolog*", "cancer doctor", "cancer specialist", "infusion"),
-    "nephrology": ("nephrolog*", "kidney doctor", "kidney specialist", "dialysis"),
+    "oncology": ("oncolog*", "cancer doctor", "cancer specialist", "cancer clinic", "cancer center", "cancer nurse", "cancer team", "infusion"),
+    "nephrology": ("nephrolog*", "kidney doctor*", "kidney specialist", "dialysis", "renal clinic", "renal team", "renal on call"),
     "pulmonology": ("pulmonolog*", "lung doctor", "lung specialist",
                     "pulmonary service", "pulmonary clinic", "lung clinic"),
     "neurology": ("neurolog*", "nerve doctor", "brain doctor"),
-    "gastroenterology": ("gastroenterolog*", "gi doctor", "gi clinic", "stomach doctor"),
+    "gastroenterology": ("gastroenterolog*", "gi doctor", "gi clinic", "stomach doctor", "stomach clinic"),
     "anticoagulation clinic": ("anticoagulation", "coumadin clinic",
                                "blood thinner clinic", "inr clinic", "inr check"),
     "lab": ("lab", "labs", "laboratory", "blood draw", "blood test", "blood work",
-            "blood tested", "complete blood count", "blood count", "basic metabolic panel", "hba1c",
+            "blood tested", "blood drawn", "blood taken", "complete blood count", "blood count", "basic metabolic panel", "hba1c",
             "urine culture"),
     "cardiac surgery": ("cardiac surgery", "cardiothoracic", "heart surgeon",
                         "heart surgery team", "heart surgery office"),
@@ -195,16 +269,16 @@ FOLLOWUP_ROLES = {
                       "diabetes doctor"),
     "diabetes education": ("diabetes education", "diabetes educator",
                            "diabetes nurse", "diabetes class"),
-    "lactation": ("lactation", "breastfeeding support", "breastfeeding specialist",
+    "lactation": ("lactation", "breastfeeding support", "breastfeeding specialist", "breastfeeding expert",
                   "feeding support"),
     "hematology": ("haematolog*", "hematolog*", "blood doctor"),
     "imaging": ("imaging", "radiolog*", "ultrasound", "chest radiograph",
-                "x-ray", "ct scan", "ct", "mri", "endoscopy", "echo", "echocardiogram*"),
+                "x-ray", "ct scan", "ct", "scan", "scans", "mri", "endoscopy", "echo", "echocardiogram*"),
     "dental": ("dentist", "dental"),
     "urology": ("urolog*", "bladder doctor"),
     "rheumatology": ("rheumatolog*", "joint doctor", "arthritis doctor"),
     "dermatology": ("dermatolog*", "skin doctor"),
-    "pediatrics": ("pediatric*", "paediatric*", "children's doctor", "child's doctor", "baby's doctor"),
+    "pediatrics": ("pediatric*", "paediatric*", "children's doctor", "children's clinic", "child's doctor", "baby's doctor"),
 }
 # The "clinic" value is a deliberate catch-all for an appointment whose
 # specialty the note never names. It is the one role identity that can hold
@@ -227,10 +301,10 @@ SYMPTOMS = {
     "fever": ("fever", "fevers", "feverish", "temperature over", "temperature above",
               "temperature higher", "temp over", "temp above", "febrile",
               "pyrexia", "running a temperature"),
-    "chest pain": ("chest pain", "chest hurts", "pain in your chest", "chest pressure",
+    "chest pain": ("chest pain", "chest discomfort", "chest hurts", "pain in your chest", "chest pressure",
                    "chest tightness", "tightness in your chest",
                    "squeezing in your chest"),
-    "dyspnea": ("dyspnea", "shortness of breath", "short of breath",
+    "dyspnea": ("dyspnea", "respiratory distress", "shortness of breath", "short of breath",
                 "trouble breathing", "difficulty breathing", "breathless*",
                 "hard to breathe", "can't breathe", "cannot breathe",
                 "out of breath"),
@@ -238,11 +312,11 @@ SYMPTOMS = {
                  "soaking more than", "soaks more than",
                  "hemorrhage", "blood that will not stop", "blood that won't stop",
                  "will not stop bleeding", "won't stop bleeding"),
-    "wound drainage": ("drainage", "draining", "pus", "oozing", "fluid coming from", "fluid comes out", "fluid coming out", "leaks fluid", "leaking fluid", "fluid leaking",
+    "wound drainage": ("drainage", "draining", "purulent", "pus", "oozing", "fluid coming from", "fluid comes out", "fluid coming out", "leaks fluid", "leaking fluid", "fluid leaking",
                        "discharge from the", "bad smell", "foul smell", "smells bad"),
     "wound redness": ("redness", "red streaks", "erythema", "spreading red",
                       "getting redder", "red and warm", "gets red", "turns red", "getting red"),
-    "swelling": ("swelling", "edema", "swollen", "puffiness"),
+    "swelling": ("swelling", "edema", "oedema", "swollen", "puffiness"),
     "calf pain": ("calf pain", "pain in your calf", "pain in one calf",
                   "pain in one leg", "leg pain and swelling", "one leg is swollen"),
     "vomiting": ("vomit*", "emesis", "retching", "throwing up", "cannot keep",
@@ -256,7 +330,7 @@ SYMPTOMS = {
                     "pain gets worse", "pain is getting worse"),
     "no urine": ("not urinating", "unable to urinate", "cannot urinate",
                  "can't pee", "cannot pee", "no urine", "not passing urine",
-                 "have not urinated", "haven't urinated"),
+                 "have not urinated", "haven't urinated", "not peed", "haven't peed", "hasn't peed", "no pee", "anuria"),
     "rash": ("rash", "hives", "itchy bumps"),
     "fainting": ("fainting", "faint", "passed out", "pass out", "passing out",
                  "syncope", "blacked out"),
@@ -265,7 +339,7 @@ SYMPTOMS = {
                      "uneven heartbeat", "irregular heart beat",
                      "fluttering in your chest", "irregular heartbeat",
                      "heart is pounding", "skipping beats"),
-    "weight gain": ("weight gain", "gained weight", "gaining weight", "you gain", "gain over", "gain more than",
+    "weight gain": ("weight gain", "gained weight", "gaining weight", "weight goes up", "weight up", "weight is up", "up over", "you gain", "gain over", "gain more than",
                     "pounds in a day", "pounds overnight", "pounds in one day"),
     "incision opening": ("incision opens", "wound opens", "stitches come apart",
                          "dehiscence", "edges separate", "incision separates",
@@ -275,11 +349,12 @@ SYMPTOMS = {
                          "blood glucose above", "blood glucose exceeds",
                          "blood sugar above", "blood sugar over",
                          "blood sugar higher than", "sugar goes above",
-                         "glucose above", "sugar is high"),
+                         "glucose above", "sugar is high", "sugar is above", "sugar is over", "sugar is higher than"),
     "low blood sugar": ("hypoglycemia", "hypoglycaemia", "low blood sugar",
                         "blood glucose below", "blood sugar below",
                         "glucose below", "sugar is low", "blood sugar under",
-                        "blood sugar less than", "sugar drops below"),
+                        "blood sugar less than", "sugar drops below", "sugar is below", "sugar is under",
+                        "sugar is less than", "blood sugar lower than"),
     "ketones": ("ketone*", "ketoacidosis"),
     "black stool": ("melaena", "melena", "black tarry", "black stool",
                     "tarry stool", "black poop", "tarry poop", "black, sticky",
@@ -305,7 +380,7 @@ SYMPTOMS = {
                        "dysarthria"),
     "vision change": ("diplopia", "double vision", "visual change",
                       "blurred vision", "vision change*", "unequal pupil*",
-                      "changes in your vision", "change in your vision",
+                      "changes in your vision", "change in your vision", "eyesight change*", "change in your eyesight",
                       "see spots"),
     # Two values, not one. The concussion note says "new weakness or numbness"
     # with no laterality, so a canonical value that adds it asserts something
@@ -327,7 +402,7 @@ SYMPTOMS = {
                       "colour of your phlegm", "color of your phlegm"),
     "low urine output": ("decreased urine output", "urinating less",
                          "passing less urine", "urine output", "less pee",
-                         "less urine", "peeing less"),
+                         "less urine", "peeing less", "pee only half", "pee half as much"),
     "sternal instability": ("sternal instability", "clicking", "shifting sensation",
                             "breastbone mov*", "breastbone click*"),
     "fluid from ears or nose": ("fluid from the nose", "fluid from your nose",
@@ -340,7 +415,7 @@ SYMPTOMS = {
     # mood symptom was the single worst loss the schema produced.
     "thoughts of harm": ("thoughts of harming", "harming yourself",
                          "thoughts of hurting", "hurting yourself",
-                         "harm yourself", "harming the baby",
+                         "harm yourself", "hurt yourself", "self-harm", "harming the baby",
                          "hurting the baby", "thoughts of suicide"),
     "flank pain": ("flank pain", "side pain", "pain in your side",
                    "pain in your back and side", "loin pain"),
@@ -362,7 +437,7 @@ SYMPTOMS = {
     "orthopnea": ("orthopnea", "orthopnoea", "breathless when lying",
                   "breathlessness when lying", "need more pillows",
                   "cannot lie flat", "when you lie flat", "when lying flat"),
-    "bruising": ("unexplained bruising", "bruising", "bruise easily", "bruises"),
+    "bruising": ("unexplained bruising", "bruising", "bruise", "bruises", "contusion*"),
     "bleeding gums": ("bleeding gums", "gums bleed"),
     "somnolence": ("somnolence", "lethargy", "sleepiness", "very sleepy", "hard to rouse",
                    "very tired", "too sleepy",
@@ -412,7 +487,7 @@ ACTIONS = {
                   # read as an escalation in severity on every warning sign in
                   # the sentence.
                   "seek immediate", "seek medical attention", "seek care now",
-                  "seek urgent"),
+                  "seek urgent", "labor and delivery", "labour ward"),
     "call urgently": ("call right away", "call immediately", "call us at once",
                       "call straight away", "call without delay",
                       "call us right away", "call the office right away",
@@ -432,12 +507,12 @@ ACTION_SEVERITY = {"emergency": 3, "call urgently": 2, "call": 1, "": 0}
 ACTIVITIES = {
     "driving": ("driv*", "behind the wheel", "operate a car", "operating a car",
                 "get behind the wheel"),
-    "lifting": ("lift*", "carry anything heavy", "heavy object*",
+    "lifting": ("lift*", "raising the", "raise your arm*", "carry anything heavy", "heavy object*",
                 "pick up anything heavy", "carrying anything heavy"),
-    "bathing": ("bath*", "soak*", "tub", "tubs", "swim*", "hot tub", "submerge*",
+    "bathing": ("bath", "baths", "bathe", "bathes", "bathing", "bathtub*", "submersion", "soak", "soaks", "soaking", "tub", "tubs", "swim*", "hot tub", "submerge*",
                 "pool", "under water", "underwater"),
     "alcohol": ("alcohol*", "beer", "wine", "liquor", "alcoholic drink*"),
-    "smoking": ("smok*", "cigarette*", "nicotine", "vap*", "tobacco"),
+    "smoking": ("smok*", "cigarette*", "vap*", "tobacco"),
     "exercise": ("exercis*", "strenuous activity", "strenuous exercise", "sports",
                  "working out", "work out", "run*", "jog*", "gym", "weights"),
     "work": ("work", "your job", "return to your job", "back to your job"),
@@ -445,9 +520,9 @@ ACTIVITIES = {
     "stairs": ("stair*",),
     "nsaids": ("ibuprofen", "advil", "motrin", "naproxen", "aleve", "aspirin",
                "anti-inflammator*", "nsaid*"),
-    "screens": ("screen*", "phone", "tablet screen", "television", "computer"),
+    "screens": ("screen*", "phone", "phones", "tablet screen", "television", "computer*"),
     "air travel": ("air travel", "fly*", "flight*", "aeroplane", "airplane", "plane"),
-    "sun exposure": ("sun exposure", "sunlight", "prolonged sun", "sunbathing",
+    "sun exposure": ("sun exposure", "the sun", "sunlight", "prolonged sun", "sunbathing",
                      "tanning", "in the sun", "direct sun"),
     "reaching or pushing": ("reach behind", "reach above", "reaching behind",
                             "reaching above", "push up from", "pushing",

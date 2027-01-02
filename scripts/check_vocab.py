@@ -22,6 +22,9 @@ phrase resolves to a canonical value in one of the extractor's tables, the
 replacement must resolve to the same value. Not to no value, and not to a
 different one.
 
+It also holds the other way round: where the source means nothing to the tables
+and the replacement does, the rewrite seems to add something.
+
 The same goes for how, how often and how long a medicine is taken. That part
 found that "p.r.n.", as needed, was read as rectal, because "p.r." is in it.
 
@@ -39,6 +42,7 @@ from core.extract import (_CONDITIONAL, _FOLLOWUP_CUE, _MED_CUE,  # noqa: E402
 from core.glossary import (ABBREVIATIONS, ABBREVIATIONS_UPPER, GLOSSES,  # noqa: E402
                            PHRASES, WORDS)
 from core.extract import _drop_subsumed, extract  # noqa: E402
+from core.shorthand import written_out  # noqa: E402
 from core.vocab import (ACTIONS, ACTIVITIES, FOLLOWUP_ROLES, SYMPTOMS,  # noqa: E402
                         matching_keys)
 
@@ -73,6 +77,17 @@ ALLOWED = {
 }
 
 
+# These name a symptom that is not there, and the plain words name it too. Where the "not" stands is for the second reading.
+ALLOWED_TO_ADD = {
+    "afebrile": "free of fever, so there is none",
+    "antipyretic": "a medicine against fever",
+    "hemostasis": "the end of a bleeding",
+    "haemostasis": "the same in British spelling",
+    "ED": "read where somebody goes there, as in \"to ED\", and ED is also an illness",
+    "ER": "the same, and metformin ER is a tablet that works all day",
+}
+
+
 # These say nothing about how to take a medicine, and only look like it on the
 # line of one. No note has them there.
 ALLOWED_ON_A_MEDICINE = {
@@ -94,7 +109,7 @@ def _resolve(phrase: str) -> dict[str, tuple[str, ...]]:
     Symptoms go through the same subsumption the extractor applies, so this
     checks what is actually read rather than what the raw table would match.
     """
-    probe = f"please {phrase} now."
+    probe = written_out(f"please {phrase} now.")
     out = {}
     for name, table in TABLES.items():
         keys = matching_keys(table, probe)
@@ -120,7 +135,7 @@ def main() -> int:
         before, after = _resolve(source), _resolve(replacement)
         for family in TABLES:
             was, now = before[family], after[family]
-            if not was:
+            if not was and (not now or source in ALLOWED_TO_ADD):
                 continue                 # the source means nothing to the extractor
             checked += 1
             if set(was) == set(now):

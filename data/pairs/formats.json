@@ -1,0 +1,733 @@
+[
+ {
+  "what": "with food",
+  "notes": [
+   "ibuprofen 400 mg BID with food",
+   "ibuprofen 400 mg PO BID w/ meals",
+   "Take ibuprofen 400 mg twice daily with food",
+   "ibuprofen 400 mg BID. Take with food"
+  ],
+  "plain": [
+   "Take 400 mg of ibuprofen twice a day with food.",
+   "Take ibuprofen 400 mg two times a day, with a meal.",
+   "Take 400 mg of ibuprofen by mouth twice a day. Take it with food.",
+   "Twice a day, take 400 mg of ibuprofen with food."
+  ],
+  "wrong": [
+   "Take 400 mg of ibuprofen twice a day on an empty stomach.",
+   "Take 400 mg of ibuprofen twice a day without food.",
+   "Take 400 mg of ibuprofen twice a day."
+  ]
+ },
+ {
+  "what": "with food",
+  "notes": [
+   "metformin 500 mg BID with food",
+   "metformin 500 mg PO BID w/ meals",
+   "Take metformin 500 mg twice daily with food",
+   "metformin 500 mg BID. Take with food"
+  ],
+  "plain": [
+   "Take 500 mg of metformin twice a day with food.",
+   "Take metformin 500 mg two times a day, with a meal.",
+   "Take 500 mg of metformin by mouth twice a day. Take it with food.",
+   "Twice a day, take 500 mg of metformin with food."
+  ],
+  "wrong": [
+   "Take 500 mg of metformin twice a day on an empty stomach.",
+   "Take 500 mg of metformin twice a day without food.",
+   "Take 500 mg of metformin twice a day."
+  ]
+ },
+ {
+  "what": "empty stomach",
+  "notes": [
+   "levothyroxine 50 mcg daily on an empty stomach"
+  ],
+  "plain": [
+   "Take 50 mcg of levothyroxine once a day on an empty stomach.",
+   "Once a day, take levothyroxine 50 mcg when your stomach is empty."
+  ],
+  "wrong": [
+   "Take 50 mcg of levothyroxine once a day with food.",
+   "Take 50 mcg of levothyroxine once a day.",
+   "Take 50 mcg of levothyroxine once a day after you eat."
+  ]
+ },
+ {
+  "what": "before breakfast",
+  "notes": [
+   "levothyroxine 50 mcg PO qAM 30 min before breakfast",
+   "levothyroxine 50 mcg daily, 30 minutes before breakfast"
+  ],
+  "plain": [
+   "Take 50 mcg of levothyroxine every morning, 30 minutes before breakfast.",
+   "Take levothyroxine 50 mcg once a day, half an hour before breakfast.",
+   "Every morning, take 50 mcg of levothyroxine 30 minutes before you eat breakfast."
+  ],
+  "wrong": [
+   "Take 50 mcg of levothyroxine every morning, 30 minutes after breakfast.",
+   "Take 50 mcg of levothyroxine every morning with breakfast.",
+   "Take 50 mcg of levothyroxine every morning, 3 hours before breakfast.",
+   "Take 50 mcg of levothyroxine every night, 30 minutes before dinner."
+  ]
+ },
+ {
+  "what": "empty stomach",
+  "notes": [
+   "omeprazole 20 mg daily on an empty stomach"
+  ],
+  "plain": [
+   "Take 20 mg of omeprazole once a day on an empty stomach.",
+   "Once a day, take omeprazole 20 mg when your stomach is empty."
+  ],
+  "wrong": [
+   "Take 20 mg of omeprazole once a day with food.",
+   "Take 20 mg of omeprazole once a day.",
+   "Take 20 mg of omeprazole once a day after you eat."
+  ]
+ },
+ {
+  "what": "before breakfast",
+  "notes": [
+   "omeprazole 20 mg PO qAM 30 min before breakfast",
+   "omeprazole 20 mg daily, 30 minutes before breakfast"
+  ],
+  "plain": [
+   "Take 20 mg of omeprazole every morning, 30 minutes before breakfast.",
+   "Take omeprazole 20 mg once a day, half an hour before breakfast.",
+   "Every morning, take 20 mg of omeprazole 30 minutes before you eat breakfast."
+  ],
+  "wrong": [
+   "Take 20 mg of omeprazole every morning, 30 minutes after breakfast.",
+   "Take 20 mg of omeprazole every morning with breakfast.",
+   "Take 20 mg of omeprazole every morning, 3 hours before breakfast.",
+   "Take 20 mg of omeprazole every night, 30 minutes before dinner."
+  ]
+ },
+ {
+  "what": "taper",
+  "notes": [
+   "Prednisone 40 mg daily x 3 days, then 20 mg daily x 3 days, then stop",
+   "Prednisone 40 mg PO daily for 3 days, then 20 mg daily for 3 days, then discontinue",
+   "Prednisone taper: 40 mg daily x3d, 20 mg daily x3d, then stop",
+   "Prednisone 40 mg daily x 3 days -> 20 mg daily x 3 days -> off"
+  ],
+  "plain": [
+   "Take 40 mg of prednisone once a day for 3 days. Then take 20 mg once a day for 3 days. Then stop.",
+   "Take prednisone 40 mg once a day for 3 days, then 20 mg once a day for 3 days, then stop.",
+   "For 3 days, take 40 mg of prednisone once a day. For the next 3 days, take 20 mg once a day. Then stop taking it.",
+   "Take 40 mg of prednisone each day for 3 days, then 20 mg each day for 3 days. After that, stop."
+  ],
+  "wrong": [
+   "Take 20 mg of prednisone once a day for 3 days. Then take 40 mg once a day for 3 days. Then stop.",
+   "Take 40 mg of prednisone once a day for 3 days. Then take 20 mg once a day for 6 days. Then stop.",
+   "Take 40 mg of prednisone once a day for 3 days. Then stop.",
+   "Take 40 mg of prednisone once a day for 3 days. Then take 20 mg once a day.",
+   "Take 40 mg of prednisone once a day for 3 days. Then take 10 mg once a day for 3 days. Then stop."
+  ]
+ },
+ {
+  "what": "load",
+  "notes": [
+   "Azithromycin 500 mg on day 1, then 250 mg daily on days 2-5",
+   "Azithromycin 500 mg PO x1, then 250 mg PO daily x 4 days"
+  ],
+  "plain": [
+   "Take 500 mg of azithromycin on the first day. Then take 250 mg once a day for 4 days.",
+   "Take azithromycin 500 mg on day 1, then 250 mg once a day on days 2 to 5."
+  ],
+  "wrong": [
+   "Take 250 mg of azithromycin on the first day. Then take 500 mg once a day for 4 days.",
+   "Take 500 mg of azithromycin once a day for 4 days.",
+   "Take 500 mg of azithromycin on the first day. Then take 250 mg once a day for 10 days."
+  ]
+ },
+ {
+  "what": "range",
+  "notes": [
+   "Oxycodone 5 mg 1-2 tabs PO q4-6h PRN pain",
+   "Oxycodone 5 mg: 1 to 2 tablets every 4 to 6 hours as needed for pain",
+   "Oxycodone 5 mg tablet, take 1-2 tablets by mouth every 4-6 hours as needed for pain"
+  ],
+  "plain": [
+   "Take 1 or 2 tablets of oxycodone 5 mg every 4 to 6 hours if you need it for pain.",
+   "If you have pain, take one or two 5 mg oxycodone tablets every 4 to 6 hours.",
+   "Take 1 to 2 oxycodone 5 mg tablets by mouth every 4 to 6 hours as needed for pain."
+  ],
+  "wrong": [
+   "Take 2 to 3 tablets of oxycodone 5 mg every 4 to 6 hours if you need it for pain.",
+   "Take 1 or 2 tablets of oxycodone 5 mg every 2 to 4 hours if you need it for pain.",
+   "Take 1 or 2 tablets of oxycodone 5 mg every 4 to 6 hours.",
+   "Take 1 or 2 tablets of oxycodone 10 mg every 4 to 6 hours if you need it for pain."
+  ]
+ },
+ {
+  "what": "ceiling",
+  "notes": [
+   "Acetaminophen 650 mg q6h PRN pain, max 3 g/day",
+   "Acetaminophen 650 mg every 6 hours as needed for pain. Do not exceed 3000 mg in 24 hours",
+   "Acetaminophen 650 mg q6h PRN pain. Max 3,000 mg/day"
+  ],
+  "plain": [
+   "Take 650 mg of acetaminophen every 6 hours if you need it for pain. Do not take more than 3,000 mg in one day.",
+   "If you have pain, take 650 mg of acetaminophen every 6 hours. Never take more than 3,000 mg in 24 hours.",
+   "Take acetaminophen 650 mg every 6 hours as needed for pain, but no more than 3,000 mg a day.",
+   "Take 650 mg of acetaminophen every 6 hours as needed for pain. The most you can take in a day is 3,000 mg."
+  ],
+  "wrong": [
+   "Take 650 mg of acetaminophen every 6 hours if you need it for pain. Do not take more than 4,000 mg in one day.",
+   "Take 650 mg of acetaminophen every 6 hours if you need it for pain.",
+   "Take 650 mg of acetaminophen every 6 hours if you need it for pain. Take at least 3,000 mg in one day.",
+   "Take 650 mg of acetaminophen every 6 hours if you need it for pain. Do not take more than 3,000 mg in one week."
+  ]
+ },
+ {
+  "what": "keep dry",
+  "notes": [
+   "Keep incision clean and dry x 48 hours",
+   "Keep wound dry for 48 hours"
+  ],
+  "plain": [
+   "Keep your cut clean and dry for 2 days.",
+   "For 2 days, keep your cut clean and dry.",
+   "Do not get your cut wet for 2 days. Keep it clean and dry."
+  ],
+  "wrong": [
+   "Keep your cut clean and dry for 2 weeks.",
+   "Keep your cut clean and wet for 2 days.",
+   "You can get your cut wet right away.",
+   "Keep your cut clean and dry."
+  ]
+ },
+ {
+  "what": "dressing",
+  "notes": [
+   "Change dressing daily",
+   "Change dressing once a day",
+   "Dressing change daily"
+  ],
+  "plain": [
+   "Change your bandage once a day.",
+   "Change the bandage every day.",
+   "Every day, put on a new bandage."
+  ],
+  "wrong": [
+   "Change your bandage once a week.",
+   "Do not change your bandage.",
+   "Change your bandage twice a day.",
+   "Leave your bandage on."
+  ]
+ },
+ {
+  "what": "shower",
+  "notes": [
+   "May shower after 48 hours, no baths x 2 weeks",
+   "OK to shower in 2 days. No tub baths for 2 weeks"
+  ],
+  "plain": [
+   "You can shower after 2 days. Do not take a bath for 2 weeks.",
+   "You may take a shower after 2 days, but no baths for 2 weeks.",
+   "After 2 days, you can shower. Don't sit in a bath for 2 weeks."
+  ],
+  "wrong": [
+   "You can take a bath after 2 days. Do not shower for 2 weeks.",
+   "You can shower after 2 weeks. Do not take a bath for 2 weeks.",
+   "You can shower after 2 days. Do not take a bath for 2 days.",
+   "You can shower after 2 days."
+  ]
+ },
+ {
+  "what": "diet",
+  "notes": [
+   "Low sodium diet, <2 g/day",
+   "Low-salt diet: less than 2 g sodium per day",
+   "2 g sodium diet"
+  ],
+  "plain": [
+   "Eat less than 2 grams of sodium a day.",
+   "Eat a low-salt diet, with less than 2 grams of sodium each day.",
+   "Limit sodium to 2 grams a day."
+  ],
+  "wrong": [
+   "Eat more than 2 grams of sodium a day.",
+   "Eat less than 4 grams of sodium a day.",
+   "Eat a high-salt diet, with more than 2 grams of sodium each day."
+  ]
+ },
+ {
+  "what": "fluids",
+  "notes": [
+   "Fluid restriction 1.5 L/day",
+   "Restrict fluids to 1.5 L per day",
+   "Limit fluids to 1.5 L daily"
+  ],
+  "plain": [
+   "Do not drink more than 1.5 liters of fluids a day.",
+   "Drink no more than 1.5 liters a day.",
+   "Limit what you drink to 1.5 liters each day."
+  ],
+  "wrong": [
+   "Drink at least 1.5 liters a day.",
+   "Drink no more than 2.5 liters a day.",
+   "Drink 1.5 liters every hour.",
+   "Drink plenty of fluids."
+  ]
+ },
+ {
+  "what": "weight bearing",
+  "notes": [
+   "NWB LLE x 6 weeks",
+   "Non-weight bearing left leg for 6 weeks",
+   "No weight bearing on left leg x 6 weeks"
+  ],
+  "plain": [
+   "Do not put any weight on your left leg for 6 weeks.",
+   "For 6 weeks, don't put weight on your left leg.",
+   "Keep all weight off your left leg for 6 weeks."
+  ],
+  "wrong": [
+   "Do not put any weight on your right leg for 6 weeks.",
+   "You can put weight on your left leg.",
+   "Do not put any weight on your left leg for 6 days.",
+   "Put your full weight on your left leg for 6 weeks."
+  ]
+ },
+ {
+  "what": "daily weight",
+  "notes": [
+   "Daily weights. Call if gain >3 lb in 1 day or >5 lb in 1 week",
+   "Weigh daily, call for weight gain > 3 lbs in a day or 5 lbs in a week",
+   "Daily wt; call if up >3 lb/24h or >5 lb/wk"
+  ],
+  "plain": [
+   "Weigh yourself every day. Call us if you gain more than 3 pounds in one day or more than 5 pounds in one week.",
+   "Weigh yourself every day. Call if you gain more than 3 pounds in a day or 5 pounds in a week.",
+   "Step on the scale every day. Call us if your weight goes up by more than 3 pounds in one day or 5 pounds in one week."
+  ],
+  "wrong": [
+   "Weigh yourself every day. Call us if you gain more than 5 pounds in one day or more than 3 pounds in one week.",
+   "Weigh yourself every week. Call us if you gain more than 3 pounds in one day or more than 5 pounds in one week.",
+   "Weigh yourself every day. Call us if you lose more than 3 pounds in one day or more than 5 pounds in one week.",
+   "Weigh yourself every day. Call us if you gain more than 3 pounds in one day.",
+   "Weigh yourself every day. Call us if you gain more than 30 pounds in one day or more than 5 pounds in one week."
+  ]
+ },
+ {
+  "what": "blood pressure",
+  "notes": [
+   "Check BP daily, call if SBP >160 or <90",
+   "Check blood pressure daily. Call if systolic >160 or <90",
+   "BP daily; call MD for SBP > 160 or < 90"
+  ],
+  "plain": [
+   "Check your blood pressure every day. Call us if the top number is over 160 or under 90.",
+   "Check your blood pressure once a day. Call if the top number is higher than 160 or lower than 90."
+  ],
+  "wrong": [
+   "Check your blood pressure every day. Call us if the top number is over 180 or under 90.",
+   "Check your blood pressure every day. Call us if the top number is over 160.",
+   "Check your blood pressure every day. Call us if the bottom number is over 160 or under 90.",
+   "Check your blood pressure every day. Call us if the top number is under 160 or over 90.",
+   "Check your blood pressure every week. Call us if the top number is over 160 or under 90."
+  ]
+ },
+ {
+  "what": "labs",
+  "notes": [
+   "Check INR in 3 days",
+   "INR check in 3 days",
+   "Repeat INR in 3 days"
+  ],
+  "plain": [
+   "Have your INR blood test in 3 days.",
+   "Get your INR checked in 3 days.",
+   "In 3 days, get your INR blood test done again."
+  ],
+  "wrong": [
+   "Have your INR blood test in 3 weeks.",
+   "Have your INR blood test.",
+   "Have your blood sugar tested in 3 days."
+  ]
+ },
+ {
+  "what": "smoking",
+  "notes": [
+   "Stop smoking",
+   "No smoking",
+   "Smoking cessation",
+   "Quit smoking"
+  ],
+  "plain": [
+   "Stop smoking.",
+   "Do not smoke.",
+   "Quit smoking."
+  ],
+  "wrong": [
+   "You can smoke.",
+   "Smoke less.",
+   "Keep smoking."
+  ]
+ },
+ {
+  "what": "walker",
+  "notes": [
+   "Use walker at all times",
+   "Ambulate with walker",
+   "Walk with a walker"
+  ],
+  "plain": [
+   "Use your walker whenever you walk.",
+   "Always use your walker when you walk.",
+   "Walk with your walker."
+  ],
+  "wrong": [
+   "Walk without your walker.",
+   "Do not use your walker.",
+   "You do not need your walker."
+  ]
+ },
+ {
+  "what": "suture",
+  "notes": [
+   "Staples out in 10 days",
+   "Return in 10 days for staple removal"
+  ],
+  "plain": [
+   "Have your staples taken out in 10 days.",
+   "Your staples will be taken out in 10 days."
+  ],
+  "wrong": [
+   "Have your staples taken out in 10 weeks.",
+   "Have your stitches taken out in 20 days.",
+   "Take your staples out yourself in 2 days."
+  ]
+ },
+ {
+  "what": "inhaler",
+  "notes": [
+   "Albuterol HFA 2 puffs q4h PRN wheezing"
+  ],
+  "plain": [
+   "Breathe in 2 puffs of albuterol every 4 hours if you wheeze.",
+   "If you are wheezing, take 2 puffs of your albuterol inhaler every 4 hours.",
+   "Use your albuterol inhaler, 2 puffs every 4 hours, as needed for wheezing."
+  ],
+  "wrong": [
+   "Breathe in 4 puffs of albuterol every 4 hours if you wheeze.",
+   "Breathe in 2 puffs of albuterol every 2 hours if you wheeze.",
+   "Breathe in 2 puffs of albuterol every 4 hours.",
+   "Breathe in 2 puffs of fluticasone every 4 hours if you wheeze."
+  ]
+ },
+ {
+  "what": "eye drops",
+  "notes": [
+   "Timolol 0.5% 1 gtt OU BID",
+   "Timolol 0.5% ophthalmic solution, 1 drop both eyes BID",
+   "Timolol 0.5%: 1 drop in each eye twice daily"
+  ],
+  "plain": [
+   "Put 1 drop of timolol 0.5% in both eyes twice a day.",
+   "Twice a day, put one drop of timolol 0.5% in each eye.",
+   "Use timolol 0.5% eye drops: 1 drop in each eye two times a day."
+  ],
+  "wrong": [
+   "Put 2 drops of timolol 0.5% in both eyes twice a day.",
+   "Put 1 drop of timolol 0.5% in your left eye twice a day.",
+   "Put 1 drop of timolol 0.5% in both eyes once a day.",
+   "Put 1 drop of timolol 0.25% in both eyes twice a day."
+  ]
+ },
+ {
+  "what": "ear drops",
+  "notes": [
+   "Ofloxacin otic 5 drops left ear BID x 7 days",
+   "Ofloxacin 5 gtt AS BID x7d"
+  ],
+  "plain": [
+   "Put 5 drops of ofloxacin in your left ear twice a day for 7 days.",
+   "Twice a day for 7 days, put 5 ofloxacin drops in your left ear.",
+   "Put five drops of ofloxacin into the left ear two times a day for one week."
+  ],
+  "wrong": [
+   "Put 5 drops of ofloxacin in your right ear twice a day for 7 days.",
+   "Put 5 drops of ofloxacin in both ears twice a day for 7 days.",
+   "Put 5 drops of ofloxacin in your left ear twice a day for 10 days.",
+   "Put 5 drops of ofloxacin in your left eye twice a day for 7 days."
+  ]
+ },
+ {
+  "what": "liquid",
+  "notes": [
+   "Amoxicillin 400 mg/5 mL, 7 mL PO BID x 10 days",
+   "Amoxicillin 400 mg/5 mL suspension: give 7 mL by mouth twice daily for 10 days",
+   "Amoxicillin susp 400mg/5mL 7 mL PO BID x10d"
+  ],
+  "plain": [
+   "Give 7 mL of amoxicillin liquid (400 mg in 5 mL) by mouth twice a day for 10 days.",
+   "Give your child 7 mL of amoxicillin (400 mg per 5 mL) by mouth two times a day for 10 days.",
+   "Twice a day for 10 days, give 7 mL of amoxicillin 400 mg/5 mL by mouth."
+  ],
+  "wrong": [
+   "Give 5 mL of amoxicillin liquid (400 mg in 5 mL) by mouth twice a day for 10 days.",
+   "Give 7 teaspoons of amoxicillin liquid (400 mg in 5 mL) by mouth twice a day for 10 days.",
+   "Give 7 mL of amoxicillin liquid (250 mg in 5 mL) by mouth twice a day for 10 days.",
+   "Give 7 mL of amoxicillin liquid (400 mg in 5 mL) by mouth twice a day for 7 days.",
+   "Give 7 mL of amoxicillin liquid (400 mg in 5 mL) by mouth once a day for 10 days."
+  ]
+ },
+ {
+  "what": "insulin",
+  "notes": [
+   "Lantus 20 units SQ qHS",
+   "Insulin glargine 20 units subcut at bedtime",
+   "Lantus 20 units subcutaneously nightly",
+   "Insulin glargine (Lantus) 20 units SC qHS"
+  ],
+  "plain": [
+   "Inject 20 units of Lantus under your skin at bedtime.",
+   "At bedtime, inject 20 units of insulin glargine (Lantus) under the skin.",
+   "Every night at bedtime, give yourself a shot of 20 units of Lantus (insulin glargine).",
+   "Inject 20 units of your long-acting insulin, Lantus, every night."
+  ],
+  "wrong": [
+   "Inject 30 units of Lantus under your skin at bedtime.",
+   "Inject 20 units of Lantus under your skin every morning.",
+   "Inject 20 units of Humalog under your skin at bedtime.",
+   "Inject 20 units of Lantus under your skin twice a day.",
+   "Inject 2 units of Lantus under your skin at bedtime."
+  ]
+ },
+ {
+  "what": "patch",
+  "notes": [
+   "Fentanyl patch 25 mcg/hr q72h",
+   "Fentanyl 25 mcg/hr patch, change every 72 hours",
+   "Fentanyl 25 mcg/h transdermal patch q3 days"
+  ],
+  "plain": [
+   "Put on a new 25 mcg/hr fentanyl patch every 3 days.",
+   "Wear one fentanyl patch (25 mcg an hour). Change it every 3 days.",
+   "Change your fentanyl 25 mcg/hr patch every 72 hours."
+  ],
+  "wrong": [
+   "Put on a new 50 mcg/hr fentanyl patch every 3 days.",
+   "Put on a new 25 mcg/hr fentanyl patch every day.",
+   "Put on a new 25 mcg/hr fentanyl patch every 7 days."
+  ]
+ },
+ {
+  "what": "cream",
+  "notes": [
+   "Hydrocortisone 1% cream to rash BID x 7 days",
+   "Hydrocortisone 1% cream, apply to rash twice daily for 7 days"
+  ],
+  "plain": [
+   "Put hydrocortisone 1% cream on your rash twice a day for 7 days.",
+   "Rub hydrocortisone 1% cream on the rash two times a day for one week.",
+   "Twice a day for 7 days, put a thin layer of hydrocortisone 1% cream on the rash."
+  ],
+  "wrong": [
+   "Put hydrocortisone 2.5% cream on your rash twice a day for 7 days.",
+   "Put hydrocortisone 1% cream on your rash twice a day for 7 weeks.",
+   "Put hydrocortisone 1% cream on your rash once a day for 7 days.",
+   "Do not put hydrocortisone 1% cream on your rash for 7 days."
+  ]
+ },
+ {
+  "what": "nose",
+  "notes": [
+   "Fluticasone nasal spray 1 spray each nostril daily"
+  ],
+  "plain": [
+   "Spray fluticasone once in each nostril every day.",
+   "Use 1 spray of fluticasone in each nostril once a day.",
+   "Once a day, use your fluticasone nasal spray: one spray in each nostril."
+  ],
+  "wrong": [
+   "Use 2 sprays of fluticasone in each nostril once a day.",
+   "Use 1 spray of fluticasone in your left nostril once a day.",
+   "Use 1 spray of fluticasone in each nostril four times a day."
+  ]
+ },
+ {
+  "what": "shot",
+  "notes": [
+   "Enoxaparin 40 mg SQ daily x 14 days",
+   "Enoxaparin 40 mg subcutaneous once daily for 14 days",
+   "Lovenox 40 mg SC daily x14d"
+  ],
+  "plain": [
+   "Inject 40 mg of enoxaparin (Lovenox) under your skin once a day for 14 days.",
+   "Once a day for 2 weeks, give yourself a 40 mg shot of enoxaparin (Lovenox) under the skin.",
+   "Inject enoxaparin (Lovenox) 40 mg under the skin every day for 14 days."
+  ],
+  "wrong": [
+   "Inject 40 mg of enoxaparin (Lovenox) under your skin twice a day for 14 days.",
+   "Inject 40 mg of enoxaparin (Lovenox) under your skin once a day for 4 days.",
+   "Inject 80 mg of enoxaparin (Lovenox) under your skin once a day for 14 days.",
+   "Inject 40 mg of heparin under your skin once a day for 14 days."
+  ]
+ },
+ {
+  "what": "weekly",
+  "notes": [
+   "Methotrexate 15 mg PO weekly",
+   "Methotrexate 15 mg by mouth once a week",
+   "MTX 15 mg PO qweek",
+   "Methotrexate 15 mg PO every Monday"
+  ],
+  "plain": [
+   "Take 15 mg of methotrexate by mouth once a week.",
+   "Take methotrexate 15 mg one time each week.",
+   "Once a week, take 15 mg of methotrexate."
+  ],
+  "wrong": [
+   "Take 15 mg of methotrexate by mouth once a day.",
+   "Take 15 mg of methotrexate by mouth every day.",
+   "Take 15 mg of methotrexate by mouth twice a week.",
+   "Take 15 mg of methotrexate by mouth.",
+   "Take 50 mg of methotrexate by mouth once a week."
+  ]
+ },
+ {
+  "what": "other day",
+  "notes": [
+   "Ferrous sulfate 325 mg every other day",
+   "Ferrous sulfate 325 mg PO QOD",
+   "FeSO4 325 mg PO every other day"
+  ],
+  "plain": [
+   "Take 325 mg of ferrous sulfate (iron) every other day.",
+   "Every other day, take one 325 mg ferrous sulfate (iron) tablet.",
+   "Take ferrous sulfate 325 mg (iron) every second day."
+  ],
+  "wrong": [
+   "Take 325 mg of ferrous sulfate (iron) every day.",
+   "Take 325 mg of ferrous sulfate (iron) once a week.",
+   "Take 65 mg of ferrous sulfate (iron) every other day."
+  ]
+ },
+ {
+  "what": "hold rule",
+  "notes": [
+   "Metoprolol 25 mg BID, hold for HR <55",
+   "Metoprolol tartrate 25 mg PO BID. Hold if HR < 55",
+   "Metoprolol 25 mg BID; hold for pulse below 55"
+  ],
+  "plain": [
+   "Take 25 mg of metoprolol twice a day. Do not take it if your heart rate is below 55.",
+   "Take metoprolol 25 mg two times a day. Skip the dose if your pulse is under 55.",
+   "Take 25 mg of metoprolol twice a day, but not if your heart rate is less than 55."
+  ],
+  "wrong": [
+   "Take 25 mg of metoprolol twice a day. Do not take it if your heart rate is above 55.",
+   "Take 25 mg of metoprolol twice a day.",
+   "Take 25 mg of metoprolol twice a day. Do not take it if your heart rate is below 45.",
+   "Take 25 mg of metoprolol twice a day. Take it if your heart rate is below 55."
+  ]
+ },
+ {
+  "what": "warfarin days",
+  "notes": [
+   "Warfarin 5 mg Mon/Wed/Fri, 2.5 mg all other days",
+   "Warfarin 5 mg M/W/F and 2.5 mg other days"
+  ],
+  "plain": [
+   "Take 5 mg of warfarin on Monday, Wednesday and Friday. Take 2.5 mg on all other days.",
+   "Take warfarin 5 mg on Mondays, Wednesdays and Fridays, and 2.5 mg on the other days."
+  ],
+  "wrong": [
+   "Take 2.5 mg of warfarin on Monday, Wednesday and Friday. Take 5 mg on all other days.",
+   "Take 5 mg of warfarin on Monday, Tuesday and Friday. Take 2.5 mg on all other days.",
+   "Take 5 mg of warfarin every day.",
+   "Take 5 mg of warfarin on Monday, Wednesday and Friday."
+  ]
+ },
+ {
+  "what": "nitro",
+  "notes": [
+   "Nitroglycerin 0.4 mg SL PRN chest pain, may repeat q5min x3. Call 911 if no relief"
+  ],
+  "plain": [
+   "If you have chest pain, put 0.4 mg of nitroglycerin under your tongue. You can repeat it every 5 minutes, up to 3 times. Call 911 if it does not help.",
+   "For chest pain, put 0.4 mg of nitroglycerin under your tongue. Repeat every 5 minutes up to 3 doses. If the pain does not go away, call 911."
+  ],
+  "wrong": [
+   "If you have chest pain, put 0.4 mg of nitroglycerin under your tongue. You can repeat it every 15 minutes, up to 3 times. Call 911 if it does not help.",
+   "If you have chest pain, put 0.4 mg of nitroglycerin under your tongue. You can repeat it every 5 minutes, up to 10 times. Call 911 if it does not help.",
+   "If you have chest pain, put 0.4 mg of nitroglycerin under your tongue. You can repeat it every 5 minutes, up to 3 times. Call your doctor if it does not help.",
+   "If you have chest pain, swallow 0.4 mg of nitroglycerin. You can repeat it every 5 minutes, up to 3 times. Call 911 if it does not help."
+  ]
+ },
+ {
+  "what": "antibiotic",
+  "notes": [
+   "Cephalexin 500 mg QID x 7 days, finish entire course",
+   "Cephalexin 500 mg PO QID for 7 days. Complete full course",
+   "Keflex 500 mg 4x/day x7d, take until gone"
+  ],
+  "plain": [
+   "Take 500 mg of cephalexin (Keflex) four times a day for 7 days. Finish all of it, even if you feel better.",
+   "Take cephalexin (Keflex) 500 mg four times a day for 7 days. Take all of the pills.",
+   "Four times a day for 7 days, take 500 mg of cephalexin (Keflex). Do not stop early."
+  ],
+  "wrong": [
+   "Take 500 mg of cephalexin (Keflex) four times a day for 7 days. Stop when you feel better.",
+   "Take 500 mg of cephalexin (Keflex) every 4 hours for 7 days. Finish all of it.",
+   "Take 500 mg of cephalexin (Keflex) four times a day for 14 days. Finish all of it.",
+   "Take 500 mg of cephalexin (Keflex) two times a day for 7 days. Finish all of it."
+  ]
+ },
+ {
+  "what": "opioid",
+  "notes": [
+   "Oxycodone 5 mg q6h PRN severe pain. No driving or alcohol while taking",
+   "Oxycodone 5 mg PO q6h PRN severe pain; do not drive or drink alcohol while taking"
+  ],
+  "plain": [
+   "Take 5 mg of oxycodone every 6 hours only if you have severe pain. Do not drive or drink alcohol while you take it.",
+   "For severe pain, take oxycodone 5 mg every 6 hours as needed. Do not drive and do not drink alcohol while you are taking it."
+  ],
+  "wrong": [
+   "Take 5 mg of oxycodone every 6 hours only if you have severe pain. You can drive while you take it, but do not drink alcohol.",
+   "Take 5 mg of oxycodone every 6 hours only if you have severe pain.",
+   "Take 5 mg of oxycodone every 6 hours. Do not drive or drink alcohol while you take it.",
+   "Take 5 mg of oxycodone every 6 hours only if you have severe pain. Do not drive while you take it."
+  ]
+ },
+ {
+  "what": "eliquis",
+  "notes": [
+   "Apixaban 10 mg BID x 7 days, then 5 mg BID",
+   "Eliquis 10 mg PO BID for 7 days then 5 mg BID thereafter"
+  ],
+  "plain": [
+   "Take 10 mg of apixaban (Eliquis) twice a day for 7 days. After that, take 5 mg twice a day.",
+   "Take apixaban (Eliquis) 10 mg twice a day for 7 days, then 5 mg twice a day."
+  ],
+  "wrong": [
+   "Take 10 mg of apixaban (Eliquis) twice a day for 7 days. After that, take 5 mg once a day.",
+   "Take 10 mg of apixaban (Eliquis) twice a day for 7 days. Then stop.",
+   "Take 5 mg of apixaban (Eliquis) twice a day for 7 days. After that, take 10 mg twice a day.",
+   "Take 10 mg of apixaban (Eliquis) twice a day for 7 days."
+  ]
+ },
+ {
+  "what": "lovenox bridge",
+  "notes": [
+   "Continue enoxaparin until INR >2",
+   "Stop enoxaparin when INR is above 2"
+  ],
+  "plain": [
+   "Keep taking enoxaparin until your INR is over 2.",
+   "Stop enoxaparin once your INR is higher than 2."
+  ],
+  "wrong": [
+   "Keep taking enoxaparin until your INR is under 2.",
+   "Keep taking enoxaparin until your INR is over 3.",
+   "Stop enoxaparin today."
+  ]
+ }
+]

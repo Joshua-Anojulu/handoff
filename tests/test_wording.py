@@ -2,6 +2,7 @@
 with one thing wrong. The first may bring no complaint and the second has to bring one."""
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -297,6 +298,40 @@ def test_what_is_read():
     assert medicines("Your lisinopril goes up from 10 mg. You now take 20 mg once a day.")["lisinopril"][0] == 20.0
     (visit, strips) = extract("- See your surgeon in 10 days. Your primary care doctor will see you at that visit.").follow_ups
     assert (visit.within_days, strips.within_days) == (10, 10)
+    assert extract("- See your surgeon after 10 days.").follow_ups[0].within_days == 10
+    assert medicines("Adalimumab 40 mg SC every 2 weeks.")["adalimumab"][2] == "every 2 weeks"
+    assert medicines("Acyclovir 800 mg five times a day.")["acyclovir"][2] == "5 times daily"
+    (metformin,) = extract("- Metformin 500 mg BID. Do not double a missed dose.").medications
+    assert metformin.hold_rule == "do not double a missed dose"
+    (amoxicillin,) = extract("- Amoxicillin 500 mg TID x 10 days, finish all of it.").medications
+    assert (amoxicillin.duration_days, amoxicillin.duration_note) == (10, "until finished")
+
+
+def test_more_and_less_than_the_note_asks_for():
+    ask, run = "- Call the clinic for chest pain.", "- Call 911 for chest pain."
+    assert "That is more than the original asks for." in diff(extract(ask), extract(run)).errors[0].message()
+    assert "That is less than the original asks for." in diff(extract(run), extract(ask)).errors[0].message()
+
+
+def test_an_empty_plain_version():
+    """Three lines that fit none of the four kinds, and nothing in their place."""
+    note = "- Weigh yourself each morning.\n- Bring your log to the visit.\n- Sleep on your back."
+    assert len(diff(extract(note), extract("")).omissions) == 3
+
+
+def test_a_long_list_takes_no_longer():
+    """24 foods took 20 seconds, twice as long with each food more."""
+    began = time.perf_counter()
+    for word in ("or", "and"):
+        extract(f"- Avoid {', '.join(f'food{chr(97 + n)}' for n in range(26))} {word} nuts.")
+    assert time.perf_counter() - began < 5
+
+
+def test_stop_this_and_start_that():
+    """Two orders, and only the first one is a ban."""
+    found = extract("- Stop lisinopril 10 mg daily and start losartan 50 mg daily.")
+    assert [med.name for med in found.medications] == ["losartan"]
+    assert [ban.activity for ban in found.restrictions] == ["taking lisinopril"]
 
 
 def test_two_medicines_on_a_line_share_no_dose():
@@ -345,4 +380,4 @@ def test_a_second_order_stays_its_own():
 
 def test_a_limit_is_not_a_dose():
     (oxycodone,) = extract("- Oxycodone 5 mg every 6 hours as needed, max 30 mg per day.").medications
-    assert oxycodone.amounts == {(5.0, None, "mg")}
+    assert oxycodone.amounts == {("", (5.0, None, "mg"))}
